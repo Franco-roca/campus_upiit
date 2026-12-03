@@ -12,3 +12,7 @@ supabase/.branches/
 
 # Dependencias
 node_modules/
+# Entorno virtual de Python
+.venv/
+__pycache__/
+*.pyc

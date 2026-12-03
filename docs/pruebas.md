@@ -614,3 +614,306 @@ Los resultados obtenidos son satisfactorios para la etapa inicial del Sprint 1.
 La infraestructura se encuentra implementada y disponible para continuar con las pruebas funcionales y el desarrollo de los siguientes sprints.
 
 La validación completa del backend requerirá comprobar la conexión desde clientes externos, las operaciones de almacenamiento, la recepción de cambios en tiempo real y los permisos específicos que todavía se encuentran pendientes.
+
+
+## 15. Validación funcional del backend desde clientes externos
+
+Como continuación de las actividades realizadas por Juan de Dios, Joel llevó a cabo las pruebas funcionales del backend el 2 de diciembre de 2026, con el objetivo de verificar el funcionamiento de los servicios de Supabase desde un cliente externo.
+
+Para realizar estas comprobaciones se desarrollaron ocho scripts en Python, utilizando el SDK de Supabase. Las pruebas se ejecutaron desde PowerShell en Windows, mediante un entorno virtual independiente.
+
+### 15.1. Entorno de pruebas
+
+| Herramienta | Versión |
+|---|---|
+| Sistema operativo | Windows |
+| Terminal | PowerShell |
+| Git | 2.54.0 |
+| Python | 3.12.3 |
+| Pip | 24.0 al iniciar la configuración |
+| Supabase Python SDK | 2.34.1 |
+| Python-dotenv | 1.2.4 |
+
+Las variables de conexión se almacenaron en un archivo .env local, excluido del repositorio mediante el archivo .gitignore. Las contraseñas se solicitaron durante la ejecución de los programas, evitando incorporarlas directamente en el código fuente.
+
+### 15.2. Conexión externa y autenticación
+
+Archivo: tests/01_conexion.py
+
+Se realizaron dos ejecuciones utilizando las cuentas de visitante y administrador previamente configuradas.
+
+En ambos casos se estableció correctamente la conexión con Supabase, se inició sesión, se recuperó el perfil correspondiente y se identificó el rol asignado al usuario.
+
+También se comprobó que ambos usuarios activos pudieran consultar los 21 lugares registrados en el catálogo del campus y cerrar sesión correctamente.
+
+Resultado: satisfactorio para ambas cuentas.
+
+### 15.3. Seguridad y permisos
+
+Archivo: tests/02_seguridad.py
+
+Se realizaron nueve comprobaciones relacionadas con las políticas de seguridad y los permisos asignados a cada rol.
+
+| Comprobación | Resultado |
+|---|---|
+| Consulta del perfil propio del visitante | Correcto |
+| Restricción de consulta de perfiles ajenos | Correcto |
+| Bloqueo de modificación del rol del visitante | Correcto |
+| Bloqueo de creación de lugares por el visitante | Correcto |
+| Consulta administrativa de perfiles | Correcto |
+| Creación de lugares por el administrador | Correcto |
+| Actualización de lugares por el administrador | Correcto |
+| Bloqueo de modificación directa del rol administrativo | Correcto |
+| Eliminación del registro temporal | Correcto |
+
+Resultado: 9 de 9 comprobaciones exitosas.
+
+Las operaciones no autorizadas fueron rechazadas mediante el código 42501 de PostgreSQL.
+
+### 15.4. Favoritos, eventos e historial
+
+Archivo: tests/03_funcionalidades.py
+
+Se verificaron las operaciones de inserción, consulta y eliminación de favoritos propios, así como las restricciones para acceder a favoritos pertenecientes a otros usuarios.
+
+También se comprobó el acceso a las tablas de eventos e historial de visitas mediante sesiones autenticadas.
+
+La solicitud de inserción directa en la tabla de visitas fue rechazada mediante el código 42501.
+
+Los registros temporales de favoritos se eliminaron al finalizar la ejecución.
+
+Resultado: 14 de 14 comprobaciones ejecutadas exitosamente.
+
+Durante esta prueba las tablas de eventos e historial no contenían registros. Por esta razón, las restricciones de visibilidad correspondientes se comprobaron posteriormente mediante pruebas complementarias.
+
+### 15.5. Integridad de datos y acceso anónimo
+
+Archivo: tests/04_integridad.py
+
+Se comprobaron las restricciones implementadas en el modelo relacional, utilizando registros temporales.
+
+Las comprobaciones incluyeron:
+
+- Visibilidad de lugares activos e inactivos.
+- Restricción de códigos QR duplicados.
+- Validación de latitud y longitud.
+- Validación de coordenadas normalizadas.
+- Validación de zonas y plantas del edificio.
+- Creación y actualización de eventos por administradores.
+- Visibilidad de eventos activos e inactivos.
+- Restricciones de fechas de los eventos.
+- Validación de referencias mediante llaves foráneas.
+- Bloqueo del acceso anónimo a las cinco tablas principales.
+
+| Código PostgreSQL | Restricción comprobada |
+|---|---|
+| 42501 | Permisos insuficientes |
+| 23505 | Restricción de unicidad |
+| 23514 | Restricción CHECK |
+| 23503 | Restricción de llave foránea |
+
+Resultado: 27 de 27 comprobaciones exitosas.
+
+Al finalizar, se eliminaron los lugares y eventos temporales y se verificó que el catálogo conservara sus 21 lugares activos originales.
+
+### 15.6. Registro y estado de usuarios
+
+Archivo: tests/05_usuarios.py
+
+Se registró una cuenta temporal mediante correo electrónico y contraseña. Se comprobó la recepción y confirmación del correo, así como el inicio de sesión posterior.
+
+Las pruebas permitieron verificar la creación automática del perfil, la recuperación del nombre proporcionado durante el registro, la asignación predeterminada del rol visitor y la activación inicial del usuario.
+
+Posteriormente se modificó el nombre del perfil y se comprobó el acceso al catálogo.
+
+Mediante el SQL Editor de Supabase se desactivó temporalmente el perfil para comprobar las restricciones correspondientes. Finalmente, se reactivó la cuenta y se verificó la recuperación del acceso al catálogo.
+
+Resultado: 17 de 17 comprobaciones exitosas.
+
+La desactivación del perfil restringe el acceso a los datos mediante las políticas RLS, pero no equivale necesariamente al bloqueo de la autenticación en Supabase Auth.
+
+Asimismo, las consultas sobre tablas vacías no constituyen por sí solas una demostración completa de sus restricciones de visibilidad.
+
+### 15.7. Pruebas funcionales de Storage
+
+Archivo: tests/06_storage.py
+
+Se realizaron pruebas funcionales sobre los buckets place-images y place-models.
+
+Para evitar utilizar archivos externos, el programa generó una imagen PNG y un archivo GLB mínimo como datos de prueba.
+
+| Operación | place-images | place-models |
+|---|---|---|
+| Subida administrativa | Correcto | Correcto |
+| Consulta de archivos por visitantes | Correcto | Correcto |
+| Descarga de archivos | Correcto | Correcto |
+| Acceso mediante URL pública | Correcto | Correcto |
+| Bloqueo de subida por visitantes | Correcto | Correcto |
+| Bloqueo de actualización por visitantes | Correcto | Correcto |
+| Bloqueo de eliminación por visitantes | Correcto | Correcto |
+| Actualización administrativa | Correcto | Correcto |
+| Eliminación administrativa | Correcto | Correcto |
+| Limpieza de archivos temporales | Correcto | Correcto |
+
+Resultado: 20 de 20 comprobaciones exitosas.
+
+Las operaciones de escritura no autorizadas fueron rechazadas mediante respuestas HTTP 403.
+
+Se comprobó que las URLs públicas permiten descargar los archivos sin autenticación, conforme a la configuración establecida para ambos buckets.
+
+Los archivos temporales fueron eliminados después de las pruebas.
+
+Esta ejecución no incluyó pruebas específicas de los límites máximos de almacenamiento, el rechazo de tipos MIME no permitidos ni la representación visual de modelos tridimensionales.
+
+### 15.8. Pruebas funcionales de Realtime
+
+Archivo: tests/07_realtime.py
+
+Se utilizaron dos clientes independientes de Supabase para simular la comunicación entre un panel administrativo y una aplicación móvil.
+
+El cliente administrador realizó operaciones de inserción y actualización, mientras que el cliente visitante permaneció suscrito a los cambios de PostgreSQL.
+
+| Comprobación | Resultado |
+|---|---|
+| Conexión al canal Realtime | Correcto |
+| Recepción de INSERT en places | Correcto |
+| Recepción de UPDATE en places | Correcto |
+| Recepción de INSERT en events | Correcto |
+| Recepción de UPDATE en events | Correcto |
+| Eliminación de la suscripción | Correcto |
+| Eliminación del evento temporal | Correcto |
+| Eliminación del lugar temporal | Correcto |
+| Conservación del catálogo original | Correcto |
+
+Resultado: 9 de 9 comprobaciones exitosas.
+
+Se confirmó que un cliente autenticado puede recibir automáticamente las notificaciones de inserción y actualización realizadas por otro cliente.
+
+Este resultado proporciona una base funcional para la sincronización del contenido entre el panel web y la aplicación móvil.
+
+### 15.9. Privacidad del historial de visitas
+
+Se realizó una prueba complementaria desde el SQL Editor de Supabase.
+
+Se insertaron temporalmente dos registros de visitas pertenecientes a usuarios diferentes. Posteriormente se simularon sesiones autenticadas con los roles de visitante y administrador.
+
+Se comprobó que el visitante únicamente pudiera consultar sus propias visitas y que el administrador pudiera consultar los registros de ambos usuarios.
+
+La prueba se ejecutó dentro de una transacción y finalizó mediante rollback, evitando incorporar estadísticas ficticias al historial.
+
+Resultado: satisfactorio.
+
+La implementación de un mecanismo controlado para registrar visitas desde aplicaciones externas corresponde al Sprint 3.
+
+### 15.10. Recuperación de contraseña
+
+Archivo: tests/08_recuperacion.py
+
+Se solicitó un correo de recuperación de contraseña para la cuenta temporal registrada durante las pruebas de autenticación.
+
+La solicitud inicial fue aceptada y se recibió el correo correspondiente. Sin embargo, no se completó la extracción de los tokens del enlace de recuperación.
+
+Los intentos posteriores fueron rechazados mediante el código over_email_send_rate_limit y el estado HTTP 429, debido al límite de envío de correos del servicio de autenticación.
+
+Resultado: validación parcial.
+
+Se verificó el envío del correo de recuperación. La actualización efectiva de la contraseña y el inicio de sesión con la nueva contraseña quedaron pendientes de comprobación.
+
+No se realizaron modificaciones a la configuración de autenticación para evitar afectar el funcionamiento del proyecto compartido.
+
+## 16. Resumen de resultados funcionales
+
+| Script | Comprobaciones exitosas | Comprobaciones ejecutadas | Fallidas |
+|---|---:|---:|---:|
+| 02_seguridad.py | 9 | 9 | 0 |
+| 03_funcionalidades.py | 14 | 14 | 0 |
+| 04_integridad.py | 27 | 27 | 0 |
+| 05_usuarios.py | 17 | 17 | 0 |
+| 06_storage.py | 20 | 20 | 0 |
+| 07_realtime.py | 9 | 9 | 0 |
+| Total | 96 | 96 | 0 |
+
+El total anterior corresponde exclusivamente a las comprobaciones contabilizadas por los scripts 02 al 07.
+
+Adicionalmente, se realizaron satisfactoriamente las dos ejecuciones de conexión externa del script 01 y la prueba complementaria de privacidad del historial mediante SQL.
+
+La prueba de recuperación de contraseña se reporta de manera independiente debido a que su validación fue parcial.
+
+## 17. Estado actualizado del backend
+
+| Componente | Estado |
+|---|---|
+| Modelo relacional | Verificado |
+| Conexión externa | Verificada |
+| Registro y confirmación de correo | Verificado |
+| Inicio y cierre de sesión | Verificado |
+| Generación automática de perfiles | Verificada |
+| Roles de usuario | Verificados |
+| Políticas principales de seguridad | Verificadas |
+| Favoritos | Verificados en las operaciones probadas |
+| Eventos | Verificados en las operaciones probadas |
+| Privacidad del historial | Verificada mediante SQL |
+| Integridad de datos | Verificada en las restricciones probadas |
+| Catálogo de 21 lugares | Verificado |
+| Storage | Validado funcionalmente |
+| Realtime | Validado para inserciones y actualizaciones |
+| Recuperación de contraseña | Validación parcial |
+| Gestión administrativa de usuarios desde aplicaciones | Pendiente de implementación |
+| Registro controlado de visitas | Sprint 3 |
+| Integración completa entre aplicaciones | Siguientes sprints |
+
+Esta sección actualiza los estados y actividades pendientes descritos en las secciones anteriores del documento, conservándolas como evidencia de la etapa inicial del desarrollo.
+
+## 18. Actividades complementarias pendientes
+
+Aunque las pruebas principales obtuvieron resultados satisfactorios, se identificaron las siguientes actividades que podrán realizarse durante la integración del proyecto:
+
+- Completar la recuperación de contraseña.
+- Comprobar el rechazo de favoritos duplicados.
+- Comprobar la restricción de favoritos asociados a lugares inactivos.
+- Verificar específicamente el bloqueo de actualización y eliminación de lugares y eventos por visitantes.
+- Verificar los límites máximos de tamaño de los archivos y las restricciones de tipos MIME.
+- Comprobar el comportamiento de Realtime ante la desactivación y eliminación de registros.
+- Verificar específicamente la actualización automática del campo updated_at.
+- Implementar un mecanismo seguro para la gestión administrativa de usuarios desde el panel web.
+- Implementar el registro controlado de visitas durante el Sprint 3.
+- Realizar pruebas de integración entre el panel web, la aplicación móvil y el módulo de realidad aumentada.
+
+Estas actividades no se consideran verificadas mediante las pruebas realizadas hasta el momento.
+
+## 19. Reproducción de las pruebas
+
+Los scripts desarrollados se encuentran dentro del directorio tests del repositorio.
+
+Para ejecutarlos se requiere Python, las dependencias indicadas en tests/requirements.txt y un archivo .env con las variables de conexión correspondientes al proyecto Supabase.
+
+En Windows se puede preparar el entorno mediante los siguientes comandos:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r tests\requirements.txt
+```
+
+Posteriormente se puede ejecutar cada archivo de prueba de manera independiente. Por ejemplo:
+
+```powershell
+.\.venv\Scripts\python.exe tests\01_conexion.py
+```
+
+Las credenciales deberán solicitarse a los responsables del backend por un medio privado.
+
+Las pruebas que generan registros o archivos temporales deberán ejecutarse de manera coordinada para evitar interferencias con otros integrantes del equipo.
+
+## 20. Conclusiones de la validación funcional
+
+Las pruebas realizadas permitieron comprobar el funcionamiento de la infraestructura implementada durante el Sprint 1 desde clientes externos.
+
+Se obtuvieron 96 comprobaciones exitosas de las 96 contabilizadas en los scripts principales de seguridad, funcionalidades, integridad de datos, registro de usuarios, almacenamiento y sincronización en tiempo real.
+
+Los resultados demostraron que la estructura desarrollada inicialmente por Juan de Dios funciona correctamente en las operaciones verificadas, por lo que no fue necesario modificar las migraciones SQL originales durante esta etapa.
+
+Las pruebas desarrolladas por Joel permiten reproducir las comprobaciones y proporcionan una base para detectar posibles errores durante la integración de los siguientes sprints.
+
+La infraestructura del backend se encuentra disponible para que los demás equipos continúen con el desarrollo del panel administrativo, el catálogo móvil, el sistema de códigos QR, el mapa y el módulo de realidad aumentada.
+
+La validación completa del sistema dependerá de las pruebas complementarias pendientes y de la integración final de todos sus componentes.

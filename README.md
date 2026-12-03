@@ -43,3 +43,34 @@ Rama de desarrollo: `sprint-1-backend-auth`.
 Todos los equipos deberán utilizar el mismo proyecto de Supabase y respetar el modelo de datos establecido.
 
 No se deberán publicar credenciales privadas en el repositorio.
+
+
+## Validación funcional del Sprint 1
+
+Como parte del Sprint 1, se desarrollaron pruebas funcionales en Python para comprobar el funcionamiento del backend desde clientes externos.
+
+Se obtuvieron 96 de 96 comprobaciones exitosas en los scripts principales de validación.
+
+| Componente | Resultado |
+|---|---|
+| Conexión externa | Validado |
+| Autenticación y roles | Validado |
+| Seguridad y permisos | 9/9 |
+| Favoritos y funcionalidades | 14/14 |
+| Integridad y acceso anónimo | 27/27 |
+| Registro y estado de usuarios | 17/17 |
+| Storage | 20/20 |
+| Realtime | 9/9 |
+| Privacidad del historial | Validado mediante SQL |
+| Recuperación de contraseña | Validación parcial |
+
+Los scripts se encuentran en el directorio [tests](tests/).
+
+Los resultados detallados, las instrucciones de ejecución y las actividades complementarias pendientes se encuentran en la [documentación de pruebas](docs/pruebas.md).
+
+### Responsables del Sprint 1
+
+- Juan de Dios: configuración de Supabase, modelo relacional, autenticación, políticas de seguridad, almacenamiento y documentación inicial.
+- Joel: desarrollo de scripts de pruebas, validación funcional desde clientes externos y documentación de resultados.
+
+La infraestructura del backend está disponible para continuar con el desarrollo de los siguientes sprints.
