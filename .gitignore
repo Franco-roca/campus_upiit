@@ -1,0 +1,14 @@
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos temporales de Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Archivos del sistema operativo
+.DS_Store
+
+# Dependencias
+node_modules/
