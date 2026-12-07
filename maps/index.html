@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPIIT · Visor de planos (preliminar)</title>
+  <link rel="stylesheet" href="visor.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>UPIIT · Planta baja <span class="etiqueta-estado">coordenadas v1</span></h1>
+    <div class="herramientas" role="toolbar" aria-label="Controles del plano">
+      <button type="button" id="btn-alejar" title="Reducir (−)" aria-label="Reducir">−</button>
+      <span id="nivel-zoom" class="nivel" aria-live="polite">100 %</span>
+      <button type="button" id="btn-acercar" title="Ampliar (+)" aria-label="Ampliar">+</button>
+      <button type="button" id="btn-ajustar" title="Ver plano completo (0)">Plano completo</button>
+      <label class="interruptor"><input type="checkbox" id="chk-cuadricula"> Cuadrícula 1 m</label>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section class="lienzo-contenedor" aria-label="Plano de planta baja">
+      <svg id="lienzo" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+        <g id="capa-base"></g>
+        <g id="capa-dinamica" pointer-events="none">
+          <g id="capa-cuadricula" display="none"></g>
+          <g id="capa-resalte"></g>
+        </g>
+      </svg>
+      <p id="mensaje" class="mensaje" hidden></p>
+      <p class="ayuda">Rueda o pellizco: zoom · Arrastrar: desplazar · Teclas + − 0 y flechas</p>
+    </section>
+
+    <aside class="panel">
+      <section>
+        <h2>Coordenadas del cursor</h2>
+        <dl class="coords">
+          <dt>viewBox</dt><dd id="c-vb">—</dd>
+          <dt>Normalizadas</dt><dd id="c-norm">—</dd>
+          <dt>Metros (aprox.)</dt><dd id="c-m">—</dd>
+        </dl>
+        <p class="nota">map_x/map_y = posición ÷ viewBox completo (con márgenes). Corregido por zoom y desplazamiento. Planta baja: viewBox congelado (coordenadas v1).</p>
+      </section>
+
+      <section>
+        <h2>Lugares oficiales (planta baja)</h2>
+        <p class="nota">Sin marcadores todavía. Selecciona uno para resaltar su espacio.</p>
+        <ul id="lista-lugares" class="lista"></ul>
+        <p id="resumen-conteo" class="nota"></p>
+      </section>
+
+      <section>
+        <h2>Simbología</h2>
+        <ul class="leyenda">
+          <li><span class="mues m-laboratorio"></span>Laboratorios</li>
+          <li><span class="mues m-aula"></span>Aulas</li>
+          <li><span class="mues m-oficina"></span>Oficinas y servicios</li>
+          <li><span class="mues m-bano"></span>Baños</li>
+          <li><span class="mues m-circulacion"></span>Circulación (pasillos, lobby)</li>
+          <li><span class="mues m-escalera"></span>Escaleras, escalones, rampa</li>
+          <li><span class="mues m-mesas"></span>Zona de mesas</li>
+          <li><span class="mues m-puerta"></span>Puerta (ancho esquemático)</li>
+        </ul>
+        <p class="nota">Esquema de orientación, no plano arquitectónico. Arriba = lado del patio de maniobras; orientación geográfica sin verificar.</p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="visor.js"></script>
+</body>
+</html>

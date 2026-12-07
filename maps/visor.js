@@ -1,0 +1,363 @@
+/*
+ * Visor básico de planos UPIIT (Sprint 3) — sin dependencias.
+ * - Carga el SVG base de la vista y lo inserta como <svg> anidado con su viewBox
+ *   original en identidad: las coordenadas del lienzo = coordenadas del SVG base.
+ * - El zoom y el desplazamiento cambian solo el viewBox del lienzo externo.
+ * - Las coordenadas normalizadas se calculan siempre respecto al viewBox COMPLETO
+ *   del SVG base (incluye márgenes), invirtiendo la transformación de pantalla.
+ * - No escribe en Supabase ni registra visitas.
+ */
+(function () {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Configuración de la vista. Origen del edificio y escala esquemática (preliminares).
+  const VISTA = {
+    id: 'planta_baja',
+    zone: 'edificio_principal',
+    floor: 0,
+    origenEdificio: { x: 40, y: 40 },   // traslado del grupo #edificio
+    unidadesPorMetro: 20,
+    edificio: { ancho: 560, alto: 660 } // 28 × 33 m esquemáticos
+  };
+
+  const ZOOM_MIN = 0.5;
+  const ZOOM_MAX = 12;
+
+  const lienzo = document.getElementById('lienzo');
+  const capaBase = document.getElementById('capa-base');
+  const capaCuadricula = document.getElementById('capa-cuadricula');
+  const capaResalte = document.getElementById('capa-resalte');
+  const mensaje = document.getElementById('mensaje');
+  const nivelZoom = document.getElementById('nivel-zoom');
+  const salidaVb = document.getElementById('c-vb');
+  const salidaNorm = document.getElementById('c-norm');
+  const salidaM = document.getElementById('c-m');
+
+  let base = null; // {x, y, w, h} viewBox completo del SVG base
+  let vista = null; // viewBox actual del lienzo
+
+  function mostrarMensaje(texto) {
+    mensaje.textContent = texto;
+    mensaje.hidden = false;
+  }
+
+  function parsearViewBox(valor) {
+    const n = String(valor || '').trim().split(/[\s,]+/).map(Number);
+    if (n.length !== 4 || n.some((v) => !Number.isFinite(v)) || n[2] <= 0 || n[3] <= 0) {
+      throw new Error('viewBox inválido: ' + valor);
+    }
+    return { x: n[0], y: n[1], w: n[2], h: n[3] };
+  }
+
+  /* ---------------- viewBox / zoom / desplazamiento ---------------- */
+
+  function aplicarVista() {
+    lienzo.setAttribute('viewBox', [vista.x, vista.y, vista.w, vista.h].join(' '));
+    nivelZoom.textContent = Math.round((base.w / vista.w) * 100) + ' %';
+  }
+
+  function limitarVista() {
+    // Mantiene al menos una parte del plano visible.
+    const margenX = vista.w * 0.8;
+    const margenY = vista.h * 0.8;
+    vista.x = Math.min(Math.max(vista.x, base.x - margenX), base.x + base.w - vista.w + margenX);
+    vista.y = Math.min(Math.max(vista.y, base.y - margenY), base.y + base.h - vista.h + margenY);
+  }
+
+  function ajustarCompleto() {
+    vista = { x: base.x, y: base.y, w: base.w, h: base.h };
+    aplicarVista();
+  }
+
+  // Ampliar por "factor" manteniendo fijo el punto (px, py) en coordenadas del plano.
+  function zoomEn(factor, px, py) {
+    const zoomActual = base.w / vista.w;
+    const zoomNuevo = Math.min(Math.max(zoomActual * factor, ZOOM_MIN), ZOOM_MAX);
+    const f = zoomNuevo / zoomActual;
+    if (f === 1) return;
+    const w = vista.w / f;
+    const h = vista.h / f;
+    vista = {
+      x: px - (px - vista.x) / f,
+      y: py - (py - vista.y) / f,
+      w: w,
+      h: h
+    };
+    limitarVista();
+    aplicarVista();
+  }
+
+  function centroVista() {
+    return { x: vista.x + vista.w / 2, y: vista.y + vista.h / 2 };
+  }
+
+  // Pantalla -> coordenadas del plano (transformación inversa real, incluye preserveAspectRatio).
+  function aPlano(clientX, clientY) {
+    const ctm = lienzo.getScreenCTM();
+    if (!ctm) return null;
+    const p = lienzo.createSVGPoint();
+    p.x = clientX;
+    p.y = clientY;
+    return p.matrixTransform(ctm.inverse());
+  }
+
+  function unidadesPorPixel() {
+    const ctm = lienzo.getScreenCTM();
+    return ctm ? 1 / ctm.a : 1;
+  }
+
+  /* ---------------- Coordenadas del cursor ---------------- */
+
+  function actualizarCoordenadas(p) {
+    if (!p) {
+      salidaVb.textContent = salidaNorm.textContent = salidaM.textContent = '—';
+      salidaNorm.classList.remove('fuera');
+      return;
+    }
+    const nx = (p.x - base.x) / base.w;
+    const ny = (p.y - base.y) / base.h;
+    const mx = (p.x - VISTA.origenEdificio.x) / VISTA.unidadesPorMetro;
+    const my = (p.y - VISTA.origenEdificio.y) / VISTA.unidadesPorMetro;
+    const dentro = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+    salidaVb.textContent = p.x.toFixed(1) + ', ' + p.y.toFixed(1);
+    salidaNorm.textContent = nx.toFixed(4) + ', ' + ny.toFixed(4) + (dentro ? '' : ' (fuera)');
+    salidaNorm.classList.toggle('fuera', !dentro);
+    const fmt = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1); // evita "-0.0"
+    salidaM.textContent = fmt(mx) + ' m, ' + fmt(my) + ' m';
+  }
+
+  /* ---------------- Interacción: puntero, rueda, teclado ---------------- */
+
+  const punteros = new Map();
+  let arrastre = null;
+  let pellizco = null;
+
+  lienzo.addEventListener('pointerdown', (e) => {
+    if (!base) return;
+    lienzo.setPointerCapture(e.pointerId);
+    punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (punteros.size === 1) {
+      arrastre = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, upp: unidadesPorPixel() };
+      lienzo.classList.add('arrastrando');
+    } else if (punteros.size === 2) {
+      arrastre = null;
+      const [a, b] = [...punteros.values()];
+      pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y) };
+    }
+  });
+
+  lienzo.addEventListener('pointermove', (e) => {
+    if (!base) return;
+    actualizarCoordenadas(aPlano(e.clientX, e.clientY));
+    if (!punteros.has(e.pointerId)) return;
+    punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pellizco && punteros.size === 2) {
+      const [a, b] = [...punteros.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pellizco.d > 0 && d > 0) {
+        const medio = aPlano((a.x + b.x) / 2, (a.y + b.y) / 2);
+        if (medio) zoomEn(d / pellizco.d, medio.x, medio.y);
+      }
+      pellizco.d = d;
+    } else if (arrastre) {
+      vista.x = arrastre.vx - (e.clientX - arrastre.x) * arrastre.upp;
+      vista.y = arrastre.vy - (e.clientY - arrastre.y) * arrastre.upp;
+      limitarVista();
+      aplicarVista();
+    }
+  });
+
+  function soltar(e) {
+    punteros.delete(e.pointerId);
+    if (punteros.size < 2) pellizco = null;
+    if (punteros.size === 0) {
+      arrastre = null;
+      lienzo.classList.remove('arrastrando');
+    } else if (punteros.size === 1) {
+      const [p] = [...punteros.values()];
+      arrastre = { x: p.x, y: p.y, vx: vista.x, vy: vista.y, upp: unidadesPorPixel() };
+    }
+  }
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+  lienzo.addEventListener('pointerleave', () => actualizarCoordenadas(null));
+
+  lienzo.addEventListener('wheel', (e) => {
+    if (!base) return;
+    e.preventDefault();
+    const p = aPlano(e.clientX, e.clientY);
+    if (!p) return;
+    const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomEn(Math.exp(-delta * 0.0015), p.x, p.y);
+  }, { passive: false });
+
+  document.getElementById('btn-acercar').addEventListener('click', () => {
+    const c = centroVista(); zoomEn(1.25, c.x, c.y);
+  });
+  document.getElementById('btn-alejar').addEventListener('click', () => {
+    const c = centroVista(); zoomEn(0.8, c.x, c.y);
+  });
+  document.getElementById('btn-ajustar').addEventListener('click', ajustarCompleto);
+
+  document.addEventListener('keydown', (e) => {
+    if (!base || e.target.closest('input, textarea, select')) return;
+    const c = centroVista();
+    const paso = vista.w * 0.1;
+    switch (e.key) {
+      case '+': case '=': zoomEn(1.25, c.x, c.y); break;
+      case '-': case '_': zoomEn(0.8, c.x, c.y); break;
+      case '0': ajustarCompleto(); break;
+      case 'ArrowLeft': vista.x -= paso; break;
+      case 'ArrowRight': vista.x += paso; break;
+      case 'ArrowUp': vista.y -= paso; break;
+      case 'ArrowDown': vista.y += paso; break;
+      default: return;
+    }
+    if (e.key.startsWith('Arrow')) { limitarVista(); aplicarVista(); }
+    e.preventDefault();
+  });
+
+  /* ---------------- Capa dinámica: cuadrícula y resaltado ---------------- */
+
+  function crear(nombre, attrs) {
+    const el = document.createElementNS(SVG_NS, nombre);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function dibujarCuadricula() {
+    const o = VISTA.origenEdificio;
+    const u = VISTA.unidadesPorMetro;
+    const { ancho, alto } = VISTA.edificio;
+    for (let i = 0; i * u <= ancho; i++) {
+      capaCuadricula.appendChild(crear('line', {
+        class: 'cuadricula' + (i % 5 === 0 ? ' mayor' : ''),
+        x1: o.x + i * u, y1: o.y, x2: o.x + i * u, y2: o.y + alto
+      }));
+    }
+    for (let j = 0; j * u <= alto; j++) {
+      capaCuadricula.appendChild(crear('line', {
+        class: 'cuadricula' + (j % 5 === 0 ? ' mayor' : ''),
+        x1: o.x, y1: o.y + j * u, x2: o.x + ancho, y2: o.y + j * u
+      }));
+    }
+  }
+
+  document.getElementById('chk-cuadricula').addEventListener('change', (e) => {
+    // El atributo HTML "hidden" no aplica a elementos SVG: se usa display.
+    capaCuadricula.setAttribute('display', e.target.checked ? 'inline' : 'none');
+  });
+
+  // Caja del elemento expresada en coordenadas del lienzo (independiente del zoom).
+  function cajaEnLienzo(el) {
+    const bb = el.getBBox();
+    const m = lienzo.getScreenCTM().inverse().multiply(el.getScreenCTM());
+    const esquinas = [
+      [bb.x, bb.y], [bb.x + bb.width, bb.y],
+      [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]
+    ].map(([x, y]) => {
+      const p = lienzo.createSVGPoint();
+      p.x = x; p.y = y;
+      return p.matrixTransform(m);
+    });
+    const xs = esquinas.map((p) => p.x);
+    const ys = esquinas.map((p) => p.y);
+    return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  }
+
+  function resaltar(qr) {
+    capaResalte.replaceChildren();
+    if (!qr) return;
+    const el = capaBase.querySelector('[data-qr="' + CSS.escape(qr) + '"]');
+    if (!el) return;
+    const c = cajaEnLienzo(el);
+    const pad = 3;
+    capaResalte.appendChild(crear('rect', {
+      class: 'resalte', x: c.x - pad, y: c.y - pad, width: c.w + pad * 2, height: c.h + pad * 2, rx: 3
+    }));
+  }
+
+  /* ---------------- Catálogo oficial ---------------- */
+
+  function pintarLista(places) {
+    const lista = document.getElementById('lista-lugares');
+    const resumen = document.getElementById('resumen-conteo');
+    const propios = places.filter((p) => p.zone === VISTA.zone && p.floor === VISTA.floor);
+    const enSvg = new Set([...capaBase.querySelectorAll('[data-qr]')].map((el) => el.getAttribute('data-qr')));
+    let seleccionado = null;
+
+    propios.forEach((p) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', 'false');
+      const nombre = document.createElement('span');
+      nombre.textContent = p.label_plano ? p.name + ' — ' + p.label_plano : p.name;
+      const qr = document.createElement('span');
+      qr.className = 'qr';
+      qr.textContent = p.qr_code + (p.map_x == null ? ' · coordenadas pendientes' : '');
+      btn.append(nombre, qr);
+      if (!enSvg.has(p.qr_code)) {
+        const falta = document.createElement('span');
+        falta.className = 'qr falta';
+        falta.textContent = 'sin espacio asociado en el SVG';
+        btn.append(falta);
+      }
+      btn.addEventListener('click', () => {
+        const activo = seleccionado === btn;
+        if (seleccionado) seleccionado.setAttribute('aria-pressed', 'false');
+        seleccionado = activo ? null : btn;
+        btn.setAttribute('aria-pressed', String(!activo));
+        resaltar(activo ? null : p.qr_code);
+      });
+      li.appendChild(btn);
+      lista.appendChild(li);
+    });
+
+    const extra = [...enSvg].filter((qr) => !propios.some((p) => p.qr_code === qr));
+    resumen.textContent = propios.length + ' lugares oficiales en esta planta (esperados 7) · ' +
+      places.length + ' en el catálogo (esperados 21)' +
+      (extra.length ? ' · data-qr no oficiales en SVG: ' + extra.join(', ') : '');
+  }
+
+  /* ---------------- Carga ---------------- */
+
+  async function iniciar() {
+    if (location.protocol === 'file:') {
+      mostrarMensaje('Abre el visor con el servidor local: node scripts/serve-maps.mjs');
+      return;
+    }
+    try {
+      const [respSvg, respData] = await Promise.all([
+        fetch('svg/planta_baja.svg', { cache: 'no-store' }),
+        fetch('data/places.json', { cache: 'no-store' })
+      ]);
+      if (!respSvg.ok) throw new Error('No se pudo cargar el SVG (' + respSvg.status + ')');
+      if (!respData.ok) throw new Error('No se pudo cargar places.json (' + respData.status + ')');
+
+      const doc = new DOMParser().parseFromString(await respSvg.text(), 'image/svg+xml');
+      if (doc.querySelector('parsererror')) throw new Error('El SVG no es XML válido');
+      const raiz = document.importNode(doc.documentElement, true);
+      base = parsearViewBox(raiz.getAttribute('viewBox'));
+      raiz.setAttribute('x', base.x);
+      raiz.setAttribute('y', base.y);
+      raiz.setAttribute('width', base.w);
+      raiz.setAttribute('height', base.h);
+      capaBase.appendChild(raiz);
+
+      dibujarCuadricula();
+      ajustarCompleto();
+
+      const datos = await respData.json();
+      pintarLista(Array.isArray(datos.places) ? datos.places : []);
+    } catch (err) {
+      mostrarMensaje('Error: ' + err.message);
+      console.error(err);
+    }
+  }
+
+  iniciar();
+})();

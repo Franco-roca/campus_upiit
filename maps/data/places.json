@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "fuente": "supabase/seed.sql (Sprint 1). Copia de solo lectura; los UUID no se conocen en el repositorio, la clave es qr_code.",
+    "estado": "preliminar",
+    "convencion_coordenadas": "map_x, map_y en [0,1] respecto al viewBox completo de la vista (incluye márgenes), origen arriba-izquierda.",
+    "conteos_esperados": { "exterior": 3, "planta_baja": 7, "planta_alta": 6, "patio_maniobras": 5, "total": 21 }
+  },
+  "vistas": {
+    "planta_baja": {
+      "svg": "svg/planta_baja.svg",
+      "zone": "edificio_principal",
+      "floor": 0,
+      "viewBox": "0 0 640 740",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1,
+      "origen_edificio": [40, 40],
+      "unidades_por_metro": 20,
+      "edificio_m": [28, 33]
+    }
+  },
+  "places": [
+    { "qr_code": "estacionamiento", "name": "Estacionamiento", "category": "estacionamiento", "zone": "exterior", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "entrada-principal", "name": "Entrada principal", "category": "acceso", "zone": "exterior", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "patio-principal", "name": "Patio principal", "category": "area_comun", "zone": "exterior", "floor": null, "map_x": null, "map_y": null },
+
+    { "qr_code": "entrada-edificio", "name": "Entrada del edificio", "category": "acceso", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "lobby", "name": "Lobby", "category": "area_comun", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "lab-electronica", "name": "Laboratorio de electrónica", "category": "laboratorio", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "lab-fisica", "name": "Laboratorio de física", "category": "laboratorio", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "lab-quimica", "name": "Laboratorio de química", "category": "laboratorio", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "lab-biologia", "name": "Laboratorio de biología", "label_plano": "Microbiología (Biología)", "category": "laboratorio", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+    { "qr_code": "banos-pb", "name": "Baños de planta baja", "category": "sanitarios", "zone": "edificio_principal", "floor": 0, "map_x": null, "map_y": null },
+
+    { "qr_code": "ventanillas", "name": "Ventanillas", "category": "administrativo", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+    { "qr_code": "lab-computo-1", "name": "Laboratorio de cómputo 1", "category": "laboratorio", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+    { "qr_code": "lab-computo-2", "name": "Laboratorio de cómputo 2", "category": "laboratorio", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+    { "qr_code": "lab-computo-3", "name": "Laboratorio de cómputo 3", "category": "laboratorio", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+    { "qr_code": "sala-maestros", "name": "Sala de maestros", "category": "administrativo", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+    { "qr_code": "banos-pa", "name": "Baños de planta alta", "category": "sanitarios", "zone": "edificio_principal", "floor": 1, "map_x": null, "map_y": null },
+
+    { "qr_code": "banos-patio-maniobras", "name": "Baños del patio de maniobras", "category": "sanitarios", "zone": "patio_maniobras", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "patio-maniobras", "name": "Patio de maniobras", "category": "area_comun", "zone": "patio_maniobras", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "pasillo", "name": "Pasillo", "category": "circulacion", "zone": "patio_maniobras", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "salones", "name": "Salones", "category": "academico", "zone": "patio_maniobras", "floor": null, "map_x": null, "map_y": null },
+    { "qr_code": "salones-fondo", "name": "Salones de fondo", "category": "academico", "zone": "patio_maniobras", "floor": null, "map_x": null, "map_y": null }
+  ]
+}
