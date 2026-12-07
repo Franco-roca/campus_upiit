@@ -77,6 +77,19 @@ simulan visitas. Cuando exista la RPC `register_visit` (Franco, Sprint 1):
 - Identificar un lugar por QR no demuestra presencia física.
 - La deduplicación de 30 s la hace el servidor, sin `user_id` enviado por el cliente.
 
+## Códigos QR imprimibles para pruebas
+
+```
+node scripts/generar-qr-impresion.mjs                # ~/Downloads/qr_campus_upiit/
+node scripts/generar-qr-impresion.mjs --comprobar    # solo verifica los 21
+```
+
+- **Datos:** el catálogo local de Sprint 2 (los mismos `qr_code` que `supabase/seed.sql`).
+- **Codificador:** el mismo del panel administrativo, el paquete Dart `qr` 3.0.3 (dependencia de `qr_flutter`), en `scripts/qr/`. Usa la caché de pub, sin red. Nivel de corrección M y contenido igual al `qr_code`.
+- **Verificación:** cada matriz se decodifica con `scripts/qr/decodificar-qr.mjs`, que es independiente del codificador y comprueba Reed-Solomon. El texto debe coincidir exactamente.
+- **Salida (fuera de Git):** `index.html` imprimible (A4, 3 por fila, con nombre, `qr_code`, zona y planta), `svg/` y `manifiesto.json`.
+- **Pruebas:** `node --test tests/qr/`.
+
 ## Pruebas
 
 - `mobile/test/qr/`:
