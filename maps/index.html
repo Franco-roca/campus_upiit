@@ -9,7 +9,7 @@
 <body>
   <header class="barra">
     <h1>UPIIT · <span id="titulo-vista">Planos</span> <span id="estado-vista" class="etiqueta-estado">cargando</span></h1>
-    <div id="selector-vista" class="selector" role="group" aria-label="Seleccionar planta"></div>
+    <div id="selector-vista" class="selector" role="group" aria-label="Seleccionar vista"></div>
     <div class="herramientas" role="toolbar" aria-label="Controles del plano">
       <button type="button" id="btn-alejar" title="Reducir (−)" aria-label="Reducir">−</button>
       <span id="nivel-zoom" class="nivel" aria-live="polite">100 %</span>
@@ -40,7 +40,7 @@
           <dt>Normalizadas</dt><dd id="c-norm">—</dd>
           <dt>Metros (aprox.)</dt><dd id="c-m">—</dd>
         </dl>
-        <p class="nota">map_x/map_y = posición ÷ viewBox completo de la planta mostrada (con márgenes). Corregido por zoom y desplazamiento.</p>
+        <p class="nota">map_x/map_y = posición ÷ viewBox completo de la vista mostrada (con márgenes). Corregido por zoom y desplazamiento.</p>
         <p id="nota-viewbox" class="nota"></p>
       </section>
 
@@ -64,6 +64,9 @@
           <li><span class="mues m-vacio"></span>Vacío con barandal (no transitable)</li>
           <li><span class="mues m-ventanilla"></span>Ventanilla de atención</li>
           <li><span class="mues m-mural"></span>Mural</li>
+          <li><span class="mues m-abierto"></span>Espacio abierto (patio, foro)</li>
+          <li><span class="mues m-verde"></span>Área verde (esquemática)</li>
+          <li><span class="mues m-pendiente"></span>Ubicación pendiente de verificación</li>
           <li><span class="mues m-puerta"></span>Puerta (ancho esquemático)</li>
         </ul>
         <p class="nota">Esquema de orientación, no plano arquitectónico. Arriba = lado del patio de maniobras; orientación geográfica sin verificar.</p>

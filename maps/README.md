@@ -5,6 +5,7 @@ Estado:
 
 - **Planta baja aprobada** (distribución esquemática, revisión visual v2), con el **sistema de coordenadas v1 congelado**.
 - **Planta alta aprobada** (distribución esquemática, revisión visual v3), con el **sistema de coordenadas v1 congelado**.
+- **Zona exterior aprobada** (distribución esquemática, geometría v5), con el **sistema de coordenadas v1 congelado**.
 
 Las dimensiones siguen siendo aproximadas y hay detalles pendientes de verificar en sitio.
 
@@ -25,7 +26,7 @@ El servidor (`scripts/serve-maps.mjs`):
 
 Abrir `index.html` directamente con `file://` no funciona, porque el visor carga el SVG con `fetch`.
 
-El selector del encabezado alterna entre **Planta baja** y **Planta alta**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
+El selector del encabezado alterna entre **Planta baja**, **Planta alta** y **Zona exterior**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
 
 Al cambiar de planta, el visor:
 
@@ -42,7 +43,8 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | Archivo | Contenido |
 |---|---|
 | `svg/planta_baja.svg` | Planta baja: geometría base editable, por capas, **sin marcadores** (coordenadas v1) |
-| `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (preliminar) |
+| `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (coordenadas v1) |
+| `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (preliminar) |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
 | `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
@@ -94,6 +96,19 @@ La capa interactiva (resaltado, y en el futuro los marcadores) vive en el visor,
   Las mismas reglas que en planta baja: no se cambian el viewBox, el origen ni la escala sin crear una versión 2. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos.
 
 - **Referencia geométrica común:** las dos plantas usan el mismo marco del edificio, de 28 × 33 m con la misma escala. Dentro del grupo `#edificio`, una coordenada local representa el mismo punto físico en las dos plantas. Para pasar de planta baja a planta alta en coordenadas del viewBox: `(x, y)_PA = (x, y)_PB + (0, 40)`. Las escaleras principal y secundaria tienen exactamente las mismas coordenadas locales en las dos plantas, y una comprobación automática lo verifica.
+- **Zona exterior: sistema de coordenadas v1 CONGELADO.**
+
+  | Parámetro | Valor |
+  |---|---|
+  | viewBox | `0 0 1000 560` |
+  | Origen de la zona | (40, 80) unidades: grupo `#zona` con `translate(40 80)`; es la esquina superior izquierda de la caja del patio |
+  | Escala esquemática | 8 unidades = 1 m (distinta de las plantas, que usan 20) |
+  | Región | Patio ≈ 106 × 37 m de caja envolvente: la silueta de la versión 1 (referencia del levantamiento: 107 × 35 m). La rampa y la carretera quedan fuera del patio, abajo |
+  | Fórmula | `map_x = x / 1000`, `map_y = y / 560` |
+
+  Las mismas reglas que en las plantas: no se cambian el viewBox, el origen ni la escala sin crear una versión 2. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos.
+
+  La zona exterior no comparte marco con el edificio. Las coordenadas de cada vista solo valen para su propio viewBox.
 - Abrir el mapa no registra visitas ni escribe en Supabase.
 
 ## Decisiones geométricas (planta baja)
@@ -258,11 +273,59 @@ No se corrigió sin autorización. La opción sería alinear el borde derecho de
 11. **Curvas de Recursos Materiales y Dirección.** El radio y el punto de inicio salen de la proporción del croquis. No están medidos.
 12. **Sin medidas.** No hay dimensiones de Cómputo 1 y 2, el salón 111, ninguna de las oficinas, Dirección, Recursos Materiales, el vacío, las escaleras ni el grosor de muros.
 
+## Decisiones geométricas (zona exterior, aprobada, versión 5)
+
+Prioridades de esta versión, fijadas por el revisor:
+
+1. La **silueta del patio de la versión 1**, más limpia y uniforme.
+2. Las correcciones de detalle posteriores: rampa fuera del patio, conectada a la carretera, y foro y edificio mejor ubicados.
+3. El estilo de los demás planos.
+
+Referencias:
+
+- `references/exterior_1.webp`: croquis; silueta y proporciones.
+- `references/exterior_3_rampa.jpg`: satelital completa, rotada rígidamente +10°; posición relativa del foro, el edificio y las áreas verdes.
+- `references/exterior_4_rampa_detalle.png`: forma de la rampa.
+
+| Elemento | Posición (m, caja del patio) | Base |
+|---|---|---|
+| Patio principal (`patio-principal`) | x 0–106, y 0–37 | **Silueta de la versión 1**, con los mismos puntos: borde superior casi horizontal, **lado derecho recto** (≈34 m) con la esquina inferior redondeada, borde inferior con la entrada y **extremo izquierdo curvo**. Único cambio: el tramo superior frente al edificio es recto (y = 1.8) para que las escalinatas arranquen de él |
+| Edificio principal | x 20.6–48.6, frente en y = 1.8 | **Referencia visual** arriba del patio, alineada con sus ejes. Ancho esquemático de 28 m (planta baja), con la puerta centrada en las escalinatas. Se dibuja recortado arriba |
+| Acceso al edificio | Puerta de PB en x 38.35–39.85 | **Escalinatas curvas unidas al frente del edificio**, que bajan hacia el patio. Solo visual |
+| Foro al aire libre | Centro (81.6, 11.0), diámetro 17 m | En la parte derecha del patio, cerca del borde superior. Gradas de 125° a 290°. Solo visual |
+| Rampa del estacionamiento (`estacionamiento`) | Tramo 1 pegado al borde inferior derecho del patio (x 62–84); tramo 2 hasta la carretera (y = 48, x ≈ 96–112.5) | **Fuera del patio, pero adyacente a él (v5)**: el muro superior del primer tramo corre a lo largo del borde inferior derecho, con su misma inclinación (≈3.3°) y una holgura de 0.15 m que cubre el trazo del contorno. Así la rampa nace junto al límite del patio sin invadirlo. El segundo tramo baja a ≈22.6° y desemboca en la carretera inferior. Polígono de concreto gris con **dos muros laterales rectos y paralelos**, con el mismo quiebre (≈19°). Ancho ≈6.5 m y largo ≈53 m, esquemáticos. Sin cajones, sin sentido de circulación y sin conexión peatonal con el patio |
+| Carretera | Banda horizontal **debajo del patio**, x 24–114, y 48–54.5 | **Referencia esquemática**, alineada con el patio, solo para entender el acceso vehicular. Su geometría no está medida. Sin `data-qr` |
+| Entrada principal del campus (`entrada-principal`) | Borde inferior, x 41.5–47.7 (posición de la versión 1) | Croquis. No se dibuja ningún camino hacia la carretera, porque no está confirmado |
+| Áreas verdes | Abajo a la izquierda y junto al foro | Esquemáticas, con 3 árboles representativos |
+
+Cambio de la versión 5: la rampa se reubicó para quedar **pegada** al borde inferior derecho del patio, sin entrar en él, y conectada con la carretera inferior. El patio y la carretera no cambiaron.
+
+Cambios de la versión 4 respecto a la versión 3:
+
+- Se recuperó la silueta de la versión 1: sin el entrante del edificio, sin el borde inferior quebrado y con el lado derecho recto.
+- La carretera pasó de una banda vertical a la derecha a una banda horizontal debajo del patio.
+- La rampa conserva su forma recta con quiebre, pero ahora baja desde el borde inferior derecho del patio y desemboca en la carretera inferior.
+- Se conservaron las posiciones corregidas del foro y del edificio y las escalinatas unidas al acceso.
+
+## Discrepancias documentadas (zona exterior)
+
+1. **Proporción satelital frente al levantamiento.** Se mantiene la silueta de la versión 1 (≈106 × 37 m). Con escala uniforme, la satelital rotada sugiere un patio de ≈45–55 m de alto en su parte media y derecha, y ≈60 m si se incluye todo el trazo verde. El levantamiento registra 35 m. Se priorizó el croquis, por indicación del revisor, y la diferencia queda **pendiente de verificación física**. El trazo verde incluye zonas que no son explanada, como la azotea y las terrazas.
+2. **Compresión vertical de las posiciones.** Al llevar las posiciones relativas al marco de 107 × 35 m, las distancias verticales entre elementos quedan ≈38 % más cortas que con la escala horizontal. La forma de los elementos no se deformó.
+3. **Posición del foro.** MAP_SPEC dice "a la izquierda del croquis", pero el croquis y las capturas lo ponen a la **derecha**. Se siguieron las capturas.
+4. **Tamaño del foro.** La satelital sugiere ≈26 m de diámetro; dentro del marco del croquis se usaron 17 m, y no está medido.
+5. **Rampa.** Su largo, ancho y el ángulo exacto del quiebre salen de la proporción de las capturas, no de mediciones. Tampoco se conocen el sentido de circulación ni la conexión exacta con la calle.
+6. **Carretera.** Es solo una banda horizontal esquemática debajo del patio. Su trazo real, que en la satelital es diagonal, y su distancia exacta al patio no se reprodujeron.
+7. **Edificio.** Se usó el ancho esquemático de 28 m de planta baja; el frente aparente en la satelital mide ≈21–24 m sin las estructuras blancas laterales.
+8. **Elementos no dibujados.** No se dibujaron las estructuras blancas curvas del edificio, el muro o banca blanca junto al borde superior (aquí solo se insinúa con el tramo diagonal del perímetro) ni los pequeños volúmenes cerca del extremo izquierdo de la rampa. No se puede confirmar su función.
+9. **Escalera ↕ de planta baja.** Sigue pendiente confirmar si también conecta con el estacionamiento subterráneo.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
 - **Verificación física de la superposición vacío (PA) / zona de mesas (PB)**: coinciden en un 71–74 %. Se conservan el vacío y Ventanillas tal como se aprobaron; solo se ajustarán tras medir en sitio.
 - Verificación en sitio de la escalera exterior, las curvas de Recursos Materiales y Dirección, y los tamaños de las oficinas de planta alta.
-- Siguientes vistas: exterior y patio corregido.
+- La rampa del estacionamiento ya está ubicada: fuera del patio, junto a su límite inferior derecho, y conecta con la carretera inferior (capturas satelitales delimitada y ampliada). Falta verificar en sitio sus dimensiones, el sentido de circulación y su unión con la calle, y elegir el punto exacto del marcador `estacionamiento`.
+- Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
+- Siguiente vista: patio de maniobras corregido.
 - Editor de puntos y exportación JSON / SQL revisable.
 - Pruebas automatizadas en `tests/maps/`.

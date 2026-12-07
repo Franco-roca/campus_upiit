@@ -285,11 +285,44 @@
     return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
   }
 
+  const FORMAS = 'path, rect, polygon, circle, ellipse';
+
+  // Forma que representa el contorno real del lugar: el propio elemento si es una
+  // forma simple; en un grupo, su forma principal si cubre al menos el 60 % de la
+  // caja del grupo (p. ej. la rampa). Si no hay una forma así, devuelve null.
+  function formaContorno(el) {
+    if (el.matches(FORMAS)) return el;
+    const caja = el.getBBox();
+    const areaGrupo = caja.width * caja.height;
+    if (!areaGrupo) return null;
+    let mejor = null, mejorArea = 0;
+    for (const s of el.querySelectorAll(FORMAS)) {
+      const b = s.getBBox();
+      const a = b.width * b.height;
+      if (a > mejorArea) { mejor = s; mejorArea = a; }
+    }
+    return mejor && mejorArea / areaGrupo >= 0.6 ? mejor : null;
+  }
+
   function resaltar(qr) {
     capaResalte.replaceChildren();
     if (!qr) return;
     const el = capaBase.querySelector('[data-qr="' + CSS.escape(qr) + '"]');
     if (!el) return;
+    const forma = formaContorno(el);
+    if (forma) {
+      // Copia de la geometría (sin ids, clases ni datos) en la capa dinámica, llevada a
+      // coordenadas del lienzo con la misma matriz que la forma original: el SVG base no cambia.
+      const m = lienzo.getScreenCTM().inverse().multiply(forma.getScreenCTM());
+      const copia = document.createElementNS(SVG_NS, forma.localName);
+      for (const a of ['d', 'x', 'y', 'width', 'height', 'rx', 'ry', 'points', 'cx', 'cy', 'r']) {
+        if (forma.hasAttribute(a)) copia.setAttribute(a, forma.getAttribute(a));
+      }
+      copia.setAttribute('class', 'resalte');
+      copia.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+      capaResalte.appendChild(copia);
+      return;
+    }
     const c = cajaEnLienzo(el);
     const pad = 3;
     capaResalte.appendChild(crear('rect', {
@@ -337,7 +370,7 @@
     });
 
     const extra = [...enSvg].filter((qr) => !propios.some((p) => p.qr_code === qr));
-    resumen.textContent = propios.length + ' lugares oficiales en esta planta (esperados ' + VISTA.esperados + ') · ' +
+    resumen.textContent = propios.length + ' lugares oficiales en esta vista (esperados ' + VISTA.esperados + ') · ' +
       places.length + ' en el catálogo (esperados 21)' +
       (extra.length ? ' · data-qr no oficiales en SVG: ' + extra.join(', ') : '');
   }

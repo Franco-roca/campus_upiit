@@ -31,6 +31,19 @@
       "unidades_por_metro": 20,
       "edificio_m": [28, 33],
       "lugares_esperados": 6
+    },
+    "exterior": {
+      "titulo": "Zona exterior",
+      "svg": "svg/exterior.svg",
+      "zone": "exterior",
+      "floor": null,
+      "viewBox": "0 0 1000 560",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1,
+      "origen_edificio": [40, 80],
+      "unidades_por_metro": 8,
+      "edificio_m": [107, 37],
+      "lugares_esperados": 3
     }
   },
   "places": [
