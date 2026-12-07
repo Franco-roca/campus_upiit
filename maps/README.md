@@ -1,17 +1,17 @@
 # Mapas interactivos UPIIT — Sprint 3 (prototipo)
 
 Prototipo independiente, sin dependencias (HTML, CSS, JS y SVG nativos).
-Estado: **etapa gráfica terminada.** Los cinco mapas están aprobados como **planos esquemáticos** de orientación: no son planos arquitectónicos ni topográficos. Las dimensiones siguen siendo aproximadas y hay discrepancias pendientes de verificación física, documentadas más abajo para cada plano.
+Estado: **etapa gráfica y etapa de coordenadas terminadas.** Los 21 lugares tienen coordenadas definitivas v1, asignadas a mano con el editor (`data/map_coordinates.json` y `exports/update_map_coordinates.sql`, sin aplicar todavía en Supabase). Los cinco mapas están aprobados como **planos esquemáticos** de orientación: no son planos arquitectónicos ni topográficos. Las dimensiones siguen siendo aproximadas y hay discrepancias pendientes de verificación física, documentadas más abajo para cada plano.
 
 ### Planos y versiones
 
 | Vista | Archivo | viewBox (congelado) | Coordenadas | Geometría aprobada | Commit | Lugares oficiales |
 |---|---|---|---|---|---|---|
 | Mapa general | `svg/campus_general.svg` | `0 0 920 630` | Sin coordenadas de lugares (solo navegación) | v2 · navegación esquemática, sin escala geográfica | f45268b | 0 (no duplica lugares) |
-| Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 | v2 (revisión visual) | e17ac41 | 7 |
-| Planta alta | `svg/planta_alta.svg` | `0 0 640 780` | v1 | v3 (oficinas uniformes) | 769ed48 | 6 |
-| Zona exterior | `svg/exterior.svg` | `0 0 1000 560` | v1 | v5 (rampa pegada al patio) | e36520a | 3 |
-| Patio de maniobras | `svg/patio_maniobras.svg` | `0 0 1000 320` | v1 | v2 (Salones en U) | 183c9cc | 5 |
+| Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 · 7/7 asignadas | v2 (revisión visual) | e17ac41 | 7 |
+| Planta alta | `svg/planta_alta.svg` | `0 0 640 780` | v1 · 6/6 asignadas | v3 (oficinas uniformes) | 769ed48 | 6 |
+| Zona exterior | `svg/exterior.svg` | `0 0 1000 560` | v1 · 3/3 asignadas | v5 (rampa pegada al patio) | e36520a | 3 |
+| Patio de maniobras | `svg/patio_maniobras.svg` | `0 0 1000 320` | v1 · 5/5 asignadas | v2 (Salones en U) | 183c9cc | 5 |
 
 Total: **21 lugares oficiales** (7 / 6 / 3 / 5), los mismos de `supabase/seed.sql`. El encabezado del visor marca las vistas aprobadas como **"Plano esquemático"**.
 
@@ -54,12 +54,15 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (coordenadas v1) |
 | `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (coordenadas v1) |
 | `svg/patio_maniobras.svg` | Patio de maniobras y salones: mismo estilo visual, **sin marcadores**, compatible con flutter_svg (coordenadas v1) |
-| `svg/campus_general.svg` | Mapa general de navegación: geometría simplificada derivada de los cuatro planos, **sin `data-qr`**, compatible con flutter_svg (preliminar) |
+| `svg/campus_general.svg` | Mapa general de navegación: geometría simplificada derivada de los cuatro planos, **sin `data-qr`**, compatible con flutter_svg (aprobado para navegación esquemática) |
 | `editor-nucleo.js` | Núcleo del editor de coordenadas: lógica pura sin DOM (normalización, validación, progreso, importación, exportación JSON y SQL). Se usa igual en el navegador y en las pruebas de Node |
 | `editor.js` | Interfaz del modo Edición: marcadores, panel, borrador en localStorage, deshacer, importación y exportación |
 | `../tests/maps/editor.test.mjs` | Pruebas sin dependencias: `node --test tests/maps/` |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
-| `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
+| `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null`. Es el catálogo de referencia del editor; las coordenadas definitivas viven en `map_coordinates.json` |
+| `data/map_coordinates.json` | **Coordenadas definitivas v1** de los 21 lugares, exportadas por el editor el 2026-12-07 (asignación manual). Fuente de verdad de `map_x/map_y` para Supabase y la futura app Flutter |
+| `exports/update_map_coordinates.sql` | SQL revisable generado por el editor con esas mismas coordenadas. **No se ha ejecutado** |
+| `../tests/maps/coordenadas.test.mjs` | Pruebas de las coordenadas definitivas (catálogo, rangos, viewBox, JSON = SQL, estructura del SQL) |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
 
 ### Capas del SVG
@@ -505,6 +508,57 @@ El visor tiene dos modos, en el selector del encabezado: **Visualización** y **
   - importación y exportación, y SQL bloqueado mientras faltan lugares;
   - regresión de las cinco vistas.
 
+## Coordenadas definitivas (v1)
+
+Asignadas manualmente por el equipo con el editor el 2026-12-07; ninguna se calculó automáticamente. Los archivos se copiaron sin cambios desde la exportación del editor (mismo SHA-256 que los originales).
+
+| Vista | qr_code | map_x | map_y |
+|---|---|---|---|
+| Planta baja | entrada-edificio | 0.635478 | 0.926296 |
+| Planta baja | lobby | 0.429451 | 0.853942 |
+| Planta baja | lab-electronica | 0.574295 | 0.661717 |
+| Planta baja | lab-fisica | 0.574295 | 0.526728 |
+| Planta baja | lab-quimica | 0.700408 | 0.470572 |
+| Planta baja | lab-biologia | 0.704154 | 0.640119 |
+| Planta baja | banos-pb | 0.701657 | 0.293466 |
+| Planta alta | ventanillas | 0.498026 | 0.579644 |
+| Planta alta | lab-computo-1 | 0.576994 | 0.336663 |
+| Planta alta | lab-computo-2 | 0.573046 | 0.223272 |
+| Planta alta | lab-computo-3 | 0.174254 | 0.195194 |
+| Planta alta | sala-maestros | 0.174254 | 0.371220 |
+| Planta alta | banos-pa | 0.700712 | 0.342063 |
+| Zona exterior | estacionamiento | 0.716505 | 0.700821 |
+| Zona exterior | entrada-principal | 0.400000 | 0.594487 |
+| Zona exterior | patio-principal | 0.484142 | 0.410714 |
+| Patio de maniobras | banos-patio-maniobras | 0.923625 | 0.495449 |
+| Patio de maniobras | patio-maniobras | 0.801942 | 0.305320 |
+| Patio de maniobras | pasillo | 0.660194 | 0.612763 |
+| Patio de maniobras | salones | 0.566343 | 0.337682 |
+| Patio de maniobras | salones-fondo | 0.256958 | 0.329591 |
+
+### Validación (2026-12-07)
+
+- 21 lugares, distribución 7 / 6 / 3 / 5, sin `qr_code` duplicados; el conjunto coincide con `seed.sql` y `places.json`.
+- Sin coordenadas nulas; todas en [0, 1] con 6 decimales como máximo.
+- `zone`, `building` y `floor` coinciden con el catálogo (`building = 'principal'` solo en el edificio principal).
+- Los viewBox y la versión 1 del JSON coinciden con los cuatro SVG aprobados y con `places.json`. El mapa general no tiene coordenadas.
+- Las 21 coordenadas del JSON son idénticas a las del SQL. Además, el SQL es byte a byte el que genera `editor-nucleo.js` con esas coordenadas.
+- `validarImportacion` del núcleo no reporta errores.
+- **Comprobación geométrica en el navegador (informativa):** 17 marcadores caen dentro del relleno de su espacio. Los otros 4 son decisiones de colocación, no errores, y no se modificaron:
+  - `entrada-edificio` está dentro del símbolo de la puerta (que no tiene relleno);
+  - `entrada-principal` está entre los dos postes del acceso, ≈2 m por encima de ellos;
+  - `banos-patio-maniobras` está ≈1 m por fuera del borde superior del bloque de baños, del lado del patio (posible acceso);
+  - `salones` está en la circulación interior abierta de la U, no sobre los brazos de aulas.
+
+### SQL (`exports/update_map_coordinates.sql`)
+
+- Una transacción `begin … commit` con tabla temporal `on commit drop`.
+- Un único `update public.places set map_x, map_y … where qr_code = …`. No inserta, no borra y no toca `image_url`, `model_url`, `name`, `latitude`, `longitude`, `active` ni otros campos; el trigger `on_place_updated` actualiza `updated_at`.
+- Aborta si no hay 21 filas, si una coordenada falta o está fuera de rango, si alguno de los 21 lugares no existe con su `zone`/`floor` o si el UPDATE no afecta exactamente 21 filas.
+- Compatible con las migraciones 001 y 006: `qr_code text unique`, `map_x`/`map_y double precision` con `check between 0 and 1`, `zone text`, `floor integer`. No depende de las migraciones 008/009 de Sprint 2.
+- Compatible con `ar/integracion-modelos.sql` de Sprint 4: aquel solo escribe `model_url` y este solo `map_x`/`map_y`; pueden aplicarse en cualquier orden.
+- **No se ha ejecutado.** Lo aplica Sprint 1 (o quien se acuerde) en el editor SQL de Supabase, tras revisarlo. Mientras tanto, nadie debe guardar desde el panel web un lugar abierto antes de la aplicación: su formulario reenvía `map_x`/`map_y` completos y sobrescribiría los valores.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
@@ -514,6 +568,7 @@ El visor tiene dos modos, en el selector del encabezado: **Visualización** y **
 - Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
 - Verificación en sitio del patio de maniobras: profundidades de filas, pasillos y patio; largo de los bloques; ancho del tramo de unión y de la circulación interior de la U; posición de la salida P1; forma de la escalera exterior y tamaño de los baños.
 - Exportación "aplanada" de los tres planos aprobados para flutter_svg (sin `<style>` ni `<pattern>`), generada sin editar los originales.
-- Colocar y validar visualmente las coordenadas de los 21 lugares con el editor, exportar `map_coordinates.json` y `map_coordinates.sql`, y revisar el SQL con Sprint 1 antes de aplicarlo.
-- Editor de puntos y exportación JSON / SQL revisable.
-- Pruebas automatizadas en `tests/maps/`.
+- Revisar `exports/update_map_coordinates.sql` con Sprint 1 y acordar quién lo aplica y cuándo; después, verificar en Supabase que los 21 lugares tienen `map_x`/`map_y`.
+- Acordar con Sprint 2 que el panel web no sobrescriba las coordenadas (ver la sección SQL) y quién es el dueño de `map_x`/`map_y` para lugares futuros.
+- Integración en Flutter dentro de `CampusMapSlot` (cuatro vistas, marcadores superpuestos), en coordinación con Sprint 2.
+- Si una verificación en sitio obliga a cambiar la geometría de un plano, crear una versión 2 de su viewBox y volver a colocar sus marcadores con el editor.
