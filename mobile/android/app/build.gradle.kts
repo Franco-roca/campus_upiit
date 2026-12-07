@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "mx.ipn.upiit.campus_upiit_mobile"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23.x y androidx.core 1.19 exigen compilar contra
+    // la API 37 (metadatos AAR); el valor por defecto de Flutter 3.47.7 es 36.
+    // Requiere AGP 9.1.1 o posterior (settings.gradle.kts).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
