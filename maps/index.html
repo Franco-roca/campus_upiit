@@ -8,7 +8,8 @@
 </head>
 <body>
   <header class="barra">
-    <h1>UPIIT · Planta baja <span class="etiqueta-estado">coordenadas v1</span></h1>
+    <h1>UPIIT · <span id="titulo-vista">Planos</span> <span id="estado-vista" class="etiqueta-estado">cargando</span></h1>
+    <div id="selector-vista" class="selector" role="group" aria-label="Seleccionar planta"></div>
     <div class="herramientas" role="toolbar" aria-label="Controles del plano">
       <button type="button" id="btn-alejar" title="Reducir (−)" aria-label="Reducir">−</button>
       <span id="nivel-zoom" class="nivel" aria-live="polite">100 %</span>
@@ -19,7 +20,7 @@
   </header>
 
   <main class="contenido">
-    <section class="lienzo-contenedor" aria-label="Plano de planta baja">
+    <section id="contenedor-lienzo" class="lienzo-contenedor" aria-label="Plano">
       <svg id="lienzo" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
         <g id="capa-base"></g>
         <g id="capa-dinamica" pointer-events="none">
@@ -39,11 +40,12 @@
           <dt>Normalizadas</dt><dd id="c-norm">—</dd>
           <dt>Metros (aprox.)</dt><dd id="c-m">—</dd>
         </dl>
-        <p class="nota">map_x/map_y = posición ÷ viewBox completo (con márgenes). Corregido por zoom y desplazamiento. Planta baja: viewBox congelado (coordenadas v1).</p>
+        <p class="nota">map_x/map_y = posición ÷ viewBox completo de la planta mostrada (con márgenes). Corregido por zoom y desplazamiento.</p>
+        <p id="nota-viewbox" class="nota"></p>
       </section>
 
       <section>
-        <h2>Lugares oficiales (planta baja)</h2>
+        <h2 id="titulo-lugares">Lugares oficiales</h2>
         <p class="nota">Sin marcadores todavía. Selecciona uno para resaltar su espacio.</p>
         <ul id="lista-lugares" class="lista"></ul>
         <p id="resumen-conteo" class="nota"></p>
@@ -59,6 +61,9 @@
           <li><span class="mues m-circulacion"></span>Circulación (pasillos, lobby)</li>
           <li><span class="mues m-escalera"></span>Escaleras, escalones, rampa</li>
           <li><span class="mues m-mesas"></span>Zona de mesas</li>
+          <li><span class="mues m-vacio"></span>Vacío con barandal (no transitable)</li>
+          <li><span class="mues m-ventanilla"></span>Ventanilla de atención</li>
+          <li><span class="mues m-mural"></span>Mural</li>
           <li><span class="mues m-puerta"></span>Puerta (ancho esquemático)</li>
         </ul>
         <p class="nota">Esquema de orientación, no plano arquitectónico. Arriba = lado del patio de maniobras; orientación geográfica sin verificar.</p>

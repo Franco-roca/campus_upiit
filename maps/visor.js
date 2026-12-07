@@ -1,6 +1,6 @@
 /*
  * Visor básico de planos UPIIT (Sprint 3) — sin dependencias.
- * - Carga el SVG base de la vista y lo inserta como <svg> anidado con su viewBox
+ * - Carga el SVG base de la planta elegida (data/places.json → vistas) y lo inserta como <svg> anidado con su viewBox
  *   original en identidad: las coordenadas del lienzo = coordenadas del SVG base.
  * - El zoom y el desplazamiento cambian solo el viewBox del lienzo externo.
  * - Las coordenadas normalizadas se calculan siempre respecto al viewBox COMPLETO
@@ -12,15 +12,31 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // Configuración de la vista. Origen del edificio y escala esquemática (preliminares).
-  const VISTA = {
-    id: 'planta_baja',
-    zone: 'edificio_principal',
-    floor: 0,
-    origenEdificio: { x: 40, y: 40 },   // traslado del grupo #edificio
-    unidadesPorMetro: 20,
-    edificio: { ancho: 560, alto: 660 } // 28 × 33 m esquemáticos
-  };
+  // Vistas disponibles: se construyen a partir de data/places.json ("vistas").
+  let VISTAS = {};
+  let VISTA = null;   // vista mostrada
+  let PLACES = [];    // catálogo oficial (21)
+  let cargaActual = 0; // evita que una carga lenta sobrescriba otra más reciente
+
+  function normalizarVista(id, v) {
+    const u = Number(v.unidades_por_metro) || 20;
+    const [ox, oy] = Array.isArray(v.origen_edificio) ? v.origen_edificio : [40, 40];
+    const [am, alm] = Array.isArray(v.edificio_m) ? v.edificio_m : [28, 33];
+    return {
+      id: id,
+      titulo: v.titulo || id,
+      svg: v.svg,
+      zone: v.zone,
+      floor: v.floor,
+      viewBoxDeclarado: v.viewBox,
+      congelado: v.viewBox_congelado === true,
+      version: v.coordenadas_version || null,
+      esperados: v.lugares_esperados,
+      origenEdificio: { x: ox, y: oy }, // traslado del grupo #edificio
+      unidadesPorMetro: u,
+      edificio: { ancho: am * u, alto: alm * u }
+    };
+  }
 
   const ZOOM_MIN = 0.5;
   const ZOOM_MAX = 12;
@@ -229,6 +245,7 @@
   }
 
   function dibujarCuadricula() {
+    capaCuadricula.replaceChildren();
     const o = VISTA.origenEdificio;
     const u = VISTA.unidadesPorMetro;
     const { ancho, alto } = VISTA.edificio;
@@ -285,6 +302,8 @@
   function pintarLista(places) {
     const lista = document.getElementById('lista-lugares');
     const resumen = document.getElementById('resumen-conteo');
+    lista.replaceChildren();
+    document.getElementById('titulo-lugares').textContent = 'Lugares oficiales (' + VISTA.titulo.toLowerCase() + ')';
     const propios = places.filter((p) => p.zone === VISTA.zone && p.floor === VISTA.floor);
     const enSvg = new Set([...capaBase.querySelectorAll('[data-qr]')].map((el) => el.getAttribute('data-qr')));
     let seleccionado = null;
@@ -318,12 +337,80 @@
     });
 
     const extra = [...enSvg].filter((qr) => !propios.some((p) => p.qr_code === qr));
-    resumen.textContent = propios.length + ' lugares oficiales en esta planta (esperados 7) · ' +
+    resumen.textContent = propios.length + ' lugares oficiales en esta planta (esperados ' + VISTA.esperados + ') · ' +
       places.length + ' en el catálogo (esperados 21)' +
       (extra.length ? ' · data-qr no oficiales en SVG: ' + extra.join(', ') : '');
   }
 
-  /* ---------------- Carga ---------------- */
+  /* ---------------- Carga y cambio de planta ---------------- */
+
+  async function obtenerSvg(ruta) {
+    const resp = await fetch(ruta, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('No se pudo cargar ' + ruta + ' (' + resp.status + ')');
+    const doc = new DOMParser().parseFromString(await resp.text(), 'image/svg+xml');
+    if (doc.querySelector('parsererror')) throw new Error(ruta + ' no es XML válido');
+    return document.importNode(doc.documentElement, true);
+  }
+
+  function actualizarEncabezado() {
+    document.getElementById('titulo-vista').textContent = VISTA.titulo;
+    document.title = 'UPIIT · ' + VISTA.titulo + ' · Visor de planos';
+    document.getElementById('contenedor-lienzo').setAttribute('aria-label', 'Plano de ' + VISTA.titulo.toLowerCase());
+    document.getElementById('estado-vista').textContent = VISTA.congelado ? 'coordenadas v' + VISTA.version : 'preliminar';
+    document.getElementById('nota-viewbox').textContent = 'viewBox ' + [base.x, base.y, base.w, base.h].join(' ') +
+      (VISTA.congelado ? ' · congelado (coordenadas v' + VISTA.version + ')' : ' · preliminar, aún no congelado');
+    for (const b of document.querySelectorAll('#selector-vista button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.vista === VISTA.id));
+    }
+  }
+
+  async function cargarVista(id) {
+    const destino = VISTAS[id];
+    if (!destino) throw new Error('Vista desconocida: ' + id);
+    const miCarga = ++cargaActual;
+    const raiz = await obtenerSvg(destino.svg);
+    if (miCarga !== cargaActual) return; // llegó otra selección mientras se cargaba
+
+    const vb = parsearViewBox(raiz.getAttribute('viewBox'));
+    raiz.setAttribute('x', vb.x);
+    raiz.setAttribute('y', vb.y);
+    raiz.setAttribute('width', vb.w);
+    raiz.setAttribute('height', vb.h);
+
+    // Reinicia estado de interacción y capa dinámica antes de cambiar de plano.
+    punteros.clear();
+    arrastre = null;
+    pellizco = null;
+    lienzo.classList.remove('arrastrando');
+    capaResalte.replaceChildren();
+    actualizarCoordenadas(null);
+
+    VISTA = destino;
+    base = vb;
+    capaBase.replaceChildren(raiz);
+    dibujarCuadricula();
+    ajustarCompleto();
+    actualizarEncabezado();
+    pintarLista(PLACES);
+    mensaje.hidden = true;
+  }
+
+  function crearSelector() {
+    const cont = document.getElementById('selector-vista');
+    cont.replaceChildren();
+    for (const v of Object.values(VISTAS)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.vista = v.id;
+      b.textContent = v.titulo;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        if (VISTA && VISTA.id === v.id) return;
+        cargarVista(v.id).catch((err) => { mostrarMensaje('Error: ' + err.message); console.error(err); });
+      });
+      cont.appendChild(b);
+    }
+  }
 
   async function iniciar() {
     if (location.protocol === 'file:') {
@@ -331,28 +418,17 @@
       return;
     }
     try {
-      const [respSvg, respData] = await Promise.all([
-        fetch('svg/planta_baja.svg', { cache: 'no-store' }),
-        fetch('data/places.json', { cache: 'no-store' })
-      ]);
-      if (!respSvg.ok) throw new Error('No se pudo cargar el SVG (' + respSvg.status + ')');
-      if (!respData.ok) throw new Error('No se pudo cargar places.json (' + respData.status + ')');
-
-      const doc = new DOMParser().parseFromString(await respSvg.text(), 'image/svg+xml');
-      if (doc.querySelector('parsererror')) throw new Error('El SVG no es XML válido');
-      const raiz = document.importNode(doc.documentElement, true);
-      base = parsearViewBox(raiz.getAttribute('viewBox'));
-      raiz.setAttribute('x', base.x);
-      raiz.setAttribute('y', base.y);
-      raiz.setAttribute('width', base.w);
-      raiz.setAttribute('height', base.h);
-      capaBase.appendChild(raiz);
-
-      dibujarCuadricula();
-      ajustarCompleto();
-
-      const datos = await respData.json();
-      pintarLista(Array.isArray(datos.places) ? datos.places : []);
+      const resp = await fetch('data/places.json', { cache: 'no-store' });
+      if (!resp.ok) throw new Error('No se pudo cargar places.json (' + resp.status + ')');
+      const datos = await resp.json();
+      PLACES = Array.isArray(datos.places) ? datos.places : [];
+      VISTAS = {};
+      for (const [id, v] of Object.entries(datos.vistas || {})) VISTAS[id] = normalizarVista(id, v);
+      if (!Object.keys(VISTAS).length) throw new Error('places.json no define vistas');
+      crearSelector();
+      // ?vista=planta_alta permite abrir directamente una planta (no se usan tokens en la URL).
+      const pedida = new URLSearchParams(location.search).get('vista');
+      await cargarVista(VISTAS[pedida] ? pedida : Object.keys(VISTAS)[0]);
     } catch (err) {
       mostrarMensaje('Error: ' + err.message);
       console.error(err);

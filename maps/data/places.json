@@ -7,6 +7,7 @@
   },
   "vistas": {
     "planta_baja": {
+      "titulo": "Planta baja",
       "svg": "svg/planta_baja.svg",
       "zone": "edificio_principal",
       "floor": 0,
@@ -15,7 +16,21 @@
       "coordenadas_version": 1,
       "origen_edificio": [40, 40],
       "unidades_por_metro": 20,
-      "edificio_m": [28, 33]
+      "edificio_m": [28, 33],
+      "lugares_esperados": 7
+    },
+    "planta_alta": {
+      "titulo": "Planta alta",
+      "svg": "svg/planta_alta.svg",
+      "zone": "edificio_principal",
+      "floor": 1,
+      "viewBox": "0 0 640 780",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1,
+      "origen_edificio": [40, 80],
+      "unidades_por_metro": 20,
+      "edificio_m": [28, 33],
+      "lugares_esperados": 6
     }
   },
   "places": [

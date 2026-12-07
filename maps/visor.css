@@ -57,6 +57,21 @@ body {
 .herramientas button:hover { background: rgba(255,255,255,.22); }
 .herramientas button:focus-visible, .interruptor input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+.selector { display: inline-flex; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; overflow: hidden; }
+.selector button {
+  font: inherit;
+  font-size: .85rem;
+  padding: .3rem .7rem;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.selector button + button { border-left: 1px solid rgba(255,255,255,.55); }
+.selector button:hover { background: rgba(255,255,255,.18); }
+.selector button[aria-pressed="true"] { background: #fff; color: var(--guinda); font-weight: 600; }
+.selector button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
 .nivel { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
 
 .interruptor { font-size: .85rem; display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; }
@@ -163,6 +178,9 @@ body {
 .m-circulacion { background: #f2efea; }
 .m-escalera { background: repeating-linear-gradient(0deg, #efe3e7 0 4px, #8a3b5c 4px 5px); border-color: var(--guinda); }
 .m-mesas { background: #fbe5d6; }
+.m-vacio { background: repeating-linear-gradient(45deg, #fff 0 4px, #cfc6ca 4px 5px); border: 1.5px dashed var(--guinda); }
+.m-ventanilla { background: #fff; border-color: var(--guinda); width: .5rem; }
+.m-mural { border: none; border-top: 4px solid var(--guinda); border-radius: 2px; height: 0; }
 .m-puerta { border: none; border-top: 2px solid var(--guinda); border-radius: 0; height: 0; }
 
 /* Capa dinámica (independiente del SVG base) */

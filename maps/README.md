@@ -1,7 +1,12 @@
 # Mapas interactivos UPIIT — Sprint 3 (prototipo)
 
 Prototipo independiente, sin dependencias (HTML, CSS, JS y SVG nativos).
-Estado: **planta baja aprobada** (distribución esquemática, revisión visual v2) con el **sistema de coordenadas v1 congelado**. Las dimensiones siguen siendo aproximadas y hay detalles pendientes de verificar en sitio.
+Estado:
+
+- **Planta baja aprobada** (distribución esquemática, revisión visual v2), con el **sistema de coordenadas v1 congelado**.
+- **Planta alta aprobada** (distribución esquemática, revisión visual v3), con el **sistema de coordenadas v1 congelado**.
+
+Las dimensiones siguen siendo aproximadas y hay detalles pendientes de verificar en sitio.
 
 ## Uso
 
@@ -20,16 +25,31 @@ El servidor (`scripts/serve-maps.mjs`):
 
 Abrir `index.html` directamente con `file://` no funciona, porque el visor carga el SVG con `fetch`.
 
+El selector del encabezado alterna entre **Planta baja** y **Planta alta**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
+
+Al cambiar de planta, el visor:
+
+- carga el SVG correspondiente;
+- actualiza el título y el estado del viewBox;
+- muestra solo los lugares oficiales de esa planta;
+- reinicia el zoom, el desplazamiento y el resaltado;
+- calcula las coordenadas con el viewBox de esa planta.
+
+La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lugares esperados) está en `data/places.json → vistas`, que es la única fuente.
+
 ## Estructura
 
 | Archivo | Contenido |
 |---|---|
-| `svg/planta_baja.svg` | Geometría base editable, por capas, **sin marcadores** |
+| `svg/planta_baja.svg` | Planta baja: geometría base editable, por capas, **sin marcadores** (coordenadas v1) |
+| `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (preliminar) |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
 | `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
 
 ### Capas del SVG
+
+En planta alta se añaden `#capa-barandales`, `#mural-huelum` y `#ventanillas-atencion`. Ninguna planta tiene `#capa-bordes`.
 
 - `#capa-espacios`
 - `#capa-escaleras`
@@ -41,13 +61,15 @@ Abrir `index.html` directamente con `file://` no funciona, porque el visor carga
 
 Los 7 espacios oficiales de planta baja llevan `data-qr`: `entrada-edificio` (puerta), `lobby`, `lab-electronica`, `lab-fisica`, `lab-quimica`, `lab-biologia` y `banos-pb`. Ningún otro espacio lleva `data-qr`. El salón 104, Enfermería, Red de Género, Recursos Financieros, los salones 101–103, las escaleras, la rampa y los escalones son solo visuales.
 
+Los 6 espacios oficiales de planta alta llevan `data-qr`: `ventanillas`, `lab-computo-1`, `lab-computo-2`, `lab-computo-3`, `sala-maestros` y `banos-pa`. El resto de los espacios de planta alta son solo visuales: consultorio, oficinas, Dirección, salón 111, el vacío, el mural y las escaleras.
+
 La capa interactiva (resaltado, y en el futuro los marcadores) vive en el visor, en `#capa-dinamica`, separada del SVG base.
 
 ## Coordenadas
 
-- `map_x = x / 640` y `map_y = y / 740`, respecto al **viewBox completo** `0 0 640 740`, márgenes incluidos. Origen arriba a la izquierda.
+- `map_x = x / ancho_viewBox` y `map_y = y / alto_viewBox`, respecto al **viewBox completo de la planta correspondiente**, márgenes incluidos. Origen arriba a la izquierda.
 - El visor inserta el SVG base en identidad y calcula la posición con la inversa de `getScreenCTM()`. Por eso el resultado no depende del zoom, del desplazamiento ni del `preserveAspectRatio`.
-- Escala esquemática: 20 unidades = 1 m. El edificio está desplazado (40, 40), con 2 m de margen.
+- Escala esquemática: 20 unidades = 1 m en ambas plantas.
 - **Planta baja: sistema de coordenadas v1 CONGELADO.**
 
   | Parámetro | Valor |
@@ -59,6 +81,19 @@ La capa interactiva (resaltado, y en el futuro los marcadores) vive en el visor,
   | Fórmula | `map_x = x / 640`, `map_y = y / 740` |
 
   No se deben cambiar el viewBox, el origen ni la escala. Si en algún momento hiciera falta, se crearía una versión 2 y habría que recalcular cualquier coordenada guardada. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos hasta que exista el editor de coordenadas.
+- **Planta alta: sistema de coordenadas v1 CONGELADO.**
+
+  | Parámetro | Valor |
+  |---|---|
+  | viewBox | `0 0 640 780` |
+  | Origen del edificio | (40, 80) unidades: deja 4 m de margen superior para la escalera exterior |
+  | Escala esquemática | 20 unidades = 1 m |
+  | Edificio | 560 × 660 unidades (≈ 28 × 33 m, el mismo marco que planta baja) |
+  | Fórmula | `map_x = x / 640`, `map_y = y / 780` |
+
+  Las mismas reglas que en planta baja: no se cambian el viewBox, el origen ni la escala sin crear una versión 2. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos.
+
+- **Referencia geométrica común:** las dos plantas usan el mismo marco del edificio, de 28 × 33 m con la misma escala. Dentro del grupo `#edificio`, una coordenada local representa el mismo punto físico en las dos plantas. Para pasar de planta baja a planta alta en coordenadas del viewBox: `(x, y)_PA = (x, y)_PB + (0, 40)`. Las escaleras principal y secundaria tienen exactamente las mismas coordenadas locales en las dos plantas, y una comprobación automática lo verifica.
 - Abrir el mapa no registra visitas ni escribe en Supabase.
 
 ## Decisiones geométricas (planta baja)
@@ -124,9 +159,110 @@ Otras decisiones:
 9. **Sin medidas.** No hay dimensiones de Enfermería, Red de Género, Recursos Financieros, escaleras, rampa, escalones, la separación junto a la escalera, ancho de puertas ni grosor de muros. En el esquema los muros son líneas, sin grosor real.
 10. **Símbolo tipo árbol** sobre la salida de P3 en el croquis: no se interpretó ni se dibujó.
 
+## Decisiones geométricas (planta alta, aprobada)
+
+Fuentes: croquis original `references/planta_alta.webp` y medidas de `MAP_SPEC.md`. Se usa el mismo marco de 28 × 33 m que en planta baja. El croquis de planta alta conserva la orientación del de planta baja: no está espejado. La escalera principal queda a la izquierda, junto a la zona de mesas, y la secundaria en la esquina inferior derecha.
+
+Los pasillos cambian de nombre respecto a planta baja:
+
+- El Pasillo 1 de planta alta (izquierda) queda sobre el Pasillo 3 de planta baja.
+- El Pasillo 3 de planta alta (derecha) queda sobre el Pasillo 1 de planta baja.
+
+| Elemento | x (m) | y (m) | Base |
+|---|---|---|---|
+| Pasillo 1 (izquierda) | 0–3 | 4–26 | 3 m (supuesto, igual que en planta baja) |
+| Consultorio psicológico | 0–3 | 0–4 | ≈ 3 × 4 m (MAP_SPEC), al fondo del Pasillo 1 |
+| 113 — Cómputo 3 / 112 — Sala de maestros | 3–10 | 0–7 / 7–14 | ≈ 7 × 7 m cada uno (MAP_SPEC) |
+| Cómputo 2 / Cómputo 1 | 10–17 | 0–7 / 7–14 | Croquis; mismo módulo de 7 m |
+| Vacío sobre la zona de mesas | 3–11.4 | 14–26 | Proporción del croquis; con barandal, **no transitable** |
+| Escalera principal | 3.5–5.5 | 17.2–19.6 | **Idéntica a planta baja**. Su llegada (x 3–3.5, transitable) conecta con el Pasillo 1; el hueco tiene barandal a ambos lados y en su extremo, y queda separado del vacío |
+| Ventanillas | 11.4–17 | 14–26 | Croquis; acceso desde el Pasillo 2 y 3 ventanas hacia el Pasillo 3 |
+| Pasillo 2 (horizontal, inferior) | 0–28 | 26–29 | 3 m (supuesto) |
+| Recursos Materiales y Servicios | 0–9 | ≈26.8–33 | Muro superior **curvo** (transición entre P1 y P2, croquis): sale del muro izquierdo en y ≈ 26.8 y llega en curva a y = 29 hacia x ≈ 4.5; luego sigue recto. Termina a 6 m del inicio del Pasillo 2 (x = 3). La curvatura es esquemática |
+| Dirección | 9–21 | 29–33 | Unos 12 m de largo. Muro recto hasta su puerta (x ≈ 14.8), **tramo curvo corto** hasta (15.6, 29.35), **diagonal** hasta (20.6, 32.1) y **tramo final** curvo y casi vertical hasta el muro inferior en x = 21 (croquis) |
+| Mural Huélum | ≈0.3–2.4 | ≈26.9–28.2 | Sobre el muro curvo que se ve al final del Pasillo 1 |
+| Pasillo 3 (derecha) | 17–20 | 0–26 | 3 m (supuesto) |
+| Columna derecha, de abajo hacia arriba | 20–28 | 26 → 0 | **Las 5 oficinas administrativas consecutivas tienen el mismo tamaño** (≈2.96 × 8 m cada una, revisión v3): Subd. Académica 26–23.04 · Subd. Administrativa 23.04–20.08 · U. Informática 20.08–17.12 · UPIS 17.12–14.16 · Subd. Serv. Educativos 14.16–11.2. Encima, con las proporciones del croquis y sin igualar: Baños PA 11.2–6.8 · Capital Humano 6.8–4.9 · Salón 111 4.9–0 |
+| Escalera secundaria ↕ | 24.5–28 | 30.3–33 | **Idéntica a planta baja**, alcanzada desde el final del Pasillo 2 |
+| Escalera exterior | ≈17.5–19.7 | −3.2 a −1.3 | Fuera del muro superior, al final del Pasillo 3; forma y desarrollo sin verificar |
+
+Cómo encajan las medidas de MAP_SPEC en el esquema:
+
+- **Pasillo 1**, medido desde la escalera principal: puerta del 112 a ≈7 m, puerta del 113 a ≈6.6 m más y fin del pasillo a ≈7.6 m (el texto dice 7, 7 y 8 m).
+- **Pasillo 2**, medido desde x = 3: fin de Recursos Materiales a 6 m, puerta de Dirección a ≈11 m, puerta de Ventanillas a ≈13 m, fin de Dirección a 18 m y escalera secundaria a ≈21.5 m. El texto da 6, 11, 13, 18 y 22 m.
+- **Pasillo 3:** las distancias se miden desde el eje del Pasillo 2 (y = 27.5), igual que en el levantamiento, que parte de la puerta de Ventanillas.
+- **Ventanillas:** el texto dice "lado por confirmar". Las tres ventanas se dibujan en el muro de Ventanillas que da al Pasillo 3, como en el croquis, con centros en y ≈ 19.9, 17.6 y 15.6 m. En el croquis, las ventanas y la columna derecha comparten eje vertical, y el levantamiento lo confirma:
+  - la 1.ª ventana queda frente a Subd. Administrativa;
+  - la puerta de Informática queda entre la 2.ª y la 3.ª, más cerca de la 2.ª;
+  - las ventanas terminan junto a UPIS.
+- **Puertas enfrentadas:** Cómputo 1 queda frente a Baños PA (y ≈ 9.8–10.8) y Cómputo 2 frente a Capital Humano (y ≈ 5.3–6.3), como indica el levantamiento.
+- **Salón 111:** tiene puerta desde el Pasillo 3 (y ≈ 2.2–3.2), en la parte media-baja del muro, como en el croquis.
+- **Puertas:** ancho esquemático de 1 m. El sentido de giro es ilustrativo.
+
+### Cambios de la versión 2 de planta alta (tras la primera revisión visual)
+
+1. Recursos Materiales tiene ahora el muro curvo de la transición entre el Pasillo 1 y el Pasillo 2. El mural Huélum se recolocó sobre esa curva.
+2. Dirección conserva la diagonal y suma el tramo curvo previo y el tramo final hacia el muro inferior. El final del Pasillo 2 hacia la escalera ↕ sigue ese mismo borde.
+3. La escalera principal tiene una llegada transitable al Pasillo 1, con barandal a ambos lados y en su extremo. El vacío está marcado `data-transitable="no"`.
+4. Las oficinas de la derecha se ajustaron a las proporciones del croquis. Las puertas, las ventanillas y las puertas de Cómputo 1 y 2 se recolocaron para mantener la correspondencia del levantamiento.
+5. La puerta del Salón 111 desde el Pasillo 3 ya existía y se verificó.
+
+### Cambios de la versión 3 de planta alta
+
+1. Las 5 oficinas consecutivas del lado derecho del Pasillo 3 se igualaron en altura y proporción: Subd. Académica, Subd. Administrativa, Unidad de Informática, UPIS y Subd. de Servicios Educativos.
+   - Ocupan el mismo tramo que antes (y 11.2–26 m), repartido en 5 partes de ≈2.96 m.
+   - Ese tamaño coincide prácticamente con los "3 m por tramo" del levantamiento, pero sigue siendo esquemático.
+2. Las puertas se recolocaron dentro de cada oficina y conservan la correspondencia con las ventanillas, que no se movieron:
+   - Subd. Administrativa frente a la 1.ª ventanilla;
+   - Informática entre la 2.ª y la 3.ª, más cerca de la 2.ª;
+   - UPIS al final de las ventanillas.
+3. No cambiaron Baños PA, Capital Humano, Salón 111, Ventanillas, los pasillos, las escaleras, el vacío, los laboratorios ni las demás oficinas. Se comprobó comparando contra la versión 2.
+
+### Comprobación de alineación entre plantas (marco común en metros)
+
+La comparación se hace en metros desde la esquina superior izquierda del edificio: a cada coordenada se le resta el `translate` del grupo `#edificio` y se divide entre la escala. Así no depende de los viewBox.
+
+| Elemento | Planta baja | Planta alta | Resultado |
+|---|---|---|---|
+| Escalera principal | x 3.5–5.5, y 17.2–19.6 | x 3.5–5.5, y 17.2–19.6 | Coincide (desviación 0.00 m) |
+| Escalera secundaria ↕ | x 24.5–28, y 30.3–33 | x 24.5–28, y 30.3–33 | Coincide (desviación 0.00 m) |
+| Zona de mesas (PB) / vacío (PA) | x 1.5–9, y 13–26 (97.5 m²) | x 3–11.4, y 14–26 (100.8 m²) | Intersección x 3–9, y 14–26 = 72 m²: 71 % del vacío y 74 % de la zona de mesas |
+| Pasillo izquierdo (PB P3 / PA P1) | x 0–3 | x 0–3 | Mismo ancho y posición |
+| Pasillo derecho (PB P1 / PA P3) | x 17–20 | x 17–20 | Mismo ancho y posición |
+| Salida norte (PB P1 / escalera exterior PA) | x 17.6–18.6 | x 18–19 | Desfase de 0.4 m |
+
+La escalera principal queda dentro del vacío de planta alta y dentro de la zona de mesas de planta baja.
+
+Las coordenadas normalizadas de un mismo elemento cambian entre plantas solo porque los viewBox son distintos. Por ejemplo, la escalera principal está en (0.1719, 0.5189) en planta baja y en (0.1719, 0.5436) en planta alta.
+
+Discrepancias del vacío:
+
+- Una franja de 2.4 m del vacío (x 9–11.4) queda sobre los laboratorios de Física y Electrónica de planta baja.
+- Una franja de 1.5 m de la zona de mesas (x 1.5–3) queda bajo el Pasillo 1 de planta alta.
+- Una franja de 1 m de la zona de mesas (y 13–14) queda bajo 112 y Cómputo 1.
+
+No se corrigió sin autorización. La opción sería alinear el borde derecho del vacío con el muro x = 9 de planta baja, pero eso ensancharía Ventanillas respecto al croquis.
+
+## Discrepancias documentadas (planta alta)
+
+1. **Largo del Pasillo 3.** El levantamiento suma unos 29 m (3+3+3+3+3+7+3+4). Dentro del marco común solo hay ≈27.5 m, desde el eje del Pasillo 2 hasta el muro superior. Con las oficinas igualadas (v3), las puertas quedan a estas distancias del eje del Pasillo 2 (entre paréntesis, lo que dice el texto): Subd. Académica 3.0 m (3) · Subd. Administrativa 6.8 (6) · Informática 9.8 (9) · UPIS 11.9 (12) · Serv. Educativos 14.8 (15) · Baños y Cómputo 1 17.2 (≈15) · Capital Humano y Cómputo 2 21.7 (22) · inicio del Salón 111 22.6 (25) · fin 27.5 (29).
+2. **Muro de Ventanillas hacia el Pasillo 3.** Por el levantamiento mide ≈15 m (5 tramos de 3 m); en el esquema mide 12 m, de y = 14 a y = 26.
+3. **Tamaños en la columna derecha.** Las 5 oficinas administrativas son iguales entre sí (≈2.96 m), por indicación del revisor. Baños, Capital Humano y Salón 111 conservan la proporción del croquis. En el croquis las oficinas no se ven iguales: se priorizó la corrección del revisor. Ninguna medida es real. En el croquis la columna baja hasta la mitad del Pasillo 2; en el esquema termina en el borde del pasillo (y = 26) para dejarlo libre.
+4. **Fondo de Recursos Materiales y Dirección.** El croquis sugiere ≈5 m; el marco común deja 4 m (y = 29–33).
+5. **Largo del Pasillo 2.** Se declaran 20 m. En el esquema van ≈21.5 m desde el Pasillo 1 hasta la escalera secundaria.
+6. **Recursos Materiales.** En el croquis empieza en el muro izquierdo, bajo el final del Pasillo 1. Con eso mide 9 m de largo, o 6 m contados desde el inicio del Pasillo 2.
+7. **Vacío frente a la zona de mesas de planta baja.** Coinciden en un 71–74 % (ver "Comprobación de alineación entre plantas"). Hay que verificar en sitio.
+8. **Lados de la columna derecha.** La descripción original pone en el lado derecho la primera ventanilla y el final del muro de Ventanillas. Se siguió el croquis: ventanas en el muro de Ventanillas (izquierda) y oficinas a la derecha.
+9. **Escalera exterior.** Solo se sabe que está al final del Pasillo 3, fuera del muro superior. No se conocen su forma, su desarrollo ni el punto exacto donde llega al patio.
+10. **Muro de Ventanillas.** El levantamiento lo hace terminar frente a Subd. de Servicios Educativos (y ≈ 11.2–13.2). En el esquema termina en y = 14, en el muro de Cómputo 1: ≈1 m de diferencia.
+11. **Curvas de Recursos Materiales y Dirección.** El radio y el punto de inicio salen de la proporción del croquis. No están medidos.
+12. **Sin medidas.** No hay dimensiones de Cómputo 1 y 2, el salón 111, ninguna de las oficinas, Dirección, Recursos Materiales, el vacío, las escaleras ni el grosor de muros.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
-- Siguientes vistas: planta alta, exterior, patio corregido.
+- **Verificación física de la superposición vacío (PA) / zona de mesas (PB)**: coinciden en un 71–74 %. Se conservan el vacío y Ventanillas tal como se aprobaron; solo se ajustarán tras medir en sitio.
+- Verificación en sitio de la escalera exterior, las curvas de Recursos Materiales y Dirección, y los tamaños de las oficinas de planta alta.
+- Siguientes vistas: exterior y patio corregido.
 - Editor de puntos y exportación JSON / SQL revisable.
 - Pruebas automatizadas en `tests/maps/`.
