@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 /// la esquina inferior central del widget exactamente sobre la coordenada.
 ///
 /// Se dibuja fuera del InteractiveViewer, por eso conserva el mismo tamaño en
-/// pantalla con cualquier nivel de zoom.
+/// pantalla con cualquier nivel de zoom. [scale] reduce el pin cuando el plano
+/// dibujado es pequeño (pantallas compactas); el área táctil nunca baja de
+/// [minHitSize] y la punta sigue en el borde inferior central.
 class MapMarker extends StatelessWidget {
   const MapMarker({
     super.key,
@@ -12,26 +14,33 @@ class MapMarker extends StatelessWidget {
     required this.color,
     required this.selected,
     required this.onTap,
+    this.scale = 1,
   });
 
-  /// Ancho del área táctil (el pin queda centrado en ella).
-  static const double hitWidth = 40;
+  /// Lado mínimo del área táctil, aunque el pin se dibuje más pequeño.
+  static const double minHitSize = 40;
 
-  static Size pinSize({required bool selected}) =>
-      selected ? const Size(34, 44) : const Size(26, 34);
+  /// Ancho del área táctil (el pin queda centrado en ella).
+  static const double hitWidth = minHitSize;
+
+  static Size pinSize({required bool selected, double scale = 1}) =>
+      (selected ? const Size(34, 44) : const Size(26, 34)) * scale;
 
   /// Alto total del widget: la punta queda en el borde inferior.
-  static double height({required bool selected}) =>
-      pinSize(selected: selected).height;
+  static double height({required bool selected, double scale = 1}) {
+    final h = pinSize(selected: selected, scale: scale).height;
+    return h > minHitSize ? h : minHitSize;
+  }
 
   final String label;
   final Color color;
   final bool selected;
   final VoidCallback onTap;
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
-    final pin = pinSize(selected: selected);
+    final pin = pinSize(selected: selected, scale: scale);
     return Semantics(
       button: true,
       selected: selected,
@@ -41,7 +50,7 @@ class MapMarker extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           width: hitWidth,
-          height: pin.height,
+          height: height(selected: selected, scale: scale),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: CustomPaint(

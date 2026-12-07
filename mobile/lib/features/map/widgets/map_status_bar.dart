@@ -125,10 +125,12 @@ class MapStatusBar extends StatelessWidget {
         ),
       );
     }
+    // En pantallas bajas (teléfono en horizontal) la franja se compacta.
+    final compacta = MediaQuery.sizeOf(context).height < 500;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: EdgeInsets.fromLTRB(16, compacta ? 2 : 8, 16, 0),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 28),
+        constraints: BoxConstraints(minHeight: compacta ? 22 : 28),
         child: Row(children: children),
       ),
     );

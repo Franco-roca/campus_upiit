@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 
-/// Controles de zoom fuera del área del plano, para no tapar marcadores ni
-/// zonas táctiles en pantallas pequeñas:
-/// - [Axis.horizontal]: franja compacta bajo el visor (alejar, nivel, acercar
-///   y plano completo);
-/// - [Axis.vertical]: columna estrecha a la derecha, para teléfonos en horizontal.
+/// Controles del plano (zoom y visibilidad de marcadores), siempre fuera del
+/// área del plano para no tapar marcadores ni zonas táctiles:
+/// - [Axis.horizontal]: franja compacta bajo el visor;
+/// - [Axis.vertical]: rejilla de 3 × 2 botones a la derecha, para pantallas
+///   bajas (teléfono en horizontal). Cabe desde 80 dp de alto y, si el espacio
+///   fuera aún menor, se reduce entera en lugar de recortar botones.
 class MapZoomControls extends StatelessWidget {
   const MapZoomControls({
     super.key,
@@ -17,10 +18,15 @@ class MapZoomControls extends StatelessWidget {
     required this.canZoomIn,
     required this.canZoomOut,
     this.axis = Axis.horizontal,
+    this.markersVisible,
+    this.onToggleMarkers,
   });
 
-  /// Alto de la franja horizontal y ancho de la columna vertical.
+  /// Lado de cada botón (área táctil) y alto de la franja horizontal.
   static const double thickness = 40;
+
+  /// Ancho de la rejilla lateral: 3 botones más el borde izquierdo de 1 dp.
+  static const double sideWidth = thickness * 3 + 1;
 
   final double scale;
   final VoidCallback onZoomIn;
@@ -29,6 +35,10 @@ class MapZoomControls extends StatelessWidget {
   final bool canZoomIn;
   final bool canZoomOut;
   final Axis axis;
+
+  /// Si es null no se muestra el control de marcadores (mapa general).
+  final bool? markersVisible;
+  final VoidCallback? onToggleMarkers;
 
   @override
   Widget build(BuildContext context) {
@@ -72,26 +82,51 @@ class MapZoomControls extends StatelessWidget {
       maxLines: 1,
       style: textTheme.labelSmall?.copyWith(color: palette.textSecondary),
     );
+    final visibles = markersVisible;
+    final toggle = visibles == null
+        ? null
+        : button(
+            key: const ValueKey<String>('map-markers-toggle'),
+            icon: visibles ? Icons.location_on_outlined : Icons.location_off_outlined,
+            tooltip: visibles ? 'Ocultar marcadores' : 'Mostrar marcadores',
+            onPressed: onToggleMarkers,
+          );
 
     if (axis == Axis.vertical) {
+      final reset = button(
+        key: const ValueKey<String>('map-zoom-reset'),
+        icon: Icons.fit_screen_outlined,
+        tooltip: 'Plano completo',
+        onPressed: onReset,
+      );
       return Container(
         key: const ValueKey<String>('map-zoom-bar'),
-        width: thickness,
+        width: sideWidth,
         decoration: BoxDecoration(
           color: palette.surface,
           border: Border(left: BorderSide(color: palette.border)),
         ),
-        child: SingleChildScrollView(
+        alignment: Alignment.center,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              zoomIn,
-              SizedBox(width: thickness, child: FittedBox(fit: BoxFit.scaleDown, child: level)),
-              zoomOut,
-              button(
-                key: const ValueKey<String>('map-zoom-reset'),
-                icon: Icons.fit_screen_outlined,
-                tooltip: 'Plano completo',
-                onPressed: onReset,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  zoomOut,
+                  SizedBox(width: thickness, child: FittedBox(fit: BoxFit.scaleDown, child: level)),
+                  zoomIn,
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  reset,
+                  toggle ?? const SizedBox(width: thickness, height: thickness),
+                  const SizedBox(width: thickness, height: thickness),
+                ],
               ),
             ],
           ),
@@ -110,8 +145,9 @@ class MapZoomControls extends StatelessWidget {
       child: Row(
         children: <Widget>[
           zoomOut,
-          SizedBox(width: 52, child: level),
+          SizedBox(width: 48, child: level),
           zoomIn,
+          ?toggle,
           // Ocupa el espacio restante; en pantallas muy estrechas la etiqueta se
           // recorta y queda el icono.
           Expanded(

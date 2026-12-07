@@ -120,6 +120,8 @@ class _CampusMapSlotState extends State<CampusMapSlot> {
                       onHotspotTap: (hotspot) =>
                           _controller.selectView(hotspot.targetViewId),
                       planBuilder: widget.planBuilder,
+                      markersVisible: _controller.markersVisible,
+                      onToggleMarkers: _controller.toggleMarkers,
                     ),
                   ),
                 ),

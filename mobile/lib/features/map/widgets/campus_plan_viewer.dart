@@ -27,6 +27,8 @@ class CampusPlanViewer extends StatefulWidget {
     required this.onPlaceTap,
     required this.onHotspotTap,
     this.planBuilder,
+    this.markersVisible = true,
+    this.onToggleMarkers,
   });
 
   static const double minScale = 1;
@@ -39,6 +41,15 @@ class CampusPlanViewer extends StatefulWidget {
   static bool usesSideControls(Size area) =>
       area.height < 280 && area.width > area.height * 1.6;
 
+  /// Escala inicial de los marcadores según el plano dibujado (sin zoom): en
+  /// pantallas compactas o con planos horizontales en vertical el plano es
+  /// pequeño y los marcadores a tamaño completo taparían sus etiquetas. Depende
+  /// solo del tamaño a escala 1, así que no cambia al hacer zoom.
+  static double markerScaleFor(Size canvas) {
+    final lado = canvas.shortestSide;
+    return (lado / 260).clamp(0.6, 1.0).toDouble();
+  }
+
   final CampusMapView view;
   final List<MapPlace> places;
   final String? selectedPlaceId;
@@ -46,6 +57,12 @@ class CampusPlanViewer extends StatefulWidget {
   final ValueChanged<MapPlace> onPlaceTap;
   final ValueChanged<CampusMapHotspot> onHotspotTap;
   final MapPlanBuilder? planBuilder;
+
+  /// Solo visibilidad: ocultar no altera datos ni posiciones.
+  final bool markersVisible;
+
+  /// Si es null no se muestra el control (mapa general).
+  final VoidCallback? onToggleMarkers;
 
   static Widget svgPlanBuilder(BuildContext context, CampusMapView view) {
     return SvgPicture.asset(
@@ -131,6 +148,8 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
           onZoomIn: () => _zoomBy(CampusPlanViewer.zoomStep, _viewport),
           onZoomOut: () => _zoomBy(1 / CampusPlanViewer.zoomStep, _viewport),
           onReset: _reset,
+          markersVisible: widget.view.navigationOnly ? null : widget.markersVisible,
+          onToggleMarkers: widget.view.navigationOnly ? null : widget.onToggleMarkers,
         );
         return side
             ? Row(
@@ -153,6 +172,7 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
           padding: CampusPlanViewer.padding,
         );
         final matrix = _transform.value;
+        final markerScale = CampusPlanViewer.markerScaleFor(layout.canvas.size);
         // El seleccionado se dibuja al final para quedar encima.
         final ordered = <MapPlace>[
           ...widget.places.where((p) => p.id != widget.selectedPlaceId),
@@ -199,8 +219,9 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
                   ),
                 ),
               ),
-              for (final place in ordered)
-                _marker(place, layout, matrix),
+              if (widget.markersVisible)
+                for (final place in ordered)
+                  _marker(place, layout, matrix, markerScale),
             ],
           ),
         );
@@ -208,7 +229,7 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
     );
   }
 
-  Widget _marker(MapPlace place, PlanLayout layout, Matrix4 matrix) {
+  Widget _marker(MapPlace place, PlanLayout layout, Matrix4 matrix, double markerScale) {
     final selected = place.id == widget.selectedPlaceId;
     final tip = MatrixUtils.transformPoint(
       matrix,
@@ -217,11 +238,12 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
     return Positioned(
       key: ValueKey<String>('map-marker-${place.qrCode}'),
       left: tip.dx - MapMarker.hitWidth / 2,
-      top: tip.dy - MapMarker.height(selected: selected),
+      top: tip.dy - MapMarker.height(selected: selected, scale: markerScale),
       child: MapMarker(
         label: place.name,
         color: widget.markerColor,
         selected: selected,
+        scale: markerScale,
         onTap: () => widget.onPlaceTap(place),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:campus_upiit_mobile/features/map/data/map_places_source.dart';
 import 'package:campus_upiit_mobile/features/map/pages/campus_map_slot.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/campus_plan_viewer.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/map_marker.dart';
+import 'package:campus_upiit_mobile/features/map/widgets/map_zoom_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -311,7 +312,7 @@ void main() {
     final bar = tester.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
     final viewer = tester.getRect(_viewer);
     expect(bar.left, greaterThanOrEqualTo(viewer.right - 0.01));
-    expect(bar.width, closeTo(40, 0.01));
+    expect(bar.width, closeTo(MapZoomControls.sideWidth, 0.01));
     expect(CampusPlanViewer.usesSideControls(const Size(760, 200)), isTrue);
     expect(CampusPlanViewer.usesSideControls(const Size(360, 500)), isFalse);
     final canvas = tester.getRect(find.byKey(const ValueKey<String>('map-plan-canvas')));
@@ -323,5 +324,82 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('map-zoom-in')));
     await tester.pumpAndSettle();
     expect(_matrix(tester).getMaxScaleOnAxis(), closeTo(CampusPlanViewer.zoomStep, 1e-9));
+  });
+
+  testWidgets('pantalla de teléfono en horizontal: ningún control recortado', (tester) async {
+    // Área típica del mapa con la barra superior y la navegación de Sprint 2 (760 × 360 dp).
+    for (final size in const <Size>[Size(760, 250), Size(640, 200)]) {
+      await setPhoneSize(tester, size: size);
+      await pumpMap(tester, const DemoMapPlacesSource());
+      await selectView(tester, 'planta_baja');
+      final bar = tester.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
+      final pantalla = Offset.zero & size;
+      expect(pantalla.inflate(0.01).contains(bar.topLeft) && pantalla.inflate(0.01).contains(bar.bottomRight), isTrue, reason: '$size');
+      for (final k in <String>['map-zoom-in', 'map-zoom-out', 'map-zoom-reset', 'map-markers-toggle']) {
+        final r = tester.getRect(find.byKey(ValueKey<String>(k)));
+        expect(bar.inflate(0.01).contains(r.topLeft) && bar.inflate(0.01).contains(r.bottomRight), isTrue, reason: '$k en $size');
+        // En el área real del teléfono el área táctil es completa; en áreas aún más
+        // bajas la rejilla se reduce un poco en lugar de recortar botones.
+        final minimo = size.height >= 250 ? 39.9 : 36.0;
+        expect(r.width, greaterThanOrEqualTo(minimo), reason: '$k: área táctil en $size');
+        expect(r.height, greaterThanOrEqualTo(minimo), reason: '$k: área táctil en $size');
+      }
+    }
+  });
+
+  testWidgets('marcadores adaptados a planos pequeños: anclaje, tamaño constante y área táctil', (tester) async {
+    expect(CampusPlanViewer.markerScaleFor(const Size(330, 380)), 1.0);
+    expect(CampusPlanViewer.markerScaleFor(const Size(330, 104)), 0.6);
+    expect(CampusPlanViewer.markerScaleFor(const Size(330, 183)), closeTo(183 / 260, 1e-9));
+    await setPhoneSize(tester);
+    await pumpMap(tester, const DemoMapPlacesSource());
+    // Patio en vertical: plano horizontal pequeño -> marcadores reducidos
+    await selectView(tester, 'patio_maniobras');
+    final canvas = tester.getRect(find.byKey(const ValueKey<String>('map-plan-canvas')));
+    final escala = CampusPlanViewer.markerScaleFor(canvas.size);
+    expect(escala, lessThan(1.0));
+    final pin = tester.widget<MapMarker>(find.descendant(of: _marker('salones'), matching: find.byType(MapMarker)));
+    expect(pin.scale, escala);
+    final caja = tester.getSize(_marker('salones'));
+    expect(caja.width, greaterThanOrEqualTo(MapMarker.minHitSize));
+    expect(caja.height, greaterThanOrEqualTo(MapMarker.minHitSize));
+    for (final p in _all.where((p) => p.zone == 'patio_maniobras')) {
+      _expectClose(_tip(tester, p.qrCode), _expectedTip(tester, 'patio_maniobras', p));
+    }
+    await tester.tap(find.byKey(const ValueKey<String>('map-zoom-in')));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(_marker('salones')), caja, reason: 'tamaño constante con zoom');
+    _expectClose(_tip(tester, 'salones'), _expectedTip(tester, 'patio_maniobras', _demo('salones')));
+    // Un marcador pequeño sigue siendo seleccionable
+    await tester.tap(_marker('salones'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
+    expect(find.text('Salones'), findsWidgets);
+  });
+
+  testWidgets('mostrar y ocultar marcadores solo cambia su visibilidad', (tester) async {
+    await setPhoneSize(tester);
+    await pumpMap(tester, const DemoMapPlacesSource());
+    expect(find.byKey(const ValueKey<String>('map-markers-toggle')), findsNothing, reason: 'no en el mapa general');
+    await selectView(tester, 'planta_baja');
+    final antes = {for (final p in _all.where((p) => p.zone == 'edificio_principal' && p.floor == 0)) p.qrCode: _tip(tester, p.qrCode)};
+    expect(find.byType(MapMarker), findsNWidgets(7));
+    await tester.tap(find.byKey(const ValueKey<String>('map-markers-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapMarker), findsNothing);
+    expect(find.byTooltip('Mostrar marcadores'), findsOneWidget);
+    expect(find.text('7 lugares en este plano'), findsOneWidget, reason: 'los datos no cambian');
+    // Se mantiene al cambiar de plano y vuelve a mostrarse en la misma posición
+    await selectView(tester, 'planta_alta');
+    expect(find.byType(MapMarker), findsNothing);
+    await selectView(tester, 'planta_baja');
+    await tester.tap(find.byKey(const ValueKey<String>('map-markers-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapMarker), findsNWidgets(7));
+    for (final e in antes.entries) {
+      _expectClose(_tip(tester, e.key), e.value);
+    }
+    await selectView(tester, CampusMapViews.generalId);
+    expect(find.byKey(const ValueKey<String>('map-markers-toggle')), findsNothing);
   });
 }

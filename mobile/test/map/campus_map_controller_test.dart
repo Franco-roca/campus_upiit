@@ -85,4 +85,17 @@ void main() {
     expect(c.view.id, 'planta_alta');
     c.dispose();
   });
+
+  test('ocultar marcadores no altera lugares ni coordenadas', () async {
+    final c = CampusMapController(source: const DemoMapPlacesSource(), initialViewId: 'planta_baja');
+    await c.load();
+    final antes = c.placedInView.map((p) => '${p.qrCode}:${p.mapX},${p.mapY}').toList();
+    expect(c.markersVisible, isTrue);
+    c.toggleMarkers();
+    expect(c.markersVisible, isFalse);
+    expect(c.placedInView.map((p) => '${p.qrCode}:${p.mapX},${p.mapY}').toList(), antes);
+    c.toggleMarkers();
+    expect(c.markersVisible, isTrue);
+    c.dispose();
+  });
 }

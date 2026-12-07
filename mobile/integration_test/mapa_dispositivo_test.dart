@@ -10,6 +10,7 @@ import 'package:campus_upiit_mobile/features/map/widgets/campus_plan_viewer.dart
 import 'package:campus_upiit_mobile/features/map/widgets/map_marker.dart';
 import 'package:campus_upiit_mobile/main.dart' as app;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -213,6 +214,60 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('map-plan-planta_alta')), findsOneWidget);
     expect(find.byType(MapMarker), findsNWidgets(6));
+
+    // Mostrar y ocultar marcadores (solo visibilidad)
+    await _elegirVista(t, 'planta_baja');
+    await t.pumpAndSettle();
+    final puntaLobby = _punta(t, 'lobby');
+    await t.tap(find.byKey(const ValueKey<String>('map-markers-toggle')));
+    await t.pumpAndSettle();
+    expect(find.byType(MapMarker), findsNothing);
+    await t.tap(find.byKey(const ValueKey<String>('map-markers-toggle')));
+    await t.pumpAndSettle();
+    expect(find.byType(MapMarker), findsNWidgets(7));
+    _cerca(_punta(t, 'lobby'), puntaLobby, 'misma posición tras ocultar y mostrar');
+    await _elegirVista(t, CampusMapViews.generalId);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('map-markers-toggle')), findsNothing);
+
+    // Orientación horizontal (la app rota; no se tocan ajustes del sistema)
+    await SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.landscapeLeft]);
+    for (var i = 0; i < 100 && t.view.physicalSize.width < t.view.physicalSize.height; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await t.pumpAndSettle();
+    final pantalla = Offset.zero & (t.view.physicalSize / t.view.devicePixelRatio);
+    resultados['horizontal_dp'] = '${pantalla.width.round()}x${pantalla.height.round()}';
+    expect(pantalla.width, greaterThan(pantalla.height));
+    for (final vista in <String>['planta_baja', 'patio_maniobras']) {
+      await _elegirVista(t, vista);
+      await t.pumpAndSettle();
+      final barra = t.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
+      expect(pantalla.inflate(0.5).contains(barra.topLeft) && pantalla.inflate(0.5).contains(barra.bottomRight), isTrue, reason: 'barra de controles visible');
+      for (final k in <String>['map-zoom-in', 'map-zoom-out', 'map-zoom-reset', 'map-markers-toggle']) {
+        final r = t.getRect(find.byKey(ValueKey<String>(k)));
+        expect(barra.inflate(0.5).contains(r.topLeft) && barra.inflate(0.5).contains(r.bottomRight), isTrue, reason: '$k no recortado ($vista)');
+        expect(r.shortestSide, greaterThanOrEqualTo(39.5), reason: '$k área táctil ($vista)');
+      }
+      for (final p in campusMapDemoPlaces.where((p) => CampusMapViews.byId(vista)!.showsPlace(p.zone, p.floor))) {
+        _cerca(_punta(t, p.qrCode), _puntaEsperada(t, vista, p.qrCode), '${p.qrCode} en horizontal');
+      }
+    }
+    final pequeno = find.descendant(of: _marker('salones'), matching: find.byType(MapMarker));
+    resultados['escala_marcador_patio_horizontal'] = double.parse(t.widget<MapMarker>(pequeno).scale.toStringAsFixed(2));
+    await t.tap(_marker('salones'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
+    await t.tapAt(Offset(pantalla.width / 2, 40));
+    await t.pumpAndSettle();
+    await SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.portraitUp]);
+    for (var i = 0; i < 100 && t.view.physicalSize.width > t.view.physicalSize.height; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await SystemChrome.setPreferredOrientations(<DeviceOrientation>[]);
+    await t.pumpAndSettle();
+    await _elegirVista(t, 'planta_alta');
+    await t.pumpAndSettle();
 
     // Tema oscuro y regreso al tema del dispositivo
     await t.tap(find.text('Tú'));

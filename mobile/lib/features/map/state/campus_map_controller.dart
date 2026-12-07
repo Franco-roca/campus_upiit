@@ -26,12 +26,16 @@ class CampusMapController extends ChangeNotifier {
   String? _errorMessage;
   List<MapPlace> _places = const <MapPlace>[];
   String? _selectedPlaceId;
+  bool _markersVisible = true;
   bool _disposed = false;
 
   bool get isDemo => source.isDemo;
   MapLoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
   List<MapPlace> get places => _places;
+
+  /// Solo afecta a la presentación: no cambia datos, coordenadas ni posiciones.
+  bool get markersVisible => _markersVisible;
 
   CampusMapView get view => CampusMapViews.byId(_viewId)!;
 
@@ -103,6 +107,11 @@ class CampusMapController extends ChangeNotifier {
     if (selected != null && !view.showsPlace(selected.zone, selected.floor)) {
       _selectedPlaceId = null;
     }
+    _notify();
+  }
+
+  void toggleMarkers() {
+    _markersVisible = !_markersVisible;
     _notify();
   }
 

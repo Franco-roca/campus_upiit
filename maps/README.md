@@ -618,6 +618,14 @@ Patio y general ya eran compatibles: su derivado solo añade la cabecera "DERIVA
 
 **Estado (2026-12-07): implementado** en la rama `sprint-3-integracion-flutter`, en `mobile/lib/features/map/` (`data/`, `state/`, `widgets/`, `pages/`), con pruebas en `mobile/test/map/`. Los recursos se copian con `node scripts/sincronizar-mapa-flutter.mjs`. Los controles de zoom van en una franja bajo el plano, o en una columna lateral en áreas bajas y anchas, nunca encima del plano. La ficha es provisional y las visitas, favoritos y AR quedan para los módulos correspondientes. Los pasos siguientes describen el diseño aplicado.
 
+**Pantallas compactas y Android (2026-12-07):**
+
+- **Controles:** en áreas bajas y anchas (teléfono en horizontal) los controles van en una rejilla de 3 × 2 botones de 40 dp a la derecha del plano (alejar, nivel, acercar, plano completo, marcadores). Cabe desde 80 dp de alto y, si el espacio fuera menor, se reduce entera en lugar de recortar botones. En el resto, una franja bajo el plano.
+- **Marcadores adaptados:** la escala inicial del pin es `lado corto del plano dibujado / 260`, limitada entre 0.6 y 1. Depende solo del tamaño a escala 1, así que no cambia con el zoom. El área táctil nunca baja de 40 × 40 dp y la punta sigue en el borde inferior central, sin perder el anclaje. Se aplica también a los planos horizontales mostrados en un teléfono vertical.
+- **Mostrar u ocultar marcadores:** un botón en los cuatro planos individuales, no en el mapa general. Solo cambia la visibilidad y se conserva al cambiar de plano; no altera datos, coordenadas ni posiciones.
+- **Android:** `compileSdk = 37` y AGP 9.1.1, porque `flutter_local_notifications` 23 y `androidx.core` 1.19 exigen la API 37.
+- **Prueba reproducible en dispositivo físico:** `flutter drive --profile --no-dds --driver=test_driver/integration_test.dart --target=integration_test/mapa_dispositivo_test.dart -d <dispositivo>`. Cubre Sprint 2, las cinco vistas, las zonas táctiles, los conteos, el anclaje, la ficha, el zoom, el pellizco, ocultar marcadores, la orientación horizontal y el tema oscuro, y reporta tiempos de cuadro. Validada en un Huawei DUB-LX3 (Android 8.1, API 27).
+
 1. **Copia al proyecto móvil, cuando se integre la rama de Sprint 2:**
    - `flutter/svg/*.svg` → `mobile/assets/maps/`, declarado en `pubspec.yaml` como `assets/maps/`;
    - `flutter/campus_map_views.dart` → `mobile/lib/features/map/data/`.
