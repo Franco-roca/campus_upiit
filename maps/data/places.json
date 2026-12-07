@@ -6,6 +6,21 @@
     "conteos_esperados": { "exterior": 3, "planta_baja": 7, "planta_alta": 6, "patio_maniobras": 5, "total": 21 }
   },
   "vistas": {
+    "campus_general": {
+      "titulo": "Mapa general",
+      "tipo": "general",
+      "svg": "svg/campus_general.svg",
+      "zone": null,
+      "floor": null,
+      "viewBox": "0 0 920 630",
+      "viewBox_congelado": true,
+      "aprobado_para": "navegacion_esquematica",
+      "coordenadas_version": null,
+      "origen_edificio": [40, 60],
+      "unidades_por_metro": 5,
+      "edificio_m": [166.8, 103.7],
+      "lugares_esperados": 0
+    },
     "planta_baja": {
       "titulo": "Planta baja",
       "svg": "svg/planta_baja.svg",

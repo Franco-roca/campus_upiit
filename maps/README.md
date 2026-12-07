@@ -1,14 +1,19 @@
 # Mapas interactivos UPIIT — Sprint 3 (prototipo)
 
 Prototipo independiente, sin dependencias (HTML, CSS, JS y SVG nativos).
-Estado:
+Estado: **etapa gráfica terminada.** Los cinco mapas están aprobados como **planos esquemáticos** de orientación: no son planos arquitectónicos ni topográficos. Las dimensiones siguen siendo aproximadas y hay discrepancias pendientes de verificación física, documentadas más abajo para cada plano.
 
-- **Planta baja aprobada** (distribución esquemática, revisión visual v2), con el **sistema de coordenadas v1 congelado**.
-- **Planta alta aprobada** (distribución esquemática, revisión visual v3), con el **sistema de coordenadas v1 congelado**.
-- **Zona exterior aprobada** (distribución esquemática, geometría v5), con el **sistema de coordenadas v1 congelado**.
-- **Patio de maniobras aprobado** (distribución esquemática, revisión v2 con Salones en U), con el **sistema de coordenadas v1 congelado**.
+### Planos y versiones
 
-Las dimensiones siguen siendo aproximadas y hay detalles pendientes de verificar en sitio.
+| Vista | Archivo | viewBox (congelado) | Coordenadas | Geometría aprobada | Commit | Lugares oficiales |
+|---|---|---|---|---|---|---|
+| Mapa general | `svg/campus_general.svg` | `0 0 920 630` | Sin coordenadas de lugares (solo navegación) | v2 · navegación esquemática, sin escala geográfica | (este cierre) | 0 (no duplica lugares) |
+| Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 | v2 (revisión visual) | e17ac41 | 7 |
+| Planta alta | `svg/planta_alta.svg` | `0 0 640 780` | v1 | v3 (oficinas uniformes) | 769ed48 | 6 |
+| Zona exterior | `svg/exterior.svg` | `0 0 1000 560` | v1 | v5 (rampa pegada al patio) | e36520a | 3 |
+| Patio de maniobras | `svg/patio_maniobras.svg` | `0 0 1000 320` | v1 | v2 (Salones en U) | 183c9cc | 5 |
+
+Total: **21 lugares oficiales** (7 / 6 / 3 / 5), los mismos de `supabase/seed.sql`. El encabezado del visor marca las vistas aprobadas como **"Plano esquemático"**.
 
 ## Uso
 
@@ -27,7 +32,9 @@ El servidor (`scripts/serve-maps.mjs`):
 
 Abrir `index.html` directamente con `file://` no funciona, porque el visor carga el SVG con `fetch`.
 
-El selector del encabezado alterna entre **Planta baja**, **Planta alta**, **Zona exterior** y **Patio de maniobras**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
+El selector del encabezado alterna entre **Mapa general**, **Planta baja**, **Planta alta**, **Zona exterior** y **Patio de maniobras**. El visor abre el Mapa general por defecto.
+
+En el Mapa general, un clic sobre una zona (o Enter/espacio con el foco en ella) abre su plano: "Patio de maniobras", "Zona exterior", y los botones "Planta alta" y "Planta baja" dentro del edificio. Arrastrar el mapa lo desplaza sin navegar. El panel lateral lista las cuatro zonas con su número de lugares oficiales e indica que se puede seleccionar una zona para abrir su plano. En esta vista la **cuadrícula de 1 m está deshabilitada** y la lectura en metros muestra "no aplica", porque la relación métrica entre zonas no está verificada. El selector y la navegación desde el mapa actualizan `?vista=`. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
 
 Al cambiar de planta, el visor:
 
@@ -46,7 +53,8 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `svg/planta_baja.svg` | Planta baja: geometría base editable, por capas, **sin marcadores** (coordenadas v1) |
 | `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (coordenadas v1) |
 | `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (coordenadas v1) |
-| `svg/patio_maniobras.svg` | Patio de maniobras y salones: mismo estilo visual, **sin marcadores**, compatible con flutter_svg (preliminar) |
+| `svg/patio_maniobras.svg` | Patio de maniobras y salones: mismo estilo visual, **sin marcadores**, compatible con flutter_svg (coordenadas v1) |
+| `svg/campus_general.svg` | Mapa general de navegación: geometría simplificada derivada de los cuatro planos, **sin `data-qr`**, compatible con flutter_svg (preliminar) |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
 | `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
@@ -376,6 +384,47 @@ Referencias:
 5. **Punto de reunión.** Su celda se dibuja en la fila superior, justo al norte del pasillo de 6 m, como en la corrección. En el croquis esa celda es algo más ancha que el pasillo.
 6. **Satelital.** Su escala, su rotación y la posición de un gran edificio circular cercano no se usaron. Solo se usó la disposición de filas y pasillos.
 
+## Mapa general (vista de navegación, preliminar)
+
+Es una vista esquemática que muestra la relación entre la zona exterior, el edificio principal (con sus dos plantas) y el patio de maniobras, y sirve para abrir cada plano. **No reemplaza ni modifica los planos individuales**: sus viewBox y coordenadas no cambiaron.
+
+| Parámetro | Valor |
+|---|---|
+| viewBox | `0 0 920 630` (preliminar) |
+| Escala | Sin escala gráfica (v2). Internamente 5 unidades ≈ 1 m, solo como referencia de construcción |
+| Marco común | Metros del edificio principal: su esquina noroeste es el origen y está en (407, 150) unidades |
+
+**Cómo se dedujo la alineación entre zonas**, a partir de los planos aprobados:
+
+- **Zona exterior ↔ edificio:** `x = X_exterior − 20.6`, `y = Y_exterior + 31.2`. La puerta de planta baja está en x 17.75–19.25 en planta baja y en x 38.35–39.85 en el exterior: el desfase es exacto. El borde superior del patio principal (y = 1.8) coincide con el muro sur del edificio (y = 33).
+- **Patio de maniobras ↔ edificio:** `x = X_patio − 73.4`, `y = Y_patio − 18`. Es la misma referencia de las salidas de PB y la escalera exterior de PA.
+- **Planta baja y planta alta:** comparten la huella del edificio (28 × 33 m). Se dibujan como **un solo edificio** con dos botones de acceso, no como dos edificios.
+
+**Cambios de la versión 2:**
+
+- **Patio de maniobras:** Salones de fondo pasa a dos filas con su pasillo central y el pasillo de 6 m. Se conserva la U de Salones con su circulación interior. Se añaden, simplificados, la zona de mesas, el punto de reunión (verde) y la escalera exterior.
+- **Conexiones:** solo los accesos del edificio, tomados de planta baja: las salidas P3 y P1 en el muro norte (al patio de maniobras) y la entrada en el muro sur (al patio principal). No se dibujan rutas.
+- **Zona exterior:** se recuperan las escalinatas curvas unidas a la entrada del edificio, las gradas del foro (los radios de los arcos se escalan, no se trasladan) y las áreas verdes con sus árboles.
+- **Sin cambios:** la rampa, la carretera y la entrada principal conservan su forma y ubicación. Una comprobación lo verifica contra la versión 1 del mapa general.
+- **Escala:** se eliminó la escala gráfica.
+
+**Geometría:** el generador lee los SVG aprobados y transforma su geometría a este marco, sin copiar ni redibujar los planos:
+
+- de la zona exterior: el contorno del patio principal, el foro con sus gradas, las escalinatas, las áreas verdes, la rampa, la carretera y la entrada principal;
+- del patio de maniobras: los bloques de salones (U y dos filas), los pasillos, el patio, la zona de mesas, el punto de reunión, la escalera exterior y los baños;
+- de planta baja: las posiciones de sus tres accesos.
+
+Una comprobación automática verifica que el foro y los baños caen en la posición transformada exacta.
+
+**Lugares:** el mapa general **no tiene `data-qr`**. Los 21 lugares oficiales siguen solo en sus planos. Las zonas seleccionables usan `data-vista-destino`: son controles de navegación accesibles por teclado (`role="button"`, `tabindex`, `aria-label`), no registros de Supabase ni identificadores QR.
+
+**Aproximaciones:**
+
+1. La relación entre la zona exterior y el patio de maniobras solo se deduce a través del edificio. No se verificó con la satelital.
+2. La zona exterior hereda la compresión vertical de su plano (ver "Discrepancias documentadas (zona exterior)"). Las distancias norte-sur del exterior son relativas, no medidas.
+3. Arriba queda el patio de maniobras y abajo la zona exterior. No hay flecha de norte ni orientación geográfica.
+4. El edificio usa la huella esquemática de planta baja (28 × 33 m).
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
@@ -385,6 +434,7 @@ Referencias:
 - Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
 - Verificación en sitio del patio de maniobras: profundidades de filas, pasillos y patio; largo de los bloques; ancho del tramo de unión y de la circulación interior de la U; posición de la salida P1; forma de la escalera exterior y tamaño de los baños.
 - Exportación "aplanada" de los tres planos aprobados para flutter_svg (sin `<style>` ni `<pattern>`), generada sin editar los originales.
+- Revisión visual del mapa general.
 - Editor de coordenadas.
 - Editor de puntos y exportación JSON / SQL revisable.
 - Pruebas automatizadas en `tests/maps/`.

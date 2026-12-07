@@ -75,6 +75,7 @@ body {
 .nivel { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
 
 .interruptor { font-size: .85rem; display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; }
+.interruptor:has(input:disabled) { opacity: .5; cursor: not-allowed; }
 
 .contenido { flex: 1; display: flex; min-height: 0; }
 
@@ -197,3 +198,9 @@ body {
   .lienzo-contenedor { min-height: 60vh; }
   .panel { width: auto; border-left: none; border-top: 1px solid var(--borde); }
 }
+
+/* Zonas de navegación del mapa general (data-vista-destino) */
+#capa-base [data-vista-destino] { cursor: pointer; }
+#capa-base [data-vista-destino]:hover { filter: brightness(0.95); }
+#capa-base [data-vista-destino]:focus { outline: none; }
+#capa-base [data-vista-destino]:focus-visible > :first-of-type { stroke: var(--guinda); stroke-width: 3; }

@@ -25,6 +25,7 @@
     return {
       id: id,
       titulo: v.titulo || id,
+      tipo: v.tipo === 'general' ? 'general' : 'plano', // 'general' = vista de navegación sin lugares propios
       svg: v.svg,
       zone: v.zone,
       floor: v.floor,
@@ -141,7 +142,7 @@
     salidaNorm.textContent = nx.toFixed(4) + ', ' + ny.toFixed(4) + (dentro ? '' : ' (fuera)');
     salidaNorm.classList.toggle('fuera', !dentro);
     const fmt = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1); // evita "-0.0"
-    salidaM.textContent = fmt(mx) + ' m, ' + fmt(my) + ' m';
+    salidaM.textContent = VISTA.tipo === 'general' ? 'no aplica en el mapa general' : fmt(mx) + ' m, ' + fmt(my) + ' m';
   }
 
   /* ---------------- Interacción: puntero, rueda, teclado ---------------- */
@@ -155,7 +156,7 @@
     lienzo.setPointerCapture(e.pointerId);
     punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (punteros.size === 1) {
-      arrastre = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, upp: unidadesPorPixel() };
+      arrastre = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, upp: unidadesPorPixel(), origen: e.target, movido: 0 };
       lienzo.classList.add('arrastrando');
     } else if (punteros.size === 2) {
       arrastre = null;
@@ -179,6 +180,7 @@
       }
       pellizco.d = d;
     } else if (arrastre) {
+      arrastre.movido = Math.max(arrastre.movido || 0, Math.hypot(e.clientX - arrastre.x, e.clientY - arrastre.y));
       vista.x = arrastre.vx - (e.clientX - arrastre.x) * arrastre.upp;
       vista.y = arrastre.vy - (e.clientY - arrastre.y) * arrastre.upp;
       limitarVista();
@@ -186,11 +188,25 @@
     }
   });
 
+  // Elemento de navegación (data-vista-destino) del SVG base que contiene a 'el', si existe.
+  function destinoDe(el) {
+    const d = el && el.closest ? el.closest('[data-vista-destino]') : null;
+    return d && capaBase.contains(d) && VISTAS[d.getAttribute('data-vista-destino')] ? d.getAttribute('data-vista-destino') : null;
+  }
+
+  function navegar(id) {
+    history.replaceState(null, '', '?vista=' + encodeURIComponent(id));
+    cargarVista(id).catch((err) => { mostrarMensaje('Error: ' + err.message); console.error(err); });
+  }
+
   function soltar(e) {
     punteros.delete(e.pointerId);
     if (punteros.size < 2) pellizco = null;
     if (punteros.size === 0) {
+      // Un clic corto (sin desplazar el plano) sobre una zona de navegación abre su plano.
+      const destino = e.type === 'pointerup' && arrastre && arrastre.movido < 5 ? destinoDe(arrastre.origen) : null;
       arrastre = null;
+      if (destino) { lienzo.classList.remove('arrastrando'); navegar(destino); return; }
       lienzo.classList.remove('arrastrando');
     } else if (punteros.size === 1) {
       const [p] = [...punteros.values()];
@@ -220,6 +236,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (!base || e.target.closest('input, textarea, select')) return;
+    if ((e.key === 'Enter' || e.key === ' ') && destinoDe(e.target)) { e.preventDefault(); navegar(destinoDe(e.target)); return; }
     const c = centroVista();
     const paso = vista.w * 0.1;
     switch (e.key) {
@@ -332,7 +349,36 @@
 
   /* ---------------- Catálogo oficial ---------------- */
 
+  function pintarZonas(places) {
+    const lista = document.getElementById('lista-lugares');
+    const resumen = document.getElementById('resumen-conteo');
+    lista.replaceChildren();
+    document.getElementById('titulo-lugares').textContent = 'Zonas del campus';
+    const planos = Object.values(VISTAS).filter((v) => v.tipo === 'plano');
+    let total = 0;
+    planos.forEach((v) => {
+      const n = places.filter((p) => p.zone === v.zone && p.floor === v.floor).length;
+      total += n;
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const nombre = document.createElement('span');
+      nombre.textContent = v.titulo + ' ▸';
+      const det = document.createElement('span');
+      det.className = 'qr';
+      det.textContent = n + ' lugares oficiales · abrir plano';
+      btn.append(nombre, det);
+      btn.addEventListener('click', () => navegar(v.id));
+      li.appendChild(btn);
+      lista.appendChild(li);
+    });
+    const qrEnGeneral = capaBase.querySelectorAll('[data-qr]').length;
+    resumen.textContent = total + ' lugares oficiales en ' + planos.length + ' planos (' + places.length + ' en el catálogo). El mapa general no tiene lugares propios' +
+      (qrEnGeneral ? ' · AVISO: ' + qrEnGeneral + ' data-qr en el SVG general' : '') + '.';
+  }
+
   function pintarLista(places) {
+    if (VISTA.tipo === 'general') { pintarZonas(places); return; }
     const lista = document.getElementById('lista-lugares');
     const resumen = document.getElementById('resumen-conteo');
     lista.replaceChildren();
@@ -389,9 +435,18 @@
     document.getElementById('titulo-vista').textContent = VISTA.titulo;
     document.title = 'UPIIT · ' + VISTA.titulo + ' · Visor de planos';
     document.getElementById('contenedor-lienzo').setAttribute('aria-label', 'Plano de ' + VISTA.titulo.toLowerCase());
-    document.getElementById('estado-vista').textContent = VISTA.congelado ? 'coordenadas v' + VISTA.version : 'preliminar';
+    document.getElementById('estado-vista').textContent = VISTA.congelado ? 'Plano esquemático' : 'preliminar';
     document.getElementById('nota-viewbox').textContent = 'viewBox ' + [base.x, base.y, base.w, base.h].join(' ') +
-      (VISTA.congelado ? ' · congelado (coordenadas v' + VISTA.version + ')' : ' · preliminar, aún no congelado');
+      (VISTA.tipo === 'general' ? ' · aprobado para navegación esquemática, sin escala geográfica'
+        : VISTA.congelado ? ' · congelado (coordenadas v' + VISTA.version + ')' : ' · preliminar, aún no congelado');
+    const general = VISTA.tipo === 'general';
+    const chk = document.getElementById('chk-cuadricula');
+    if (general) { chk.checked = false; capaCuadricula.setAttribute('display', 'none'); }
+    chk.disabled = general;
+    document.getElementById('etiqueta-cuadricula').title = general ? 'No disponible en el mapa general: la relación métrica entre zonas no está verificada' : '';
+    document.getElementById('nota-lista').textContent = general
+      ? 'Selecciona una zona en el mapa o en esta lista para abrir su plano.'
+      : 'Sin marcadores todavía. Selecciona uno para resaltar su espacio.';
     for (const b of document.querySelectorAll('#selector-vista button')) {
       b.setAttribute('aria-pressed', String(b.dataset.vista === VISTA.id));
     }
@@ -439,7 +494,7 @@
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
         if (VISTA && VISTA.id === v.id) return;
-        cargarVista(v.id).catch((err) => { mostrarMensaje('Error: ' + err.message); console.error(err); });
+        navegar(v.id); // misma ruta que la navegación desde el mapa (actualiza ?vista=)
       });
       cont.appendChild(b);
     }
