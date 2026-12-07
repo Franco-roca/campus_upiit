@@ -67,10 +67,16 @@ mobile/lib/
     ├── profile/                                # [Sprint 2 - Persona 2] Pestaña "Tú", edición de nombre y ajustes
     ├── explore/
     │   └── pages/explore_page.dart             # Pestaña "Explorar" (Instalaciones | Próximos eventos)
-    ├── catalog/                                # [PUNTO DE INTEGRACIÓN — Sprint 2 Persona 3]
+    ├── catalog/                                # [Sprint 2 - Persona 3] Catálogo, Detalle, Favoritos y Realtime
+    │   ├── models/place.dart                   # Modelo `Place` + etiquetas de zona, planta y categoría
+    │   ├── models/place_filter.dart            # Búsqueda y filtros combinables
+    │   ├── data/local_seed_places.dart         # 21 lugares de `seed.sql` para modo sin llaves
+    │   ├── services/places_controller.dart     # `places` + `favorites` + canal `campus-places-changes`
+    │   ├── widgets/place_widgets.dart          # Tarjeta, miniatura y botón de guardar
     │   └── pages/
-    │       ├── places_catalog_slot.dart        # Reemplazar por catálogo conectado a `public.places` + Realtime
-    │       └── saved_places_page.dart          # Reemplazar por lista conectada a `public.favorites`
+    │       ├── places_catalog_slot.dart        # Explorar -> Instalaciones
+    │       ├── place_detail_page.dart          # Ficha del lugar (+ `modelViewerLauncher` para AR)
+    │       └── saved_places_page.dart          # Tú -> Lugares guardados
     ├── map/                                    # [PUNTO DE INTEGRACIÓN — Sprint 3 y Sprint 4]
     │   └── pages/
     │       ├── campus_map_slot.dart            # Plano 2D interactivo (`map_x`, `map_y`, zonas y plantas)
@@ -97,6 +103,8 @@ mobile/lib/
    - Mantén bordes de `1px` (`palette.border`), superficies limpias (`palette.surface`) y radios moderados (`8px`–`10px`).
 
 ---
+
+> Detalle de la Parte 3 y lo que necesita el Panel Web: ver `PARTE_3_CATALOGO_HECHO.md`.
 
 ## 4. Verificación y pruebas
 

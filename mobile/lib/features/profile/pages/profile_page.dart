@@ -8,6 +8,7 @@ import '../../auth/pages/reset_password_page.dart';
 import '../../auth/services/auth_controller.dart';
 import '../../auth/services/auth_failure.dart';
 import '../../catalog/pages/saved_places_page.dart';
+import '../../catalog/services/places_controller.dart';
 import '../../visits/pages/visit_history_page.dart';
 
 /// Pestaña "Tú": perfil del visitante, accesos personales y preferencias de la app.
@@ -16,10 +17,12 @@ class ProfilePage extends StatelessWidget {
     super.key,
     required this.authController,
     required this.preferencesController,
+    required this.placesController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
+  final PlacesController placesController;
 
   String _themeLabel(ThemeMode mode) {
     return switch (mode) {
@@ -345,7 +348,7 @@ class ProfilePage extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const SavedPlacesPage(),
+                        builder: (_) => SavedPlacesPage(controller: placesController),
                       ),
                     );
                   },

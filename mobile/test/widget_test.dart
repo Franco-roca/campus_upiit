@@ -1,6 +1,7 @@
 import 'package:campus_upiit_mobile/core/theme/theme_controller.dart';
 import 'package:campus_upiit_mobile/features/auth/models/user_profile.dart';
 import 'package:campus_upiit_mobile/features/auth/services/auth_controller.dart';
+import 'package:campus_upiit_mobile/features/catalog/services/places_controller.dart';
 import 'package:campus_upiit_mobile/features/events/models/campus_event.dart';
 import 'package:campus_upiit_mobile/features/events/services/events_controller.dart';
 import 'package:campus_upiit_mobile/main.dart';
@@ -93,12 +94,14 @@ void main() {
         await auth.initialize();
 
         final events = EventsController(preferences: preferences);
+        final places = PlacesController();
 
         await tester.pumpWidget(
           CampusUpiitApp(
             preferencesController: preferences,
             authController: auth,
             eventsController: events,
+            placesController: places,
           ),
         );
         await tester.pumpAndSettle();

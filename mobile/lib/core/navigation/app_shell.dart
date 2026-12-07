@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/services/auth_controller.dart';
+import '../../features/catalog/services/places_controller.dart';
 import '../../features/events/pages/events_feed_view.dart';
 import '../../features/events/services/events_controller.dart';
 import '../../features/events/widgets/event_detail_sheet.dart';
@@ -22,11 +23,13 @@ class AppShell extends StatefulWidget {
     required this.authController,
     required this.preferencesController,
     required this.eventsController,
+    required this.placesController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
   final EventsController eventsController;
+  final PlacesController placesController;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -62,6 +65,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     widget.authController.registerSignOutCleanup(
       widget.eventsController.stopAndClear,
     );
+    widget.authController.registerSignOutCleanup(
+      widget.placesController.stopAndClear,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await LocalNotificationService.instance.initialize(
@@ -70,7 +76,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       if (widget.preferencesController.notificationsEnabled) {
         await LocalNotificationService.instance.requestPermissionsIfNeeded();
       }
-      await widget.eventsController.startForAuthenticatedSession();
+      await Future.wait(<Future<void>>[
+        widget.eventsController.startForAuthenticatedSession(),
+        widget.placesController.startForAuthenticatedSession(),
+      ]);
     });
   }
 
@@ -80,6 +89,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     widget.authController.unregisterSignOutCleanup(
       widget.eventsController.stopAndClear,
     );
+    widget.authController.unregisterSignOutCleanup(
+      widget.placesController.stopAndClear,
+    );
     super.dispose();
   }
 
@@ -88,6 +100,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // Reconsulta actividades al volver a primer plano según guía de integración.
     if (state == AppLifecycleState.resumed) {
       widget.eventsController.refresh(silent: true);
+      widget.placesController.refresh(silent: true);
     }
   }
 
@@ -204,11 +217,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         child: IndexedStack(
           index: _currentTab,
           children: <Widget>[
-            ExplorePage(eventsController: widget.eventsController),
+            ExplorePage(
+              eventsController: widget.eventsController,
+              placesController: widget.placesController,
+            ),
             const CampusMapSlot(),
             ProfilePage(
               authController: widget.authController,
               preferencesController: widget.preferencesController,
+              placesController: widget.placesController,
             ),
           ],
         ),

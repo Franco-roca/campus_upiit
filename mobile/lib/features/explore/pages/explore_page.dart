@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../catalog/pages/places_catalog_slot.dart';
+import '../../catalog/services/places_controller.dart';
 import '../../events/pages/events_feed_view.dart';
 import '../../events/services/events_controller.dart';
 
@@ -12,9 +13,11 @@ class ExplorePage extends StatefulWidget {
   const ExplorePage({
     super.key,
     required this.eventsController,
+    required this.placesController,
   });
 
   final EventsController eventsController;
+  final PlacesController placesController;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
@@ -66,7 +69,7 @@ class _ExplorePageState extends State<ExplorePage> {
           child: IndexedStack(
             index: _selectedSection,
             children: <Widget>[
-              const PlacesCatalogSlot(),
+              PlacesCatalogSlot(controller: widget.placesController),
               EventsFeedView(controller: widget.eventsController),
             ],
           ),

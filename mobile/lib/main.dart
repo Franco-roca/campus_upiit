@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/pages/auth_gate.dart';
 import 'features/auth/services/auth_controller.dart';
+import 'features/catalog/services/places_controller.dart';
 import 'features/events/services/events_controller.dart';
 
 Future<void> main() async {
@@ -23,11 +24,14 @@ Future<void> main() async {
     preferences: preferencesController,
   );
 
+  final placesController = PlacesController();
+
   runApp(
     CampusUpiitApp(
       preferencesController: preferencesController,
       authController: authController,
       eventsController: eventsController,
+      placesController: placesController,
     ),
   );
 }
@@ -38,11 +42,13 @@ class CampusUpiitApp extends StatelessWidget {
     required this.preferencesController,
     required this.authController,
     required this.eventsController,
+    required this.placesController,
   });
 
   final AppPreferencesController preferencesController;
   final AuthController authController;
   final EventsController eventsController;
+  final PlacesController placesController;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +72,7 @@ class CampusUpiitApp extends StatelessWidget {
             authController: authController,
             preferencesController: preferencesController,
             eventsController: eventsController,
+            placesController: placesController,
           ),
         );
       },

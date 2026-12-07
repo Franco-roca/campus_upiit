@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "mx.ipn.upiit.campus_upiit_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

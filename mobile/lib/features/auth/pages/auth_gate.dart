@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/navigation/app_shell.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../catalog/services/places_controller.dart';
 import '../../events/services/events_controller.dart';
 import '../services/auth_controller.dart';
 import 'login_page.dart';
@@ -15,11 +16,13 @@ class AuthGate extends StatelessWidget {
     required this.authController,
     required this.preferencesController,
     required this.eventsController,
+    required this.placesController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
   final EventsController eventsController;
+  final PlacesController placesController;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +58,7 @@ class AuthGate extends StatelessWidget {
           authController: authController,
           preferencesController: preferencesController,
           eventsController: eventsController,
+          placesController: placesController,
         );
       },
     );
