@@ -17,6 +17,8 @@
   let VISTA = null;   // vista mostrada
   let PLACES = [];    // catálogo oficial (21)
   let cargaActual = 0; // evita que una carga lenta sobrescriba otra más reciente
+  let VISTAS_DATOS = {}; // vistas tal como están en places.json (para el editor)
+  let EDITOR = null;     // editor de coordenadas (maps/editor.js), si está cargado
 
   function normalizarVista(id, v) {
     const u = Number(v.unidades_por_metro) || 20;
@@ -71,6 +73,7 @@
   /* ---------------- viewBox / zoom / desplazamiento ---------------- */
 
   function aplicarVista() {
+    if (EDITOR) queueMicrotask(() => EDITOR.vistaAplicada());
     lienzo.setAttribute('viewBox', [vista.x, vista.y, vista.w, vista.h].join(' '));
     nivelZoom.textContent = Math.round((base.w / vista.w) * 100) + ' %';
   }
@@ -151,9 +154,13 @@
   let arrastre = null;
   let pellizco = null;
 
+  // La captura de puntero es una mejora: si el navegador la rechaza, el gesto continúa igual.
+  function capturar(id) { try { lienzo.setPointerCapture(id); } catch (err) { /* puntero no capturable */ } }
+
   lienzo.addEventListener('pointerdown', (e) => {
     if (!base) return;
-    lienzo.setPointerCapture(e.pointerId);
+    if (EDITOR && EDITOR.pointerDown(e)) { capturar(e.pointerId); return; }
+    capturar(e.pointerId);
     punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (punteros.size === 1) {
       arrastre = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, upp: unidadesPorPixel(), origen: e.target, movido: 0 };
@@ -168,6 +175,7 @@
   lienzo.addEventListener('pointermove', (e) => {
     if (!base) return;
     actualizarCoordenadas(aPlano(e.clientX, e.clientY));
+    if (EDITOR && EDITOR.pointerMove(e)) return;
     if (!punteros.has(e.pointerId)) return;
     punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -200,13 +208,16 @@
   }
 
   function soltar(e) {
+    if (EDITOR && EDITOR.pointerUp(e)) return;
     punteros.delete(e.pointerId);
     if (punteros.size < 2) pellizco = null;
     if (punteros.size === 0) {
       // Un clic corto (sin desplazar el plano) sobre una zona de navegación abre su plano.
-      const destino = e.type === 'pointerup' && arrastre && arrastre.movido < 5 ? destinoDe(arrastre.origen) : null;
+      const corto = e.type === 'pointerup' && arrastre && arrastre.movido < 5;
+      const destino = corto ? destinoDe(arrastre.origen) : null;
       arrastre = null;
       if (destino) { lienzo.classList.remove('arrastrando'); navegar(destino); return; }
+      if (corto && EDITOR) EDITOR.clicCorto(e);
       lienzo.classList.remove('arrastrando');
     } else if (punteros.size === 1) {
       const [p] = [...punteros.values()];
@@ -235,8 +246,10 @@
   document.getElementById('btn-ajustar').addEventListener('click', ajustarCompleto);
 
   document.addEventListener('keydown', (e) => {
-    if (!base || e.target.closest('input, textarea, select')) return;
-    if ((e.key === 'Enter' || e.key === ' ') && destinoDe(e.target)) { e.preventDefault(); navegar(destinoDe(e.target)); return; }
+    const objetivo = e.target && e.target.closest ? e.target : null; // el destino puede ser document
+    if (!base || (objetivo && objetivo.closest('input, textarea, select'))) return;
+    if ((e.key === 'Enter' || e.key === ' ') && destinoDe(objetivo)) { e.preventDefault(); navegar(destinoDe(objetivo)); return; }
+    if (EDITOR && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); EDITOR.deshacer(); return; }
     const c = centroVista();
     const paso = vista.w * 0.1;
     switch (e.key) {
@@ -481,6 +494,7 @@
     actualizarEncabezado();
     pintarLista(PLACES);
     mensaje.hidden = true;
+    if (EDITOR) EDITOR.vistaCargada();
   }
 
   function crearSelector() {
@@ -511,6 +525,7 @@
       const datos = await resp.json();
       PLACES = Array.isArray(datos.places) ? datos.places : [];
       VISTAS = {};
+      VISTAS_DATOS = datos.vistas || {};
       for (const [id, v] of Object.entries(datos.vistas || {})) VISTAS[id] = normalizarVista(id, v);
       if (!Object.keys(VISTAS).length) throw new Error('places.json no define vistas');
       crearSelector();
@@ -522,6 +537,17 @@
       console.error(err);
     }
   }
+
+  window.UPIIT = {
+    aPlano: aPlano,
+    unidadesPorPixel: unidadesPorPixel,
+    vista: () => VISTA,
+    viewBoxCargado: () => (base ? { x: base.x, y: base.y, w: base.w, h: base.h } : null),
+    vistasDatos: () => VISTAS_DATOS,
+    lugares: () => PLACES,
+    navegar: navegar,
+    registrarEditor(editor) { EDITOR = editor; if (VISTA) editor.vistaCargada(); }
+  };
 
   iniciar();
 })();

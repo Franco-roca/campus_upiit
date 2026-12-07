@@ -204,3 +204,36 @@ body {
 #capa-base [data-vista-destino]:hover { filter: brightness(0.95); }
 #capa-base [data-vista-destino]:focus { outline: none; }
 #capa-base [data-vista-destino]:focus-visible > :first-of-type { stroke: var(--guinda); stroke-width: 3; }
+
+/* ---------------- Editor de coordenadas ---------------- */
+#panel-editor { display: none; }
+body.modo-edicion #panel-editor { display: block; }
+body.modo-edicion #seccion-lugares { display: none; }
+body.modo-edicion #lienzo { cursor: crosshair; }
+body.modo-edicion #lienzo.arrastrando { cursor: grabbing; }
+.selector-modo button[aria-pressed="true"] { background: #fff; color: var(--guinda); font-weight: 600; }
+.selector-modo button:disabled { opacity: .45; cursor: not-allowed; }
+
+#capa-marcadores { pointer-events: none; }
+body.modo-edicion #capa-marcadores .marcador { pointer-events: visiblePainted; cursor: grab; }
+.marcador-forma { fill: #ffffff; stroke: var(--guinda); stroke-width: 2; }
+.marcador-punto { fill: var(--guinda); }
+.marcador.seleccionado .marcador-forma { fill: var(--guinda); stroke: #ffffff; stroke-width: 1.6; }
+.marcador.seleccionado .marcador-punto { fill: #ffffff; }
+.marcador.invalido .marcador-forma { fill: #c62828; stroke: #ffffff; }
+
+#ed-buscar { width: 100%; font: inherit; font-size: .85rem; padding: .35rem .5rem; margin: .5rem 0 .3rem; border: 1px solid var(--borde); border-radius: 6px; }
+.ed-prog { display: grid; grid-template-columns: 1fr 80px; align-items: center; gap: .5rem; font-size: .8rem; margin: .15rem 0; }
+.ed-prog.actual { font-weight: 600; color: var(--guinda); }
+.ed-barra { height: 6px; background: #eee6ea; border-radius: 3px; overflow: hidden; }
+.ed-barra > span { display: block; height: 100%; background: var(--guinda); }
+.ed-seleccion { margin: .5rem 0; padding: .45rem .55rem; border: 1px dashed var(--borde); border-radius: 6px; font-size: .82rem; display: grid; gap: .1rem; }
+.ed-seleccion .qr { font-family: ui-monospace, Consolas, monospace; font-size: .72rem; color: var(--gris); }
+.ed-xy { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
+.ed-acciones { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0; }
+.ed-acciones button { font: inherit; font-size: .8rem; padding: .3rem .55rem; border: 1px solid var(--guinda); border-radius: 6px; background: #fff; color: var(--guinda); cursor: pointer; }
+.ed-acciones button:disabled { opacity: .4; cursor: not-allowed; }
+.ed-acciones button.peligro { border-color: #a33; color: #a33; }
+.ed-mensaje { min-height: 1.2em; color: var(--texto); }
+.ed-mensaje.error { color: #a33; }
+#panel-editor h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--guinda); margin: .9rem 0 .2rem; }

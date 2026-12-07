@@ -7,7 +7,7 @@ Estado: **etapa gráfica terminada.** Los cinco mapas están aprobados como **pl
 
 | Vista | Archivo | viewBox (congelado) | Coordenadas | Geometría aprobada | Commit | Lugares oficiales |
 |---|---|---|---|---|---|---|
-| Mapa general | `svg/campus_general.svg` | `0 0 920 630` | Sin coordenadas de lugares (solo navegación) | v2 · navegación esquemática, sin escala geográfica | (este cierre) | 0 (no duplica lugares) |
+| Mapa general | `svg/campus_general.svg` | `0 0 920 630` | Sin coordenadas de lugares (solo navegación) | v2 · navegación esquemática, sin escala geográfica | f45268b | 0 (no duplica lugares) |
 | Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 | v2 (revisión visual) | e17ac41 | 7 |
 | Planta alta | `svg/planta_alta.svg` | `0 0 640 780` | v1 | v3 (oficinas uniformes) | 769ed48 | 6 |
 | Zona exterior | `svg/exterior.svg` | `0 0 1000 560` | v1 | v5 (rampa pegada al patio) | e36520a | 3 |
@@ -55,6 +55,9 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (coordenadas v1) |
 | `svg/patio_maniobras.svg` | Patio de maniobras y salones: mismo estilo visual, **sin marcadores**, compatible con flutter_svg (coordenadas v1) |
 | `svg/campus_general.svg` | Mapa general de navegación: geometría simplificada derivada de los cuatro planos, **sin `data-qr`**, compatible con flutter_svg (preliminar) |
+| `editor-nucleo.js` | Núcleo del editor de coordenadas: lógica pura sin DOM (normalización, validación, progreso, importación, exportación JSON y SQL). Se usa igual en el navegador y en las pruebas de Node |
+| `editor.js` | Interfaz del modo Edición: marcadores, panel, borrador en localStorage, deshacer, importación y exportación |
+| `../tests/maps/editor.test.mjs` | Pruebas sin dependencias: `node --test tests/maps/` |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
 | `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
@@ -384,13 +387,13 @@ Referencias:
 5. **Punto de reunión.** Su celda se dibuja en la fila superior, justo al norte del pasillo de 6 m, como en la corrección. En el croquis esa celda es algo más ancha que el pasillo.
 6. **Satelital.** Su escala, su rotación y la posición de un gran edificio circular cercano no se usaron. Solo se usó la disposición de filas y pasillos.
 
-## Mapa general (vista de navegación, preliminar)
+## Mapa general (vista de navegación, aprobada)
 
 Es una vista esquemática que muestra la relación entre la zona exterior, el edificio principal (con sus dos plantas) y el patio de maniobras, y sirve para abrir cada plano. **No reemplaza ni modifica los planos individuales**: sus viewBox y coordenadas no cambiaron.
 
 | Parámetro | Valor |
 |---|---|
-| viewBox | `0 0 920 630` (preliminar) |
+| viewBox | `0 0 920 630` (congelado; aprobado para navegación esquemática) |
 | Escala | Sin escala gráfica (v2). Internamente 5 unidades ≈ 1 m, solo como referencia de construcción |
 | Marco común | Metros del edificio principal: su esquina noroeste es el origen y está en (407, 150) unidades |
 
@@ -425,6 +428,83 @@ Una comprobación automática verifica que el foro y los baños caen en la posic
 3. Arriba queda el patio de maniobras y abajo la zona exterior. No hay flecha de norte ni orientación geográfica.
 4. El edificio usa la huella esquemática de planta baja (28 × 33 m).
 
+## Editor de coordenadas
+
+El visor tiene dos modos, en el selector del encabezado: **Visualización** y **Edición**. La edición solo existe en los cuatro planos individuales. El Mapa general sigue siendo solo de navegación: no tiene coordenadas de lugares y en él el botón Edición está bloqueado.
+
+### Cómo usarlo
+
+1. Arranca el servidor (`node scripts/serve-maps.mjs`) y abre http://127.0.0.1:8080/.
+2. Elige un plano: Planta baja, Planta alta, Zona exterior o Patio de maniobras.
+3. Pulsa **Edición**. El panel muestra el progreso (por plano y total sobre 21), un buscador por nombre o `qr_code` y los lugares oficiales de ese plano (● con coordenadas, ○ sin coordenadas).
+4. Selecciona un lugar y **haz clic en el plano** para colocar su marcador. La punta inferior del marcador es exactamente la coordenada registrada.
+5. **Arrastra el marcador** para ajustarlo. Arrastrar fuera del marcador desplaza el mapa, como siempre; la rueda o el pellizco hacen zoom.
+6. Botones del panel:
+   - **Deshacer** (también Ctrl+Z): revierte el último cambio; guarda hasta 100 pasos.
+   - **Eliminar**: quita las coordenadas del lugar seleccionado.
+   - **Restablecer**: devuelve el lugar al valor que tenía al abrir el editor o tras la última importación.
+7. **Marcadores** (casilla del encabezado): muestra u oculta la capa. Mientras está oculta no se colocan ni se arrastran marcadores.
+8. El borrador se guarda **automáticamente** en el navegador (`localStorage`, clave `upiit-mapas-borrador-v1`) y sobrevive a recargas y cambios de vista.
+9. **Exportar JSON** genera `map_coordinates.json`. **Importar JSON** carga un archivo con ese formato (se puede deshacer). **Exportar SQL** genera `map_coordinates.sql`, solo cuando los 21 lugares tienen coordenadas. **Vaciar borrador** pide una segunda pulsación de confirmación y se puede deshacer.
+
+### Sistema de coordenadas
+
+- `map_x = (x − viewBox.x) / viewBox.ancho` y `map_y = (y − viewBox.y) / viewBox.alto`, con el **viewBox completo y congelado** de cada plano. Incluye los márgenes y cualquier desplazamiento del origen. El origen está arriba a la izquierda.
+- **Conversión del cursor:** el punto se convierte con la inversa de `getScreenCTM()` del lienzo. Por eso el zoom, el desplazamiento y el tamaño de la ventana no alteran las coordenadas guardadas.
+- **Validación:** se rechaza cualquier punto fuera de [0, 1]. Al arrastrar fuera del plano, el marcador se pinta en rojo y, al soltar, vuelve a su posición.
+- **Precisión:** 6 decimales (≈0.0006 unidades en un plano de 1000 unidades), tanto en pantalla como en el JSON y el SQL.
+- **Bloqueo de seguridad:** si el viewBox del SVG cargado no coincide con el congelado en `places.json`, la edición queda bloqueada.
+- **Gestos:** clic corto en el plano = colocar; arrastrar un marcador = ajustar; arrastrar el plano = desplazar; clic corto sobre un marcador = seleccionarlo.
+- **Marcadores:** viven en `#capa-marcadores`, una capa dinámica del visor. Los SVG aprobados no se modifican. No se pueden crear lugares ni `qr_code` nuevos.
+
+### Formato de `map_coordinates.json`
+
+```json
+{
+  "formato": "upiit-map-coordinates",
+  "version": 1,
+  "generado": "…",
+  "progreso": { "asignados": 0, "total": 21 },
+  "vistas": { "planta_baja": { "viewBox": "0 0 640 740", "coordenadas_version": 1, "zone": "edificio_principal", "floor": 0 } },
+  "places": [ { "qr_code": "lobby", "zone": "edificio_principal", "building": "principal", "floor": 0, "map_x": null, "map_y": null } ]
+}
+```
+
+- **Lugares y metadatos:** incluye los 21 lugares (`map_x` y `map_y` en `null` si faltan) y el viewBox y la versión de cada plano.
+- **building:** sigue a `seed.sql`: `"principal"` en el edificio principal y `null` en las demás zonas. Una prueba lo verifica contra `seed.sql`.
+- **La importación rechaza** lugares que no existen en el catálogo, `qr_code` duplicados, `zone`/`floor`/`building` distintos, coordenadas fuera de rango o incompletas y viewBox distintos de los congelados. Si hay un error, no aplica nada.
+- **places.json no se modifica nunca:** sigue siendo la referencia del catálogo original.
+
+### SQL (`map_coordinates.sql`)
+
+- Se ejecuta dentro de una transacción (`begin … commit`). Carga las 21 coordenadas en una tabla temporal (`on commit drop`).
+- Valida, y aborta con `raise exception` si algo falla, que:
+  - haya exactamente 21 filas;
+  - todas tengan coordenadas dentro de [0, 1];
+  - los 21 lugares existan en `public.places` con su `zone` y `floor`;
+  - el UPDATE afecte exactamente a 21 filas.
+- Solo hace `update public.places set map_x, map_y … where qr_code = …`. No inserta, no borra y no toca otros campos. El trigger `handle_updated_at` actualizará `updated_at` automáticamente.
+- **No se ejecuta** desde el editor. Debe revisarse y coordinarse con Sprint 1 antes de aplicarlo en Supabase.
+
+### Pruebas
+
+- `node --test tests/maps/` (16 pruebas, sin dependencias):
+  - distribución 7 / 6 / 3 / 5 y ausencia de duplicados;
+  - `building` frente a `seed.sql` y viewBox congelados;
+  - normalización con origen desplazado y rechazo de coordenadas inválidas;
+  - independencia del zoom, el desplazamiento y el tamaño de ventana (simulando la transformación `xMidYMid meet`) y punta del marcador;
+  - persistencia del borrador, exportación JSON e importación con sus rechazos;
+  - progreso y generación del SQL;
+  - los SVG aprobados no tienen marcadores ni cambios pendientes.
+- **Navegador:**
+  - colocación con clic exacto: la punta del marcador coincide con el punto del clic;
+  - coordenadas estables con zoom al 246 % y desplazamiento;
+  - arrastre válido, arrastre rechazado fuera del plano, Ctrl+Z y botón Deshacer;
+  - casilla Marcadores, Eliminar y Restablecer;
+  - persistencia tras recargar y cambio de vista sin pérdida;
+  - importación y exportación, y SQL bloqueado mientras faltan lugares;
+  - regresión de las cinco vistas.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
@@ -434,7 +514,6 @@ Una comprobación automática verifica que el foro y los baños caen en la posic
 - Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
 - Verificación en sitio del patio de maniobras: profundidades de filas, pasillos y patio; largo de los bloques; ancho del tramo de unión y de la circulación interior de la U; posición de la salida P1; forma de la escalera exterior y tamaño de los baños.
 - Exportación "aplanada" de los tres planos aprobados para flutter_svg (sin `<style>` ni `<pattern>`), generada sin editar los originales.
-- Revisión visual del mapa general.
-- Editor de coordenadas.
+- Colocar y validar visualmente las coordenadas de los 21 lugares con el editor, exportar `map_coordinates.json` y `map_coordinates.sql`, y revisar el SQL con Sprint 1 antes de aplicarlo.
 - Editor de puntos y exportación JSON / SQL revisable.
 - Pruebas automatizadas en `tests/maps/`.

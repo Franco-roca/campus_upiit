@@ -3,19 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UPIIT · Visor de planos (preliminar)</title>
+  <title>UPIIT · Visor y editor de planos</title>
   <link rel="stylesheet" href="visor.css">
 </head>
 <body>
   <header class="barra">
     <h1>UPIIT · <span id="titulo-vista">Planos</span> <span id="estado-vista" class="etiqueta-estado">cargando</span></h1>
     <div id="selector-vista" class="selector" role="group" aria-label="Seleccionar vista"></div>
+    <div class="selector selector-modo" role="group" aria-label="Modo">
+      <button type="button" id="modo-visualizacion" aria-pressed="true">Visualización</button>
+      <button type="button" id="modo-edicion" aria-pressed="false">Edición</button>
+    </div>
     <div class="herramientas" role="toolbar" aria-label="Controles del plano">
       <button type="button" id="btn-alejar" title="Reducir (−)" aria-label="Reducir">−</button>
       <span id="nivel-zoom" class="nivel" aria-live="polite">100 %</span>
       <button type="button" id="btn-acercar" title="Ampliar (+)" aria-label="Ampliar">+</button>
       <button type="button" id="btn-ajustar" title="Ver plano completo (0)">Plano completo</button>
       <label class="interruptor" id="etiqueta-cuadricula"><input type="checkbox" id="chk-cuadricula"> Cuadrícula 1 m</label>
+      <label class="interruptor"><input type="checkbox" id="chk-marcadores" checked> Marcadores</label>
     </div>
   </header>
 
@@ -27,6 +32,8 @@
           <g id="capa-cuadricula" display="none"></g>
           <g id="capa-resalte"></g>
         </g>
+        <!-- Capa dinámica de marcadores: independiente de la geometría base; no se guarda en los SVG -->
+        <g id="capa-marcadores"></g>
       </svg>
       <p id="mensaje" class="mensaje" hidden></p>
       <p class="ayuda">Rueda o pellizco: zoom · Arrastrar: desplazar · Teclas + − 0 y flechas</p>
@@ -44,7 +51,31 @@
         <p id="nota-viewbox" class="nota"></p>
       </section>
 
-      <section>
+      <section id="panel-editor">
+        <h2>Editor de coordenadas</h2>
+        <div id="ed-progreso"></div>
+        <input id="ed-buscar" type="search" placeholder="Buscar por nombre o qr_code" aria-label="Buscar lugar por nombre o qr_code">
+        <ul id="ed-lista" class="lista"></ul>
+        <div id="ed-seleccion" class="ed-seleccion" aria-live="polite"></div>
+        <div class="ed-acciones">
+          <button type="button" id="ed-deshacer" title="Deshacer el último cambio (Ctrl+Z)">Deshacer</button>
+          <button type="button" id="ed-eliminar" title="Quitar las coordenadas del lugar seleccionado">Eliminar</button>
+          <button type="button" id="ed-restablecer" title="Volver al valor que tenía al abrir el editor o tras la última importación">Restablecer</button>
+        </div>
+        <p id="ed-mensaje" class="nota ed-mensaje" aria-live="polite"></p>
+        <h3>Borrador</h3>
+        <p id="ed-guardado" class="nota">El borrador se guarda automáticamente en este navegador.</p>
+        <div class="ed-acciones">
+          <button type="button" id="ed-exportar-json">Exportar JSON</button>
+          <button type="button" id="ed-importar-json">Importar JSON</button>
+          <button type="button" id="ed-exportar-sql">Exportar SQL</button>
+          <button type="button" id="ed-reiniciar" class="peligro">Vaciar borrador</button>
+          <input type="file" id="ed-archivo" accept="application/json,.json" hidden>
+        </div>
+        <p class="nota">Coordenadas normalizadas respecto al viewBox congelado del plano (origen arriba-izquierda, rango 0–1, 6 decimales). places.json no se modifica y nada se envía a Supabase.</p>
+      </section>
+
+      <section id="seccion-lugares">
         <h2 id="titulo-lugares">Lugares oficiales</h2>
         <p id="nota-lista" class="nota">Sin marcadores todavía. Selecciona uno para resaltar su espacio.</p>
         <ul id="lista-lugares" class="lista"></ul>
@@ -75,6 +106,8 @@
     </aside>
   </main>
 
+  <script src="editor-nucleo.js"></script>
   <script src="visor.js"></script>
+  <script src="editor.js"></script>
 </body>
 </html>
