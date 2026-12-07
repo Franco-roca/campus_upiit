@@ -8,7 +8,7 @@ Estado: **etapa gráfica y etapa de coordenadas terminadas.** Los 21 lugares tie
 | Vista | Archivo | viewBox (congelado) | Coordenadas | Geometría aprobada | Commit | Lugares oficiales |
 |---|---|---|---|---|---|---|
 | Mapa general | `svg/campus_general.svg` | `0 0 920 630` | Sin coordenadas de lugares (solo navegación) | v2 · navegación esquemática, sin escala geográfica | f45268b | 0 (no duplica lugares) |
-| Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 · 7/7 asignadas | v2 (revisión visual) | e17ac41 | 7 |
+| Planta baja | `svg/planta_baja.svg` | `0 0 640 740` | v1 · 7/7 asignadas | v2 (revisión visual) + revisión gráfica 1 (nota) | e17ac41 | 7 |
 | Planta alta | `svg/planta_alta.svg` | `0 0 640 780` | v1 · 6/6 asignadas | v3 (oficinas uniformes) | 769ed48 | 6 |
 | Zona exterior | `svg/exterior.svg` | `0 0 1000 560` | v1 · 3/3 asignadas | v5 (rampa pegada al patio) | e36520a | 3 |
 | Patio de maniobras | `svg/patio_maniobras.svg` | `0 0 1000 320` | v1 · 5/5 asignadas | v2 (Salones en U) | 183c9cc | 5 |
@@ -68,6 +68,8 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `flutter/campus_map_views.json` | Configuración generada de las cinco vistas (viewBox, assets, zonas de navegación del mapa general, coordenadas de respaldo) |
 | `flutter/campus_map_views.dart` | La misma configuración como constantes Dart, lista para copiar a `mobile/lib/features/map/data/` |
 | `../scripts/generar-svg-flutter.mjs` | Generador reproducible de `flutter/` a partir de `svg/` y `data/` (`--comprobar` verifica que esté al día) |
+| `../scripts/extraer-metricas-roboto.mjs`, `../scripts/datos/roboto-metricas.json` | Anchos de Roboto y caracteres sin glifo, para colocar las figuras que sustituyen a ▸ ↑ ↓ ↕ |
+| `../scripts/sincronizar-mapa-flutter.mjs` | Copia `flutter/svg/` y `campus_map_views.dart` a `mobile/` y genera los 21 lugares de demostración (`--comprobar` verifica la sincronización) |
 | `comparar-flutter.html`, `comparar-flutter.js` | Comparación visual píxel a píxel entre originales y derivados (http://127.0.0.1:8080/comparar-flutter.html) |
 | `../tests/maps/svg-flutter.test.mjs` | Pruebas de los derivados y de la configuración |
 
@@ -196,6 +198,14 @@ Otras decisiones:
 5. Se añadió la pequeña separación entre Recursos Financieros y la escalera ↕.
 6. La entrada se ajustó para que su centro quede a 6 m de la escalera, como en la cota del croquis (antes los 6 m se medían desde el borde de la puerta).
 7. Los baños (6 × 8 m) y el lobby (20 × 7 m) conservan sus dimensiones.
+
+### Revisión gráfica 1 de planta baja (2026-12-07)
+
+- **Cambio:** solo la `y` de la nota `Planta baja · esquema de orientación · coord. v1` (`#capa-etiquetas`), de −26 a **694** en coordenadas locales: pasa de la esquina superior derecha a la inferior derecha, en la línea base de la escala «5 m (aprox.)».
+- **Motivo:** en la esquina superior se superponía con «↑ Patio de maniobras», la etiqueta de la puerta superior del Pasillo 1. Ahora ambas se leen completas.
+- **Lo que no cambia:** la geometría, los accesos, el viewBox `0 0 640 740`, la versión 1 del sistema de coordenadas, la versión de geometría (v2) y las 21 coordenadas. Es una revisión exclusivamente gráfica.
+- **Verificación:** visor web, modo Edición (sin bloqueo de viewBox, 21/21), comparador y app Flutter. La nota no toca la escala, «Entrada del edificio» ni su marcador, y no se recorta en el viewBox.
+- **Integridad:** `tests/maps/integridad-svg.mjs` fija el sha256 aprobado de los cinco SVG y de los datos. Para planta baja comprueba además que el archivo sea exactamente el aprobado en `e17ac41` con esta única sustitución.
 
 ## Discrepancias documentadas
 
@@ -574,6 +584,7 @@ Los cinco originales de `svg/` siguen siendo la fuente y no se tocan. `node scri
 | CSS de `<style>` y `style=""` → atributos en línea (misma cascada) | sí | sí | sí | — | — |
 | `<pattern>` → fondo + polígonos exactos de cada franja, recortados al rectángulo | escalera, rampa | escalera, vacío | — | — | — |
 | `<tspan dy>` → `y` absoluta | sí | sí | — | — | — |
+| Símbolos sin glifo en Roboto (▸ ↑ ↓ ↕) → polígonos del mismo color | ↑ ×2, ↕ | ↕, ↓ | — | ↑ ×2 | ▸ ×4 |
 | `font-size` y similares sin `px`; `font-family` sin comillas | sí | sí | sí | — | — |
 
 Patio y general ya eran compatibles: su derivado solo añade la cabecera "DERIVADO". Se conservan el viewBox, el tamaño, los ids, los `data-*` (incluidos `data-qr` y `data-vista-destino`), los títulos, los textos y su posición, y toda la geometría. Las coordenadas no cambian porque el viewBox es idéntico.
@@ -583,25 +594,29 @@ Patio y general ya eran compatibles: su derivado solo añade la cabecera "DERIVA
   - cinco vistas en orden (general, PB, PA, exterior, patio), cada una con asset propuesto `assets/maps/<id>.svg`, viewBox, relación de aspecto, `zone`/`floor`, versión de coordenadas, lugares esperados y sha256 del original y del derivado;
   - para el mapa general, las cuatro zonas táctiles (rectángulo envolvente del contorno de cada `data-vista-destino`; las más pequeñas tienen prioridad);
   - las 21 coordenadas como **respaldo** para el modo demostración y las pruebas. En la app los marcadores se leen de Supabase.
+- **Símbolos ▸ ↑ ↓ ↕:** Roboto, la fuente de Flutter, no los contiene (`scripts/datos/roboto-metricas.json`, columna `sin_glifo`). Flutter web los mostraba como recuadros hasta descargar una fuente de respaldo, y flutter_svg conservaba el dibujo erróneo en caché. El generador los sustituye por polígonos del mismo color (`data-simbolo`). La figura se coloca según la alineación del texto (inicio, centro o final) con los anchos de Roboto, y el texto conserva su alineación desplazado solo por el ancho del símbolo y del espacio. Los títulos (`<title>`) y los demás caracteres (· — ≈ × y acentos), que sí existen en Roboto, no cambian. Las métricas se extraen una vez con `node scripts/extraer-metricas-roboto.mjs <carpeta de Roboto>` y se versionan, así el generador no necesita el SDK de Flutter.
+  - **Comprobado en un Chrome sin interfaz con perfil nuevo** (sin caché): desde la primera carga de cada vista se ven todos los símbolos, y la app solo descarga Roboto, sin fuentes de respaldo.
 - **Comparación visual** en Chrome (escala 2×, umbral 8/255; "notables" > 64/255):
 
   | Vista | Píxeles distintos | Notables | Dif. máx. | Dónde |
   |---|---|---|---|---|
-  | General | 0 | 0 | 0 | — |
-  | Planta baja | 496 (0.026 %) | 23 (0.001 %) | 82 | Solo la rampa (trama a 45°) |
-  | Planta alta | 2096 (0.105 %) | 0 | 28 | Solo el vacío (trama a 45°) |
+  | General | 0.163 % | 0.120 % | 226 | Etiquetas con ▸ |
+  | Planta baja | 0.155 % | 0.066 % | 170 | Etiquetas con ↑ y ↕, y suavizado de la rampa |
+  | Planta alta | 0.129 % | 0.010 % | 170 | Etiquetas con ↕ y ↓, y suavizado del vacío |
   | Exterior | 0 | 0 | 0 | — |
-  | Patio | 0 | 0 | 0 | — |
+  | Patio | 0.197 % | 0.111 % | 212 | Etiquetas con ↑ |
 
-  Las únicas diferencias son de suavizado en los bordes de las franjas diagonales: el navegador dibuja la tesela del patrón y el derivado el polígono equivalente. La trama horizontal de las escaleras coincide al píxel. Ampliadas, ambas versiones se ven iguales.
+  Fuera de las etiquetas con símbolo, las únicas diferencias son de suavizado en las tramas diagonales. En esas etiquetas la diferencia es esperada: Chrome dibuja el texto con Segoe UI, más ancho que Roboto, y la figura se calcula para Roboto, así que en Chrome el texto se desplaza unas décimas de unidad respecto al original. Ampliadas, las figuras tienen el mismo tamaño, color y posición que los símbolos originales. En Flutter, con Roboto, la colocación es exacta.
 - **Por confirmar con Flutter**, que no está instalado en este equipo. La compatibilidad definitiva de los SVG derivados y del código Dart generado (`campus_map_views.dart`) **requiere una prueba real en Flutter**: `flutter analyze`, `flutter test` y el render en un dispositivo. Puntos a revisar:
   - el render real de flutter_svg;
   - la fuente `system-ui`, que en Android cae a Roboto;
   - `letter-spacing` y `font-style` en las etiquetas de pasillo;
-  - los glifos ▸ ↓ ↕ ·;
+  - las figuras que sustituyen a ▸ ↑ ↓ ↕ (ya verificadas en Chrome) en un dispositivo Android;
   - los textos rotados.
 
 ### Estrategia de integración con CampusMapSlot
+
+**Estado (2026-12-07): implementado** en la rama `sprint-3-integracion-flutter`, en `mobile/lib/features/map/` (`data/`, `state/`, `widgets/`, `pages/`), con pruebas en `mobile/test/map/`. Los recursos se copian con `node scripts/sincronizar-mapa-flutter.mjs`. Los controles de zoom van en una franja bajo el plano, o en una columna lateral en áreas bajas y anchas, nunca encima del plano. La ficha es provisional y las visitas, favoritos y AR quedan para los módulos correspondientes. Los pasos siguientes describen el diseño aplicado.
 
 1. **Copia al proyecto móvil, cuando se integre la rama de Sprint 2:**
    - `flutter/svg/*.svg` → `mobile/assets/maps/`, declarado en `pubspec.yaml` como `assets/maps/`;

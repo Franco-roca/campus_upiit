@@ -20,7 +20,7 @@
       "svg_derivado": "flutter/svg/campus_general.svg",
       "svg_original": "svg/campus_general.svg",
       "sha256_original": "c68764a3025f2c20e0a3c766612c6e942a4a44072a758c41f59fc978645f746f",
-      "sha256_derivado": "dac96c53c1ddafbda258340c3e93799ca4e3112034cc6acff9255ba7fdbf0567",
+      "sha256_derivado": "e628f6cfe17d115dc2688d56485fe68f38ff03d23c1552cfd4c1db730ee13278",
       "viewBox": {
         "x": 0,
         "y": 0,
@@ -88,8 +88,8 @@
       "asset": "assets/maps/planta_baja.svg",
       "svg_derivado": "flutter/svg/planta_baja.svg",
       "svg_original": "svg/planta_baja.svg",
-      "sha256_original": "47af6f55982d2e1ccdc597503bf92ceb5087ec44e80f8833bca4eb0559c0ee9a",
-      "sha256_derivado": "0f40f449d190df0c419d66bc7f22ffa73f81a6686e125a0bb74ab304b65e0b52",
+      "sha256_original": "51181f26952d4001a67ffca897d0c9c3598a84625a83c196a3cc7f178d07ece5",
+      "sha256_derivado": "ebad86263730f2e5531d64f2eee6bffae49066bed126333c5ba855a0279222ef",
       "viewBox": {
         "x": 0,
         "y": 0,
@@ -149,7 +149,7 @@
       "svg_derivado": "flutter/svg/planta_alta.svg",
       "svg_original": "svg/planta_alta.svg",
       "sha256_original": "7db9cd1e0011bad7948a5ccde0bf728f360d7484d9bbd4f4502c3cd68baa5172",
-      "sha256_derivado": "3c251e5b1182dc84e8ed8eaa3151ba7142650c78e3eee440ae39b732bb99149b",
+      "sha256_derivado": "23c2d29b6a99b96c61a46df5829a3e12318e52ed32689c99e6da75b85fac0dfc",
       "viewBox": {
         "x": 0,
         "y": 0,
@@ -204,7 +204,7 @@
       "svg_derivado": "flutter/svg/exterior.svg",
       "svg_original": "svg/exterior.svg",
       "sha256_original": "5d76c9262f55ed4fd2d12369f8273027ab92c8a5d212fd73f76f9ce470f747ac",
-      "sha256_derivado": "9bb168e88563553a679dad4b3ea9336d8c61d9a817a1b306cac7d8557b50e2a2",
+      "sha256_derivado": "551ff1bf03747fa718b93352e7fa0e211ed417b633415de30fd28f5f378faf67",
       "viewBox": {
         "x": 0,
         "y": 0,
@@ -244,7 +244,7 @@
       "svg_derivado": "flutter/svg/patio_maniobras.svg",
       "svg_original": "svg/patio_maniobras.svg",
       "sha256_original": "9e619a45ae129f46161f27d2bdd10c1476aa7ea8cdd1fa0d562d79b2890f3048",
-      "sha256_derivado": "cb0580b6aebd8d19d29ad9536dac4e0b4b3e8b7dd5e73bc27df86159d6199968",
+      "sha256_derivado": "326329158d59dc6b34c8d76e7599d1fbd5f143696938654ec0ca9e6997397e3c",
       "viewBox": {
         "x": 0,
         "y": 0,

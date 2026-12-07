@@ -3,7 +3,8 @@
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
   Fuente: maps/svg/exterior.svg (sha256 5d76c9262f55ed4fd2d12369f8273027ab92c8a5d212fd73f76f9ce470f747ac).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 <!--
   UPIIT · Zona exterior (patio principal) — versión 5

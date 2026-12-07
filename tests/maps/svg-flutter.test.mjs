@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execSync } from 'node:child_process';
+import { verificarIntegridad } from './integridad-svg.mjs';
 import { fileURLToPath } from 'node:url';
-import { generarTodo, parsearXML, recorrer, attr, franjasDeTrama } from '../../scripts/generar-svg-flutter.mjs';
+import { generarTodo, parsearXML, recorrer, attr, franjasDeTrama, SIMBOLOS, colocarSimbolo, anchoTexto } from '../../scripts/generar-svg-flutter.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Normaliza CRLF -> LF (core.autocrlf en Windows), igual que el generador.
@@ -27,9 +27,8 @@ test('maps/flutter/ es reproducible: el script genera exactamente los archivos v
   }
 });
 
-test('los originales y las coordenadas no se modifican', () => {
-  const diff = execSync('git diff --name-only HEAD -- maps/svg maps/data', { cwd: RAIZ }).toString().trim();
-  assert.equal(diff, '');
+test('los originales y las coordenadas no se modifican (salvo la revisión gráfica autorizada)', () => {
+  verificarIntegridad();
   for (const v of cfg.vistas) assert.equal(v.sha256_original, sha(original(v.id)), v.id);
 });
 
@@ -65,12 +64,25 @@ test('se conservan ids, data-qr, data-vista-destino y data-categoria en el mismo
   }
 });
 
-test('las etiquetas conservan texto, posición y transformación', () => {
-  const textos = (src) => todos(src).filter(({ el }) => el.name === 'text').map(({ el }) => ({
-    texto: el.children.map((c) => c.raw ?? c.children.map((x) => x.raw).join('')).join('|'),
-    x: attr(el, 'x'), y: attr(el, 'y'), transform: attr(el, 'transform'),
+const RE_SIMBOLO = /[▸↑↓↕]/u;
+const textoDe = (el) => el.children.map((c) => c.raw ?? c.children.map((x) => x.raw).join('')).join('|');
+
+test('las etiquetas conservan texto, posición y transformación (salvo los símbolos convertidos)', () => {
+  const textos = (src) => todos(src).filter(({ el }) => el.name === 'text').map(({ el, padres }) => ({
+    texto: textoDe(el).replace(/s*[▸↑↓↕]s*/u, ' ').trim(),
+    x: RE_SIMBOLO.test(textoDe(el)) ? 'símbolo' : attr(el, 'x'), y: attr(el, 'y'),
+    transform: attr(el, 'transform') ?? padres.map((p) => attr(p, 'transform')).filter(Boolean).pop(),
+    conSimbolo: RE_SIMBOLO.test(textoDe(el)),
   }));
-  for (const id of VISTAS) assert.deepEqual(textos(derivado(id)), textos(original(id)), id);
+  for (const id of VISTAS) {
+    const o = textos(original(id)), d = textos(derivado(id));
+    assert.equal(d.length, o.length, id);
+    for (let i = 0; i < o.length; i++) {
+      assert.equal(d[i].texto, o[i].texto, id);
+      assert.equal(d[i].y, o[i].y, id);
+      if (!o[i].conSimbolo) { assert.equal(d[i].x, o[i].x, id); assert.equal(d[i].transform, o[i].transform, id); }
+    }
+  }
   // tspan: la y absoluta reproduce la suma de dy del original
   const t = todos(derivado('planta_baja')).find(({ el }) => el.name === 'text' && attr(el, 'y') === '198').el;
   assert.deepEqual(t.children.filter((c) => c.name === 'tspan').map((s) => attr(s, 'y')), ['212', '223']);
@@ -162,4 +174,59 @@ test('el archivo Dart generado refleja la configuración y está balanceado', ()
   for (const [a, b] of [['(', ')'], ['[', ']'], ['{', '}']]) {
     assert.equal(sinCadenas.split(a).length, sinCadenas.split(b).length, `${a}${b} desbalanceados`);
   }
+});
+
+test('símbolos ▸ ↑ ↓ ↕: ningún texto visible los conserva y cada uno es un polígono', () => {
+  const metricas = JSON.parse(leer('scripts/datos/roboto-metricas.json'));
+  assert.deepEqual([...metricas.sin_glifo].sort(), ['↑', '↓', '↕', '▸']);
+  let convertidos = 0;
+  for (const id of VISTAS) {
+    const visibles = todos(derivado(id)).filter(({ el, padres }) => ['text', 'tspan'].includes(el.name) && !padres.some((p) => p.name === 'title'));
+    for (const { el } of visibles) {
+      for (const c of el.children) {
+        if (c.type !== 'raw') continue;
+        assert.doesNotMatch(c.raw, RE_SIMBOLO, id);
+        // Todo carácter visible existe en Roboto: Flutter no necesita fuentes de respaldo.
+        for (const ch of c.raw) if (ch.trim()) assert.ok(metricas.anchos.normal[ch] !== undefined, `${id}: "${ch}" sin glifo en Roboto`);
+      }
+    }
+    const originales = todos(original(id)).filter(({ el, padres }) => el.name === 'text' && !padres.some((p) => p.name === 'title') && RE_SIMBOLO.test(textoDe(el)));
+    const poligonos = todos(derivado(id)).filter(({ el }) => attr(el, 'data-simbolo'));
+    assert.equal(poligonos.length, originales.length, id);
+    for (const { el, padres } of poligonos) {
+      const padre = padres[padres.length - 1];
+      const i = padre.children.indexOf(el);
+      const texto = padre.children.slice(0, i).reverse().find((c) => c.type === 'el');
+      assert.equal(texto.name, 'text', id);
+      assert.equal(attr(el, 'fill'), attr(texto, 'fill') ?? attr(padre, 'fill'), id);
+      assert.equal(attr(el, 'points').split(' ').length, SIMBOLOS[attr(el, 'data-simbolo')].puntos.length);
+      convertidos++;
+    }
+    // Los títulos (no visibles) y otros caracteres especiales no se tocan.
+    const titulos = (src) => todos(src).filter(({ el }) => el.name === 'title').map(({ el }) => textoDe(el));
+    assert.deepEqual(titulos(derivado(id)), titulos(original(id)), id);
+  }
+  assert.equal(convertidos, 11);
+});
+
+test('colocación de símbolos según la alineación del texto', () => {
+  const base = { x: 100, avance: 6, espacio: 2, anchoResto: 40 };
+  // Final y centrado: el conjunto [texto + espacio + símbolo] sigue centrado en x.
+  let r = colocarSimbolo({ ...base, anchor: 'middle', alInicio: false });
+  assert.equal(r.textoX - 20, 100 - (40 + 2 + 6) / 2);
+  assert.equal(r.simboloX + 6, 100 + (40 + 2 + 6) / 2);
+  // Inicio y alineado a la izquierda: el símbolo empieza en x.
+  r = colocarSimbolo({ ...base, anchor: 'start', alInicio: true });
+  assert.deepEqual(r, { textoX: 108, simboloX: 100 });
+  // Inicio y alineado a la derecha: el texto termina en x.
+  r = colocarSimbolo({ ...base, anchor: 'end', alInicio: true });
+  assert.deepEqual(r, { textoX: 100, simboloX: 52 });
+  // Final y alineado a la derecha: el símbolo termina en x.
+  r = colocarSimbolo({ ...base, anchor: 'end', alInicio: false });
+  assert.deepEqual(r, { textoX: 92, simboloX: 94 });
+  // Ejemplo real: "Planta alta ▸" del mapa general (centrado en 477, 10.5, peso 600).
+  const fs = 10.5, ancho = anchoTexto('Planta alta', true) * fs;
+  const d = colocarSimbolo({ x: 477, anchor: 'middle', alInicio: false, avance: 0.6 * fs, espacio: anchoTexto(' ', true) * fs, anchoResto: ancho });
+  const g = todos(derivado('campus_general')).find(({ el }) => el.name === 'text' && textoDe(el) === 'Planta alta').el;
+  assert.equal(+attr(g, 'x'), Math.round(d.textoX * 1000) / 1000);
 });

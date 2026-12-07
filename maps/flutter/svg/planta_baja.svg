@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
-  Fuente: maps/svg/planta_baja.svg (sha256 47af6f55982d2e1ccdc597503bf92ceb5087ec44e80f8833bca4eb0559c0ee9a).
+  Fuente: maps/svg/planta_baja.svg (sha256 51181f26952d4001a67ffca897d0c9c3598a84625a83c196a3cc7f178d07ece5).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 <!--
   UPIIT · Edificio principal · Planta baja
@@ -61,7 +62,7 @@
         <title>Escalera ↕ (conexión con estacionamiento por confirmar)</title>
         <g><rect x="490" y="606" width="70" height="54" fill="#efe3e7" stroke="none"/><polygon points="560,606.05 560,606.95 490,606.95 490,606.05" fill="#8a3b5c" stroke="none"/><polygon points="560,612.05 560,612.95 490,612.95 490,612.05" fill="#8a3b5c" stroke="none"/><polygon points="560,618.05 560,618.95 490,618.95 490,618.05" fill="#8a3b5c" stroke="none"/><polygon points="560,624.05 560,624.95 490,624.95 490,624.05" fill="#8a3b5c" stroke="none"/><polygon points="560,630.05 560,630.95 490,630.95 490,630.05" fill="#8a3b5c" stroke="none"/><polygon points="560,636.05 560,636.95 490,636.95 490,636.05" fill="#8a3b5c" stroke="none"/><polygon points="560,642.05 560,642.95 490,642.95 490,642.05" fill="#8a3b5c" stroke="none"/><polygon points="560,648.05 560,648.95 490,648.95 490,648.05" fill="#8a3b5c" stroke="none"/><polygon points="560,654.05 560,654.95 490,654.95 490,654.05" fill="#8a3b5c" stroke="none"/><rect x="490" y="606" width="70" height="54" stroke="#6C1D45" stroke-width="1.4" fill="none"/></g>
         <rect x="500" y="640" width="50" height="14" rx="2" fill="#ffffff" opacity="0.9"/>
-        <text x="525" y="650.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escalera ↕</text>
+        <text x="521.398" y="650.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escalera</text><polygon points="542.228,643.53 544.098,645.57 542.611,645.57 542.611,649.48 544.098,649.48 542.228,651.52 540.358,649.48 541.846,649.48 541.846,645.57 540.358,645.57" fill="#5d5558" stroke="none" data-simbolo="↕"/>
       </g>
       <!-- Escaleras principales dentro de la zona de mesas (posición según croquis) -->
       <g id="esc-principales" data-categoria="escalera">
@@ -198,10 +199,10 @@
       <text x="200" y="582" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#6C1D45" text-anchor="middle" font-weight="700" font-size="15">Lobby</text>
       <text x="200" y="596" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">explanada · ≈ 20 × 7 m</text>
       <!-- Rótulos exteriores (en el margen) -->
-      <text x="34" y="-26" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">↑ Patio de maniobras</text>
-      <text x="362" y="-26" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">↑ Patio de maniobras</text>
+      <text x="37.602" y="-26" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Patio de maniobras</text><polygon points="-3.804,-32.46 -1.934,-30.25 -3.421,-30.25 -3.421,-25.83 -4.186,-25.83 -4.186,-30.25 -5.674,-30.25" fill="#5d5558" stroke="none" data-simbolo="↑"/>
+      <text x="365.602" y="-26" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Patio de maniobras</text><polygon points="324.196,-32.46 326.066,-30.25 324.579,-30.25 324.579,-25.83 323.814,-25.83 323.814,-30.25 322.326,-30.25" fill="#5d5558" stroke="none" data-simbolo="↑"/>
       <text x="370" y="678" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#6C1D45" text-anchor="middle" font-size="10.5" font-weight="700">Entrada del edificio</text>
-      <text x="560" y="-26" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="end" font-size="8.5">Planta baja · esquema de orientación · coord. v1</text>
+      <text x="560" y="694" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="end" font-size="8.5">Planta baja · esquema de orientación · coord. v1</text>
     </g>
     <!-- Barra de escala aproximada (las proporciones de la zona de mesas son esquemáticas) -->
     <g id="escala" pointer-events="none">

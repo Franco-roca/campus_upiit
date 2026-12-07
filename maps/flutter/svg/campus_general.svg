@@ -3,7 +3,8 @@
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
   Fuente: maps/svg/campus_general.svg (sha256 c68764a3025f2c20e0a3c766612c6e942a4a44072a758c41f59fc978645f746f).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 <!--
   UPIIT · Mapa general del campus (vista de navegación) — versión 2
@@ -51,7 +52,7 @@
     <text x="258" y="123" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="6" font-weight="normal" fill="#5d5558" text-anchor="middle">Mesas</text>
     <text x="272.5" y="85.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="6" font-weight="600" fill="#2e8b57" text-anchor="middle">Reunión</text>
     <text x="477" y="97" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#6C1D45" text-anchor="middle">Patio de maniobras</text>
-    <text x="477" y="112" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#6C1D45" text-anchor="middle">abrir plano ▸</text>
+    <text x="473.398" y="112" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#6C1D45" text-anchor="middle">abrir plano</text><polygon points="496.844,107.41 499.904,109.195 496.844,110.98" fill="#6C1D45" stroke="none" data-simbolo="▸"/>
   </g>
   <!-- ============ Zona: exterior (navega a su plano) ============ -->
   <g id="nav-exterior" data-vista-destino="exterior" role="button" tabindex="0" aria-label="Abrir plano: Zona exterior">
@@ -78,7 +79,7 @@
     <circle cx="542.5" cy="474" r="2.5" fill="#6C1D45"/>
     <circle cx="511.5" cy="474" r="2.5" fill="#6C1D45"/>
     <text x="527" y="383" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#6C1D45" text-anchor="middle">Zona exterior · patio principal</text>
-    <text x="527" y="397" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#6C1D45" text-anchor="middle">abrir plano ▸</text>
+    <text x="523.398" y="397" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#6C1D45" text-anchor="middle">abrir plano</text><polygon points="546.844,392.41 549.904,394.195 546.844,395.98" fill="#6C1D45" stroke="none" data-simbolo="▸"/>
     <text x="712" y="422" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Foro</text>
     <text x="669" y="502" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Rampa · estacionamiento</text>
     <text x="527" y="493" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#6C1D45" text-anchor="middle">Entrada principal</text>
@@ -93,12 +94,12 @@
     <g id="nav-planta-alta" data-vista-destino="planta_alta" role="button" tabindex="0" aria-label="Abrir plano: Planta alta">
       <title>Planta alta — abrir plano</title>
       <path d="M419.5,195 L534.5,195 L534.5,235 L419.5,235 Z" fill="#ffffff" stroke="#6C1D45" stroke-width="1.6"/>
-      <text x="477" y="220" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#6C1D45" text-anchor="middle">Planta alta ▸</text>
+      <text x="472.543" y="220" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#6C1D45" text-anchor="middle">Planta alta</text><polygon points="501.852,214.33 505.632,216.535 501.852,218.74" fill="#6C1D45" stroke="none" data-simbolo="▸"/>
     </g>
     <g id="nav-planta-baja" data-vista-destino="planta_baja" role="button" tabindex="0" aria-label="Abrir plano: Planta baja">
       <title>Planta baja — abrir plano</title>
       <path d="M419.5,250 L534.5,250 L534.5,290 L419.5,290 Z" fill="#ffffff" stroke="#6C1D45" stroke-width="1.6"/>
-      <text x="477" y="275" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#6C1D45" text-anchor="middle">Planta baja ▸</text>
+      <text x="472.543" y="275" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#6C1D45" text-anchor="middle">Planta baja</text><polygon points="503.006,269.33 506.786,271.535 503.006,273.74" fill="#6C1D45" stroke="none" data-simbolo="▸"/>
     </g>
   </g>
   <!-- ============ Conexiones: accesos del edificio (planta baja) hacia ambos patios ============ -->

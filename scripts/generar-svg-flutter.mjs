@@ -12,8 +12,11 @@
 //   2. Rellenos <pattern> (solo sobre <rect>) -> color de fondo + polígonos
 //      exactos de cada franja de la trama, recortados al rectángulo.
 //   3. <tspan dy="..."> -> y absoluta.
-//   4. Se eliminan class, style, <style>, <pattern> y <defs> vacíos.
-// No cambian viewBox, width/height, ids, data-*, textos ni geometría.
+//   4. Símbolos sin glifo en Roboto (▸ ↑ ↓ ↕) en textos visibles -> polígonos del mismo
+//      color, colocados según la alineación del texto con las métricas de
+//      scripts/datos/roboto-metricas.json (el resto del texto no cambia).
+//   5. Se eliminan class, style, <style>, <pattern> y <defs> vacíos.
+// No cambian viewBox, width/height, ids, data-* ni geometría.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -166,6 +169,99 @@ export function franjasDeTrama(patron, x, y, w, h) {
   return poligonos;
 }
 
+// ---------- Símbolos sin glifo en Roboto ----------
+// Roboto (la fuente de Flutter) no contiene ▸ ↑ ↓ ↕: Flutter web los dibuja como
+// recuadros hasta que descarga una fuente de respaldo. Se sustituyen por figuras.
+// Figuras en em: origen en el borde izquierdo del símbolo sobre la línea base
+// (y negativa hacia arriba). `avance` es el ancho que ocupa el símbolo.
+export const SIMBOLOS = {
+  '↑': { avance: 0.6, puntos: [[0.3, -0.76], [0.52, -0.5], [0.345, -0.5], [0.345, 0.02], [0.255, 0.02], [0.255, -0.5], [0.08, -0.5]] },
+  '↓': { avance: 0.6, puntos: [[0.3, 0.02], [0.52, -0.24], [0.345, -0.24], [0.345, -0.76], [0.255, -0.76], [0.255, -0.24], [0.08, -0.24]] },
+  '↕': { avance: 0.6, puntos: [[0.3, -0.82], [0.52, -0.58], [0.345, -0.58], [0.345, -0.12], [0.52, -0.12], [0.3, 0.12], [0.08, -0.12], [0.255, -0.12], [0.255, -0.58], [0.08, -0.58]] },
+  '▸': { avance: 0.6, puntos: [[0.14, -0.54], [0.5, -0.33], [0.14, -0.12]] },
+};
+let metricasRoboto = null;
+function metricas() {
+  if (!metricasRoboto) metricasRoboto = JSON.parse(leerLF(path.join(RAIZ, 'scripts', 'datos', 'roboto-metricas.json')));
+  return metricasRoboto;
+}
+/** Ancho en em de [texto] en Roboto (sin interletraje). */
+export function anchoTexto(texto, negrita) {
+  const tabla = metricas().anchos[negrita ? 'negrita' : 'normal'];
+  let total = 0;
+  for (const ch of texto) {
+    if (tabla[ch] === undefined) fallo(`carácter sin métrica de Roboto: "${ch}" (ejecuta scripts/extraer-metricas-roboto.mjs)`);
+    total += tabla[ch];
+  }
+  return total;
+}
+function heredado(el, padres, k) {
+  for (const n of [el, ...[...padres].reverse()]) { const v = attr(n, k); if (v !== undefined) return v; }
+  return undefined;
+}
+/**
+ * Coloca el símbolo y el resto del texto. La posición del texto depende solo del
+ * avance del símbolo y del espacio; la de la figura usa además el ancho del texto.
+ */
+export function colocarSimbolo({ x, anchor, alInicio, avance, espacio, anchoResto }) {
+  const G = avance, s = espacio, T = anchoResto;
+  if (alInicio) {
+    if (anchor === 'start') return { textoX: x + G + s, simboloX: x };
+    if (anchor === 'middle') { const tx = x + (G + s) / 2; return { textoX: tx, simboloX: tx - T / 2 - s - G }; }
+    return { textoX: x, simboloX: x - T - s - G };
+  }
+  if (anchor === 'start') return { textoX: x, simboloX: x + T + s };
+  if (anchor === 'middle') { const tx = x - (G + s) / 2; return { textoX: tx, simboloX: tx + T / 2 + s }; }
+  return { textoX: x - G - s, simboloX: x - G };
+}
+function convertirSimbolos(svg, nombre) {
+  const reSimbolo = new RegExp(`[${Object.keys(SIMBOLOS).join('')}]`, 'u');
+  const textos = [...recorrer(svg)].filter(([el]) => el.name === 'text');
+  for (const [el, padres] of textos) {
+    const contenido = el.children.map((c) => (c.type === 'raw' ? c.raw : '\u0000')).join('');
+    if (!reSimbolo.test(contenido)) continue;
+    if (elementos(el).some((c) => c.name !== 'title')) fallo(`símbolo en un texto con tspan en ${nombre}: no soportado`);
+    if (heredado(el, padres, 'letter-spacing')) fallo(`símbolo en un texto con letter-spacing en ${nombre}`);
+    const chars = [...contenido.trim()];
+    const alInicio = reSimbolo.test(chars[0]);
+    const alFinal = reSimbolo.test(chars[chars.length - 1]);
+    if (alInicio === alFinal || chars.filter((c) => reSimbolo.test(c)).length !== 1) fallo(`símbolo en posición no soportada en ${nombre}: "${contenido}"`);
+    const simbolo = alInicio ? chars[0] : chars[chars.length - 1];
+    const sinSimbolo = alInicio ? chars.slice(1) : chars.slice(0, -1);
+    const conEspacio = alInicio ? sinSimbolo[0] === ' ' : sinSimbolo[sinSimbolo.length - 1] === ' ';
+    const resto = sinSimbolo.join('').trim();
+    const tam = +(heredado(el, padres, 'font-size') ?? 16);
+    const peso = String(heredado(el, padres, 'font-weight') ?? 'normal');
+    const negrita = peso === 'bold' || (+peso >= 600);
+    const anchor = heredado(el, padres, 'text-anchor') ?? 'start';
+    const relleno = heredado(el, padres, 'fill') ?? '#000000';
+    const def = SIMBOLOS[simbolo];
+    const { textoX, simboloX } = colocarSimbolo({
+      x: +(attr(el, 'x') ?? 0), anchor, alInicio,
+      avance: def.avance * tam,
+      espacio: conEspacio ? anchoTexto(' ', negrita) * tam : 0,
+      anchoResto: anchoTexto(resto, negrita) * tam,
+    });
+    const y = +(attr(el, 'y') ?? 0);
+    setAttr(el, 'x', num(textoX));
+    el.children = [{ type: 'raw', raw: resto }];
+    const figura = { type: 'el', name: 'polygon', cerrada: true, children: [], attrs: [
+      ['points', def.puntos.map(([px, py]) => num(simboloX + px * tam) + ',' + num(y + py * tam)).join(' ')],
+      ['fill', relleno], ['stroke', 'none'], ['data-simbolo', simbolo],
+    ] };
+    const padre = padres[padres.length - 1];
+    const i = padre.children.indexOf(el);
+    const transform = attr(el, 'transform');
+    if (transform) {
+      // La figura comparte el sistema de coordenadas del texto, incluida su transformación.
+      delAttr(el, 'transform');
+      padre.children[i] = { type: 'el', name: 'g', attrs: [['transform', transform]], children: [el, figura] };
+    } else {
+      padre.children.splice(i + 1, 0, figura);
+    }
+  }
+}
+
 // ---------- Derivación de un SVG ----------
 const GEOMETRIA_RECT = ['x', 'y', 'width', 'height', 'rx', 'ry'];
 export function derivar(fuente, nombre) {
@@ -237,6 +333,8 @@ export function derivar(fuente, nombre) {
       }
     }
   }
+  // Símbolos sin glifo en Roboto -> figuras vectoriales
+  convertirSimbolos(svg, nombre);
   // Quitar <style>, <pattern> y <defs> vacíos
   const limpiar = (n) => {
     if (!n.children) return;
@@ -251,7 +349,8 @@ export function derivar(fuente, nombre) {
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
   Fuente: maps/svg/${nombre}.svg (sha256 ${sha256(fuente)}).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 `;
   const fin = salida.indexOf('?>') + 2;

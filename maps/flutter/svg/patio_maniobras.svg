@@ -3,7 +3,8 @@
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
   Fuente: maps/svg/patio_maniobras.svg (sha256 9e619a45ae129f46161f27d2bdd10c1476aa7ea8cdd1fa0d562d79b2890f3048).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 <!--
   UPIIT · Patio de maniobras y salones
@@ -118,8 +119,8 @@
       <text x="759.6" y="82.8" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">espacio abierto · largo ≈ edificio (28 m)</text>
       <text x="885.6" y="143.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#2f2a2c" text-anchor="middle">Baños</text>
       <text x="813.6" y="144" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#5d5558" text-anchor="end">Escalera exterior (PA)</text>
-      <text x="668.7" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="start">↑ Salida P3 · PB</text>
-      <text x="823.5" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="middle">↑ Salida P1 · PB (posición por verificar)</text>
+      <text x="675.492" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="start">Salida P3 · PB</text><polygon points="671.1,170.32 672.86,172.4 671.46,172.4 671.46,176.56 670.74,176.56 670.74,172.4 669.34,172.4" fill="#6C1D45" stroke="none" data-simbolo="↑"/>
+      <text x="826.896" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="middle">Salida P1 · PB (posición por verificar)</text><polygon points="755.238,170.32 756.998,172.4 755.598,172.4 755.598,176.56 754.878,176.56 754.878,172.4 753.478,172.4" fill="#6C1D45" stroke="none" data-simbolo="↑"/>
       <text x="786.6" y="194.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Edificio principal (referencia)</text>
       <text x="912.6" y="-32.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#7a7174" text-anchor="end">Patio de maniobras · esquema de orientación · coord. v1</text>
     </g>

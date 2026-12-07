@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { verificarIntegridad } from './integridad-svg.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(import.meta.url);
@@ -210,11 +210,11 @@ test('SQL: transacción, validaciones y actualización exclusiva de map_x y map_
   }
 });
 
-test('los cinco SVG aprobados no tienen marcadores ni cambios pendientes', () => {
+test('los cinco SVG aprobados no tienen marcadores ni cambios no autorizados', () => {
   for (const id of [...PLANOS, 'campus_general']) {
     const svg = fs.readFileSync(path.join(RAIZ, 'maps', VISTAS[id].svg), 'utf8');
     assert.doesNotMatch(svg, /class="marcador|<marker|map_x/, id);
   }
-  const diff = execSync('git diff --name-only HEAD -- maps/svg', { cwd: RAIZ }).toString().trim();
-  assert.equal(diff, '', 'los SVG aprobados no cambiaron respecto al último commit');
+  // Contenido aprobado por sha256 y solo revisiones gráficas autorizadas (ver integridad-svg.mjs).
+  verificarIntegridad();
 });

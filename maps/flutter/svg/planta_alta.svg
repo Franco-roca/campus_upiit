@@ -3,7 +3,8 @@
   DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
   Fuente: maps/svg/planta_alta.svg (sha256 7db9cd1e0011bad7948a5ccde0bf728f360d7484d9bbd4f4502c3cd68baa5172).
   Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
-  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+  tramas convertidas en polígonos, tspan con y absoluta y símbolos ▸ ↑ ↓ ↕ dibujados
+  como polígonos (Roboto no los contiene). Sin <style>, <pattern>, class ni style.
 -->
 <!--
   UPIIT · Edificio principal · Planta alta
@@ -72,7 +73,7 @@
         <title>Escalera secundaria ↕ (alineada con planta baja)</title>
         <g><rect x="490" y="606" width="70" height="54" fill="#efe3e7" stroke="none"/><polygon points="560,606.05 560,606.95 490,606.95 490,606.05" fill="#8a3b5c" stroke="none"/><polygon points="560,612.05 560,612.95 490,612.95 490,612.05" fill="#8a3b5c" stroke="none"/><polygon points="560,618.05 560,618.95 490,618.95 490,618.05" fill="#8a3b5c" stroke="none"/><polygon points="560,624.05 560,624.95 490,624.95 490,624.05" fill="#8a3b5c" stroke="none"/><polygon points="560,630.05 560,630.95 490,630.95 490,630.05" fill="#8a3b5c" stroke="none"/><polygon points="560,636.05 560,636.95 490,636.95 490,636.05" fill="#8a3b5c" stroke="none"/><polygon points="560,642.05 560,642.95 490,642.95 490,642.05" fill="#8a3b5c" stroke="none"/><polygon points="560,648.05 560,648.95 490,648.95 490,648.05" fill="#8a3b5c" stroke="none"/><polygon points="560,654.05 560,654.95 490,654.95 490,654.05" fill="#8a3b5c" stroke="none"/><rect x="490" y="606" width="70" height="54" stroke="#6C1D45" stroke-width="1.4" fill="none"/></g>
         <rect x="500" y="640" width="50" height="14" rx="2" fill="#ffffff" opacity="0.9"/>
-        <text x="525" y="650.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escalera ↕</text>
+        <text x="521.398" y="650.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escalera</text><polygon points="542.228,643.53 544.098,645.57 542.611,645.57 542.611,649.48 544.098,649.48 542.228,651.52 540.358,649.48 541.846,649.48 541.846,645.57 540.358,645.57" fill="#5d5558" stroke="none" data-simbolo="↕"/>
       </g>
       <!-- Escalera exterior hacia el patio de maniobras (fuera del muro superior; forma sin verificar) -->
       <g id="esc-exterior" data-categoria="escalera">
@@ -224,7 +225,7 @@
       <text x="34" y="532" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">Mural Huélum</text>
       <!-- Rótulos exteriores (en el margen) -->
       <text x="344" y="-50" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="end" font-size="8.5">Escalera exterior</text>
-      <text x="344" y="-39" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="end" font-size="8.5">↓ patio de maniobras</text>
+      <text x="344" y="-39" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="end" font-size="8.5">patio de maniobras</text><polygon points="266.436,-38.83 268.306,-41.04 266.818,-41.04 266.818,-45.46 266.053,-45.46 266.053,-41.04 264.566,-41.04" fill="#5d5558" stroke="none" data-simbolo="↓"/>
       <text x="560" y="-66" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="end" font-size="8.5">Planta alta · esquema de orientación · coord. v1</text>
     </g>
     <!-- Barra de escala aproximada -->

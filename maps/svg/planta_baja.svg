@@ -252,7 +252,7 @@
       <text class="pb-txt pb-sub" x="34" y="-26">↑ Patio de maniobras</text>
       <text class="pb-txt pb-sub" x="362" y="-26">↑ Patio de maniobras</text>
       <text class="pb-txt pb-nombre pb-acento" x="370" y="678">Entrada del edificio</text>
-      <text class="pb-txt pb-nota" x="560" y="-26" style="text-anchor:end">Planta baja · esquema de orientación · coord. v1</text>
+      <text class="pb-txt pb-nota" x="560" y="694" style="text-anchor:end">Planta baja · esquema de orientación · coord. v1</text>
     </g>
 
     <!-- Barra de escala aproximada (las proporciones de la zona de mesas son esquemáticas) -->
