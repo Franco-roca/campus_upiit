@@ -28,12 +28,25 @@ class FavoriteFailure implements Exception {
 /// Una sola instancia se comparte entre `Explorar`, el detalle de cada lugar y
 /// `Tú -> Lugares guardados`, por lo que el estado de favoritos siempre coincide.
 class PlacesController extends ChangeNotifier {
-  PlacesController({SupabaseClient? client, List<Place> Function()? localSeed})
-    : _clientOverride = client,
-      _localSeed = localSeed ?? buildLocalSeedPlaces;
+  PlacesController({
+    SupabaseClient? client,
+    List<Place> Function()? localSeed,
+    @visibleForTesting
+    Future<List<Map<String, dynamic>>> Function()? placesQuery,
+  }) : _clientOverride = client,
+       _localSeed = localSeed ?? buildLocalSeedPlaces,
+       _queryOverride = placesQuery;
 
   final SupabaseClient? _clientOverride;
   final List<Place> Function() _localSeed;
+
+  /// Solo pruebas: sustituye la consulta remota de `public.places` (modo
+  /// conectado simulado, sin Supabase). Nunca usa la copia local.
+  final Future<List<Map<String, dynamic>>> Function()? _queryOverride;
+
+  /// Aumenta al cerrar sesión: una consulta iniciada antes no puede restaurar
+  /// lugares ni favoritos de la sesión anterior.
+  int _session = 0;
 
   List<Place> _places = <Place>[];
   bool _loading = false;
@@ -137,7 +150,9 @@ class PlacesController extends ChangeNotifier {
       } catch (_) {}
     }
 
+    _session++;
     _places = <Place>[];
+    _loading = false;
     _loadedOnce = false;
     _errorMessage = null;
     _filter = PlaceFilter.none;
@@ -150,6 +165,7 @@ class PlacesController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> refresh({bool silent = false}) async {
+    final session = _session;
     if (!silent) {
       _loading = true;
       _errorMessage = null;
@@ -157,8 +173,9 @@ class PlacesController extends ChangeNotifier {
     }
 
     try {
-      if (!_online) {
+      if (!_online && _queryOverride == null) {
         await Future<void>.delayed(const Duration(milliseconds: 150));
+        if (session != _session) return;
         if (_places.isEmpty) {
           _places = _sorted(_localSeed().where((p) => p.active));
         }
@@ -166,11 +183,14 @@ class PlacesController extends ChangeNotifier {
         return;
       }
 
-      final rows = await _client
-          .from('places')
-          .select(Place.selectColumns)
-          .eq('active', true)
-          .order('name', ascending: true);
+      final rows = _queryOverride != null
+          ? await _queryOverride()
+          : await _client
+                .from('places')
+                .select(Place.selectColumns)
+                .eq('active', true)
+                .order('name', ascending: true);
+      if (session != _session) return;
 
       _places = _sorted(
         (rows as List<dynamic>)
@@ -180,13 +200,17 @@ class PlacesController extends ChangeNotifier {
       );
       _errorMessage = null;
     } catch (_) {
-      if (!silent || _places.isEmpty) {
-        _errorMessage = 'No se pudo cargar la lista de instalaciones. Revisa tu conexión e inténtalo de nuevo.';
-      }
+      if (session != _session) return;
+      // También en actualizaciones silenciosas: se conserva la última lista
+      // real, pero los consumidores saben que podría estar desactualizada.
+      _errorMessage = 'No se pudo cargar la lista de instalaciones. Revisa tu conexión e inténtalo de nuevo.';
     } finally {
-      _loading = false;
-      _loadedOnce = true;
-      _notify();
+      // Respuesta de una sesión ya cerrada: no toca el estado actual.
+      if (session == _session) {
+        _loading = false;
+        _loadedOnce = true;
+        _notify();
+      }
     }
   }
 
@@ -233,6 +257,7 @@ class PlacesController extends ChangeNotifier {
       return;
     }
 
+    final session = _session;
     _favoritesLoading = true;
     _favoritesError = null;
     _notify();
@@ -242,6 +267,7 @@ class PlacesController extends ChangeNotifier {
           .from('favorites')
           .select('place_id, created_at, places(${Place.selectColumns})')
           .order('created_at', ascending: false);
+      if (session != _session) return;
 
       final ids = <String>[];
       final placesById = <String, Place>{};
@@ -265,10 +291,13 @@ class PlacesController extends ChangeNotifier {
         ..clear()
         ..addAll(placesById);
     } catch (_) {
+      if (session != _session) return;
       _favoritesError = 'No se pudieron cargar tus lugares guardados. Desliza hacia abajo para reintentar.';
     } finally {
-      _favoritesLoading = false;
-      _notify();
+      if (session == _session) {
+        _favoritesLoading = false;
+        _notify();
+      }
     }
   }
 
@@ -277,6 +306,7 @@ class PlacesController extends ChangeNotifier {
   /// [FavoriteFailure] con un mensaje legible.
   Future<void> toggleFavorite(Place place) async {
     if (_pendingFavoriteIds.contains(place.id)) return;
+    final session = _session;
     final willSave = !_favoriteIds.contains(place.id);
 
     _pendingFavoriteIds.add(place.id);
@@ -311,7 +341,8 @@ class PlacesController extends ChangeNotifier {
         }
       }
     } catch (error) {
-      _applyFavoriteLocally(place, saved: !willSave);
+      // Tras cerrar sesión no se revierte: no debe reaparecer un favorito ajeno.
+      if (session == _session) _applyFavoriteLocally(place, saved: !willSave);
       if (error is FavoriteFailure) rethrow;
       throw FavoriteFailure(
         willSave ? 'No se pudo guardar este lugar. Inténtalo de nuevo.' : 'No se pudo quitar este lugar de tus guardados. Inténtalo de nuevo.',
