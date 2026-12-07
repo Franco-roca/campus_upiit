@@ -120,7 +120,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void _openQrScanner() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const QrScannerPage(),
+        // Escáner (Sprint 3) con el mismo PlacesController del catálogo y el mapa.
+        builder: (_) =>
+            QrScannerPage(placesController: widget.placesController),
       ),
     );
   }

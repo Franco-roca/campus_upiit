@@ -51,6 +51,15 @@ class FakePlacesController extends PlacesController {
   }
 
   @override
+  Place? findByQrCode(String qrCode) {
+    final clean = qrCode.trim();
+    for (final p in _lugares) {
+      if (p.qrCode == clean) return p;
+    }
+    return null;
+  }
+
+  @override
   Future<void> refresh({bool silent = false}) async {
     refreshCalls++;
     await onRefresh?.call();
