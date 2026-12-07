@@ -183,6 +183,7 @@ body {
 .m-mural { border: none; border-top: 4px solid var(--guinda); border-radius: 2px; height: 0; }
 .m-abierto { background: #eef2e6; border-color: var(--guinda); }
 .m-verde { background: #d6e6c6; border-color: #94b07c; }
+.m-reunion { background: #e3f3e6; border: 1.5px dashed #2e8b57; }
 .m-pendiente { background: #fff8e6; border: 1.5px dashed #b0786a; }
 .m-puerta { border: none; border-top: 2px solid var(--guinda); border-radius: 0; height: 0; }
 

@@ -6,6 +6,7 @@ Estado:
 - **Planta baja aprobada** (distribución esquemática, revisión visual v2), con el **sistema de coordenadas v1 congelado**.
 - **Planta alta aprobada** (distribución esquemática, revisión visual v3), con el **sistema de coordenadas v1 congelado**.
 - **Zona exterior aprobada** (distribución esquemática, geometría v5), con el **sistema de coordenadas v1 congelado**.
+- **Patio de maniobras aprobado** (distribución esquemática, revisión v2 con Salones en U), con el **sistema de coordenadas v1 congelado**.
 
 Las dimensiones siguen siendo aproximadas y hay detalles pendientes de verificar en sitio.
 
@@ -26,7 +27,7 @@ El servidor (`scripts/serve-maps.mjs`):
 
 Abrir `index.html` directamente con `file://` no funciona, porque el visor carga el SVG con `fetch`.
 
-El selector del encabezado alterna entre **Planta baja**, **Planta alta** y **Zona exterior**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
+El selector del encabezado alterna entre **Planta baja**, **Planta alta**, **Zona exterior** y **Patio de maniobras**. También se puede abrir una planta directamente con `?vista=planta_alta` (la URL solo lleva el identificador de la vista, nunca tokens).
 
 Al cambiar de planta, el visor:
 
@@ -44,7 +45,8 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 |---|---|
 | `svg/planta_baja.svg` | Planta baja: geometría base editable, por capas, **sin marcadores** (coordenadas v1) |
 | `svg/planta_alta.svg` | Planta alta: mismo estilo, capas y simbología, **sin marcadores** (coordenadas v1) |
-| `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (preliminar) |
+| `svg/exterior.svg` | Zona exterior (patio principal), versión 5: mismo estilo, **sin marcadores** (coordenadas v1) |
+| `svg/patio_maniobras.svg` | Patio de maniobras y salones: mismo estilo visual, **sin marcadores**, compatible con flutter_svg (preliminar) |
 | `index.html`, `visor.css`, `visor.js` | Visor: plano completo, zoom (rueda, pellizco, botones, teclas), desplazamiento, coordenadas del cursor, cuadrícula de 1 m, resaltado de los lugares oficiales |
 | `data/places.json` | Copia de solo lectura de los 21 lugares de `supabase/seed.sql`, con clave `qr_code` y `map_x/map_y` en `null` |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
@@ -64,6 +66,10 @@ En planta alta se añaden `#capa-barandales`, `#mural-huelum` y `#ventanillas-at
 Los 7 espacios oficiales de planta baja llevan `data-qr`: `entrada-edificio` (puerta), `lobby`, `lab-electronica`, `lab-fisica`, `lab-quimica`, `lab-biologia` y `banos-pb`. Ningún otro espacio lleva `data-qr`. El salón 104, Enfermería, Red de Género, Recursos Financieros, los salones 101–103, las escaleras, la rampa y los escalones son solo visuales.
 
 Los 6 espacios oficiales de planta alta llevan `data-qr`: `ventanillas`, `lab-computo-1`, `lab-computo-2`, `lab-computo-3`, `sala-maestros` y `banos-pa`. El resto de los espacios de planta alta son solo visuales: consultorio, oficinas, Dirección, salón 111, el vacío, el mural y las escaleras.
+
+Los 5 espacios oficiales del patio de maniobras llevan `data-qr`: `patio-maniobras` (patio), `banos-patio-maniobras` (baños), `pasillo` (pasillo principal de ≈27 m), `salones` (primer bloque, en el propio polígono en U) y `salones-fondo` (bloque del fondo, en un rectángulo sin relleno que abarca sus dos filas y su pasillo central). Escalera, filas de aulas, zona de mesas y punto de reunión son solo visuales.
+
+**Resaltado:** el visor resalta cada lugar con una copia de su propia geometría en la capa dinámica, así que sigue el contorno real (patio, rampa, polígonos). Si el lugar es un grupo sin una forma principal (por ejemplo, la entrada principal del campus), usa el rectángulo envolvente. Los SVG y los sistemas de coordenadas no cambian.
 
 La capa interactiva (resaltado, y en el futuro los marcadores) vive en el visor, en `#capa-dinamica`, separada del SVG base.
 
@@ -107,6 +113,19 @@ La capa interactiva (resaltado, y en el futuro los marcadores) vive en el visor,
   | Fórmula | `map_x = x / 1000`, `map_y = y / 560` |
 
   Las mismas reglas que en las plantas: no se cambian el viewBox, el origen ni la escala sin crear una versión 2. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos.
+
+- **Patio de maniobras: sistema de coordenadas v1 CONGELADO.**
+
+  | Parámetro | Valor |
+  |---|---|
+  | viewBox | `0 0 1000 320` |
+  | Origen de la zona | (40, 50) unidades: grupo `#zona` con `translate(40 50)`; es la esquina superior izquierda de la región |
+  | Escala esquemática | 9 unidades = 1 m |
+  | Región | ≈ 101.4 × 18 m (salones y patio); el edificio se dibuja debajo como referencia |
+  | Referencia común con el edificio | La esquina noroeste del edificio está en (73.4, 18) m de la zona: `x_edificio = X − 73.4`, `y_edificio = Y − 18` |
+  | Fórmula | `map_x = x / 1000`, `map_y = y / 320` |
+
+  Las mismas reglas que en las otras vistas: no se cambian el viewBox, el origen ni la escala sin crear una versión 2. `places.json` lo marca con `viewBox_congelado: true` y `coordenadas_version: 1`. `map_x` y `map_y` siguen vacíos.
 
   La zona exterior no comparte marco con el edificio. Las coordenadas de cada vista solo valen para su propio viewBox.
 - Abrir el mapa no registra visitas ni escribe en Supabase.
@@ -319,6 +338,44 @@ Cambios de la versión 4 respecto a la versión 3:
 8. **Elementos no dibujados.** No se dibujaron las estructuras blancas curvas del edificio, el muro o banca blanca junto al borde superior (aquí solo se insinúa con el tramo diagonal del perímetro) ni los pequeños volúmenes cerca del extremo izquierdo de la rampa. No se puede confirmar su función.
 9. **Escalera ↕ de planta baja.** Sigue pendiente confirmar si también conecta con el estacionamiento subterráneo.
 
+## Decisiones geométricas (patio de maniobras, aprobado)
+
+Referencias:
+
+- `references/patio_frames.jpg`: croquis completo.
+- `references/patio_correccion.webp`: **prioritaria** para la zona de mesas y el punto de reunión.
+- Recorrido descrito en `MAP_SPEC.md`.
+- `references/patio_aerea.webp`: satelital inclinada ≈ −32°; se usó solo como referencia cualitativa (sin copiar su rotación). Confirma dos bloques de dos filas con un pasillo cubierto al centro, un pasillo transversal entre bloques y el bloque del fondo de ≈ doble de largo.
+
+**Orientación:** el croquis dibuja el edificio abajo, con la salida del Pasillo 3 a la izquierda del patio y la del Pasillo 1 a la derecha. Es la misma orientación que en planta baja, cuyas salidas al patio están en su muro superior. No se rotó nada, y no hay flecha de norte.
+
+| Elemento | Posición (m, zona) | Base |
+|---|---|---|
+| Patio de maniobras (`patio-maniobras`) | X 73.4–101.4 (largo del edificio, 28 m), Y 0–18 | Espacio abierto al norte del edificio. Profundidad esquemática, igual a la altura de los bloques de salones (como en el croquis). Su contorno queda abierto hacia el pasillo principal; el bloque Salones cierra su lado oeste |
+| Salidas de planta baja | P3 en X 74.6–75.6 y P1 en X 91.0–92.0, sobre el muro norte (Y = 18) | **Mismas coordenadas que en planta baja** (x 1.2–2.2 y 17.6–18.6 m). La posición exacta de la salida P1 está por comprobar |
+| Escalera exterior | X 90.9–93.1, Y 14.8–16.7 | **Misma posición que en planta alta** (x 17.5–19.7, y −3.2 a −1.3 m). Desde la salida P3, queda a la derecha |
+| Baños (`banos-patio-maniobras`) | X 95.4–101.4, Y 13–18 | Más a la derecha que la escalera. Tamaño esquemático |
+| Pasillo principal (`pasillo`) | Y 15–18, desde la salida P3 hacia la izquierda | **≈27 m** desde la salida P3 hasta el giro (X 48.1). Los Salones quedan a la derecha (al norte). Su extremo oeste se curva hacia la zona de mesas, como la línea curva del croquis de corrección |
+| Pasillo de ≈6 m | X 46.6–49.6, Y 9–15 | Al girar a la derecha al final del pasillo principal. Llega al pasillo central. Ancho esquemático de 3 m |
+| Salones (`salones`) | X 49.6–73.4 (≈23.8 m), Y 0–15 | A la derecha al final del pasillo de 6 m. **Una sola estructura continua en forma de U** (revisión v2): brazo superior (Y 0–6), brazo inferior (Y 9–15) y tramo de unión en el extremo derecho (X 67.4–73.4, ancho esquemático de 6 m, igual que los brazos). La **circulación interior** (X 49.6–67.4, Y 6–9) queda abierta al oeste, **frente al pasillo de 6 m**, que es por donde se accede. Sin aulas individuales ni rótulos de fila |
+| Salones de fondo (`salones-fondo`) | X 0–49.6 (≈49.6 m, **≈2.1×** Salones), Y 0–15 | A la izquierda. Dos filas a ambos lados del pasillo central |
+| Punto de reunión | X 43.4–49.6, Y 0–6 | **Extremo de la fila superior de Salones de fondo**, al norte del pasillo de 6 m (corrección). Simbología verde: círculo con cuatro flechas, como en el croquis. Solo visual; **no es un plano oficial de evacuación** |
+| Zona de mesas | X 40.6–46.6, Y 9–15 | **Extremo de la fila inferior de Salones de fondo**, junto al pasillo de 6 m y frente al final del pasillo principal. Lado opuesto del pasillo central respecto al punto de reunión. Solo visual |
+| Edificio principal | X 73.4–101.4, debajo de Y 18 | Referencia recortada, del largo de planta baja |
+
+- **Cambio de la versión 2:** el primer bloque Salones dejó de ser dos filas independientes. Ahora es una U continua abierta hacia el pasillo de 6 m, con la circulación interior. El pasillo central llega solo hasta la abertura de la U, y el contorno del patio ya no tiene abertura hacia él. Salones de fondo no cambió.
+- **Filas de aulas (Salones de fondo):** cada fila se dibuja como un bloque continuo, sin subdividir. La cantidad de aulas y sus números no están verificados, y los cuadros del croquis varían entre fotogramas. Se rotulan "cantidad por verificar".
+- **Compatibilidad con Flutter:** a diferencia de los tres planos aprobados, este SVG no usa `<style>`, clases CSS, `<pattern>`, máscaras, filtros ni `<use>`. Todos los estilos van como atributos en línea, y los peldaños son líneas explícitas, para una futura integración con flutter_svg e InteractiveViewer. Los tres planos aprobados no se modificaron; su exportación "aplanada" para móvil sigue pendiente (ver MAP_SPEC.md).
+
+## Discrepancias documentadas (patio de maniobras)
+
+1. **Profundidades sin medir.** Las filas de aulas (6 m), el pasillo central (3 m), el pasillo principal (3 m) y el patio (18 m) son esquemáticas. Solo están medidos los ≈27 m del pasillo principal y los ≈6 m del pasillo secundario. Los 6 m coinciden con la profundidad de la fila inferior.
+2. **Largo de los bloques.** Salones (≈23.8 m) se deduce de los 27 m del recorrido; Salones de fondo (≈49.6 m) sale de la relación "≈ doble". Ninguno está medido. En la U de Salones, el ancho del tramo de unión (6 m) y el de la circulación interior (3 m) también son esquemáticos.
+3. **Escalera exterior frente a la salida P1.** Para conservar la alineación con planta alta, la escalera queda casi frente a la salida P1 de planta baja. Su forma, el sentido de bajada y su relación con esa salida están por verificar.
+4. **Baños.** En el croquis aparecen junto a la salida P1, un poco al norte de la escalera. Se siguió la descripción del recorrido ("más a la derecha"), así que quedan al este de la escalera. Su tamaño es esquemático.
+5. **Punto de reunión.** Su celda se dibuja en la fila superior, justo al norte del pasillo de 6 m, como en la corrección. En el croquis esa celda es algo más ancha que el pasillo.
+6. **Satelital.** Su escala, su rotación y la posición de un gran edificio circular cercano no se usaron. Solo se usó la disposición de filas y pasillos.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
@@ -326,6 +383,8 @@ Cambios de la versión 4 respecto a la versión 3:
 - Verificación en sitio de la escalera exterior, las curvas de Recursos Materiales y Dirección, y los tamaños de las oficinas de planta alta.
 - La rampa del estacionamiento ya está ubicada: fuera del patio, junto a su límite inferior derecho, y conecta con la carretera inferior (capturas satelitales delimitada y ampliada). Falta verificar en sitio sus dimensiones, el sentido de circulación y su unión con la calle, y elegir el punto exacto del marcador `estacionamiento`.
 - Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
-- Siguiente vista: patio de maniobras corregido.
+- Verificación en sitio del patio de maniobras: profundidades de filas, pasillos y patio; largo de los bloques; ancho del tramo de unión y de la circulación interior de la U; posición de la salida P1; forma de la escalera exterior y tamaño de los baños.
+- Exportación "aplanada" de los tres planos aprobados para flutter_svg (sin `<style>` ni `<pattern>`), generada sin editar los originales.
+- Editor de coordenadas.
 - Editor de puntos y exportación JSON / SQL revisable.
 - Pruebas automatizadas en `tests/maps/`.
