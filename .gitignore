@@ -7,12 +7,29 @@
 supabase/.temp/
 supabase/.branches/
 
-# Archivos del sistema operativo
+# Archivos del sistema operativo e IDEs
 .DS_Store
+.idea/
+*.iml
 
-# Dependencias
+# Dependencias Node y Python
 node_modules/
-# Entorno virtual de Python
 .venv/
 __pycache__/
 *.pyc
+
+# Aplicacion movil (Flutter)
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins-dependencies
+
+# Panel web administrativo (Flutter Web)
+web/.env
+web/.env.*
+!web/.env.example
+web/.dart_tool/
+web/build/
+web/.flutter-plugins-dependencies
