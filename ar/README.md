@@ -890,3 +890,111 @@ Las pruebas realizadas permitieron validar la visualización de modelos y su col
 La implementación constituye una base funcional para incorporar los modelos definitivos y continuar con la integración de la aplicación móvil, el panel administrativo y el sistema de códigos QR.
 
 Las actividades restantes serán desarrolladas durante la segunda etapa del Sprint 4 y la integración general del proyecto.
+---
+
+## Integración de modelos 3D y despliegue - Diego
+
+### Objetivo
+
+Complementar el módulo WebAR desarrollado por Franz mediante
+la incorporación de modelos tridimensionales representativos
+de las instalaciones del campus UPIIT.
+
+### Actividades realizadas
+
+- Configuración del entorno de desarrollo.
+- Validación de la conexión con Supabase.
+- Obtención de modelos tridimensionales en formato GLB.
+- Validación estructural y visual de los modelos.
+- Desarrollo de un visualizador temporal de pruebas.
+- Almacenamiento de modelos en Supabase Storage.
+- Asociación de modelos con los lugares del campus.
+- Corrección del modelo del laboratorio de biología.
+- Pruebas de realidad aumentada en dispositivos móviles.
+- Configuración temporal de HTTPS mediante Cloudflare.
+- Despliegue del módulo WebAR en Vercel.
+- Incorporación de créditos y licencias.
+
+### Modelos incorporados
+
+| Archivo | Lugares asociados |
+|---|---|
+| computadora.glb | Laboratorios de cómputo 1, 2 y 3 |
+| escritorio.glb | Salones y salones de fondo |
+| microscopio-v2.glb | Laboratorio de biología |
+| osciloscopio.glb | Laboratorio de electrónica |
+| pendulo.glb | Laboratorio de física |
+
+Los modelos representan equipamiento característico de los
+lugares y no reproducciones exactas de las instalaciones.
+
+### Almacenamiento
+
+Los archivos definitivos se encuentran en Supabase Storage,
+dentro del bucket place-models y la carpeta campus.
+
+La asociación se realiza mediante el campo model_url
+de la tabla places.
+
+No fue necesario modificar la estructura de la base de datos
+ni las políticas de seguridad implementadas en el Sprint 1.
+
+### Resultados obtenidos
+
+| Concepto | Resultado |
+|---|---|
+| Lugares registrados | 21 |
+| Lugares activos | 21 |
+| Modelos 3D definitivos | 5 |
+| Lugares con modelo 3D | 8 |
+| Lugares sin modelo 3D | 13 |
+| Pruebas de realidad aumentada reportadas | 5 de 5 |
+| Despliegue HTTPS | Satisfactorio |
+
+### Despliegue en producción
+
+El módulo fue publicado mediante Vercel CLI utilizando
+los archivos compilados por Vite.
+
+URL de producción:
+
+https://campus-upiit-ar.vercel.app
+
+Ejemplo de acceso mediante identificador QR:
+
+https://campus-upiit-ar.vercel.app/?qr=lab-biologia
+
+El despliegue no depende de un servidor local ni de
+un túnel temporal de Cloudflare.
+
+Las actualizaciones del código requieren una nueva
+compilación y un despliegue manual en Vercel.
+
+### Licencias
+
+Las fuentes y licencias de los modelos utilizados
+se encuentran documentadas en CREDITOS.md.
+
+### Actividades pendientes de integración
+
+- Recuperación y validación de fotografías del Sprint 2.
+- Integración con la aplicación móvil.
+- Integración con el escáner QR del Sprint 3.
+- Coordinación de la autenticación entre aplicaciones.
+- Coordinación del registro de visitas.
+- Pruebas integrales del sistema.
+- Documentación y presentación final del proyecto.
+
+Estas actividades deberán realizarse en coordinación
+con los demás integrantes del equipo.
+
+### Conclusión
+
+El módulo de realidad aumentada se encuentra implementado,
+desplegado y validado de manera independiente.
+
+La infraestructura desarrollada permite recuperar información
+y modelos tridimensionales directamente desde Supabase.
+
+El módulo está disponible para continuar con la integración
+general de los componentes del proyecto.
