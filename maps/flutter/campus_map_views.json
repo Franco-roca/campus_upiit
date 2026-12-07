@@ -1,0 +1,289 @@
+{
+  "formato": "upiit-campus-map-views",
+  "version": 1,
+  "generado_por": "scripts/generar-svg-flutter.mjs",
+  "fuentes": {
+    "vistas": "maps/data/places.json",
+    "coordenadas": "maps/data/map_coordinates.json",
+    "coordenadas_generadas": "2026-12-07T15:24:23.350Z"
+  },
+  "convencion_marcador": "La punta del marcador va en (map_x · ancho, map_y · alto) del plano completo dibujado con la relación de aspecto del viewBox.",
+  "nota_coordenadas_respaldo": "Copia de map_coordinates.json EXCLUSIVAMENTE para el modo demostración (SupabaseInitializer.isReady == false) y las pruebas. Con Supabase configurado, los marcadores se leen de places.map_x/map_y; si la consulta falla se muestra el error con opción de reintentar y nunca se sustituyen en silencio por estos datos locales.",
+  "nota_compatibilidad": "Compatibilidad comprobada solo en navegador. La compatibilidad definitiva de los SVG con flutter_svg y del código Dart generado requiere una prueba real en Flutter (flutter analyze, flutter test y render en dispositivo).",
+  "vistas": [
+    {
+      "id": "campus_general",
+      "titulo": "Mapa general",
+      "tipo": "general",
+      "solo_navegacion": true,
+      "asset": "assets/maps/campus_general.svg",
+      "svg_derivado": "flutter/svg/campus_general.svg",
+      "svg_original": "svg/campus_general.svg",
+      "sha256_original": "c68764a3025f2c20e0a3c766612c6e942a4a44072a758c41f59fc978645f746f",
+      "sha256_derivado": "dac96c53c1ddafbda258340c3e93799ca4e3112034cc6acff9255ba7fdbf0567",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "ancho": 920,
+        "alto": 630
+      },
+      "relacion_aspecto": 1.460317,
+      "zone": null,
+      "floor": null,
+      "coordenadas_version": null,
+      "lugares_esperados": 0,
+      "zonas_navegacion": [
+        {
+          "id": "nav-planta-alta",
+          "vista_destino": "planta_alta",
+          "etiqueta": "Abrir plano: Planta alta",
+          "rect": {
+            "x": 419.5,
+            "y": 195,
+            "ancho": 115,
+            "alto": 40
+          }
+        },
+        {
+          "id": "nav-planta-baja",
+          "vista_destino": "planta_baja",
+          "etiqueta": "Abrir plano: Planta baja",
+          "rect": {
+            "x": 419.5,
+            "y": 250,
+            "ancho": 115,
+            "alto": 40
+          }
+        },
+        {
+          "id": "nav-patio-maniobras",
+          "vista_destino": "patio_maniobras",
+          "etiqueta": "Abrir plano: Patio de maniobras",
+          "rect": {
+            "x": 40,
+            "y": 60,
+            "ancho": 507,
+            "alto": 90
+          }
+        },
+        {
+          "id": "nav-exterior",
+          "vista_destino": "exterior",
+          "etiqueta": "Abrir plano: Zona exterior",
+          "rect": {
+            "x": 304,
+            "y": 306,
+            "ancho": 530,
+            "alto": 185
+          }
+        }
+      ],
+      "coordenadas_respaldo": []
+    },
+    {
+      "id": "planta_baja",
+      "titulo": "Planta baja",
+      "tipo": "plano",
+      "solo_navegacion": false,
+      "asset": "assets/maps/planta_baja.svg",
+      "svg_derivado": "flutter/svg/planta_baja.svg",
+      "svg_original": "svg/planta_baja.svg",
+      "sha256_original": "47af6f55982d2e1ccdc597503bf92ceb5087ec44e80f8833bca4eb0559c0ee9a",
+      "sha256_derivado": "0f40f449d190df0c419d66bc7f22ffa73f81a6686e125a0bb74ab304b65e0b52",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "ancho": 640,
+        "alto": 740
+      },
+      "relacion_aspecto": 0.864865,
+      "zone": "edificio_principal",
+      "floor": 0,
+      "coordenadas_version": 1,
+      "lugares_esperados": 7,
+      "zonas_navegacion": [],
+      "coordenadas_respaldo": [
+        {
+          "qr_code": "entrada-edificio",
+          "map_x": 0.635478,
+          "map_y": 0.926296
+        },
+        {
+          "qr_code": "lobby",
+          "map_x": 0.429451,
+          "map_y": 0.853942
+        },
+        {
+          "qr_code": "lab-electronica",
+          "map_x": 0.574295,
+          "map_y": 0.661717
+        },
+        {
+          "qr_code": "lab-fisica",
+          "map_x": 0.574295,
+          "map_y": 0.526728
+        },
+        {
+          "qr_code": "lab-quimica",
+          "map_x": 0.700408,
+          "map_y": 0.470572
+        },
+        {
+          "qr_code": "lab-biologia",
+          "map_x": 0.704154,
+          "map_y": 0.640119
+        },
+        {
+          "qr_code": "banos-pb",
+          "map_x": 0.701657,
+          "map_y": 0.293466
+        }
+      ]
+    },
+    {
+      "id": "planta_alta",
+      "titulo": "Planta alta",
+      "tipo": "plano",
+      "solo_navegacion": false,
+      "asset": "assets/maps/planta_alta.svg",
+      "svg_derivado": "flutter/svg/planta_alta.svg",
+      "svg_original": "svg/planta_alta.svg",
+      "sha256_original": "7db9cd1e0011bad7948a5ccde0bf728f360d7484d9bbd4f4502c3cd68baa5172",
+      "sha256_derivado": "3c251e5b1182dc84e8ed8eaa3151ba7142650c78e3eee440ae39b732bb99149b",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "ancho": 640,
+        "alto": 780
+      },
+      "relacion_aspecto": 0.820513,
+      "zone": "edificio_principal",
+      "floor": 1,
+      "coordenadas_version": 1,
+      "lugares_esperados": 6,
+      "zonas_navegacion": [],
+      "coordenadas_respaldo": [
+        {
+          "qr_code": "ventanillas",
+          "map_x": 0.498026,
+          "map_y": 0.579644
+        },
+        {
+          "qr_code": "lab-computo-1",
+          "map_x": 0.576994,
+          "map_y": 0.336663
+        },
+        {
+          "qr_code": "lab-computo-2",
+          "map_x": 0.573046,
+          "map_y": 0.223272
+        },
+        {
+          "qr_code": "lab-computo-3",
+          "map_x": 0.174254,
+          "map_y": 0.195194
+        },
+        {
+          "qr_code": "sala-maestros",
+          "map_x": 0.174254,
+          "map_y": 0.37122
+        },
+        {
+          "qr_code": "banos-pa",
+          "map_x": 0.700712,
+          "map_y": 0.342063
+        }
+      ]
+    },
+    {
+      "id": "exterior",
+      "titulo": "Zona exterior",
+      "tipo": "plano",
+      "solo_navegacion": false,
+      "asset": "assets/maps/exterior.svg",
+      "svg_derivado": "flutter/svg/exterior.svg",
+      "svg_original": "svg/exterior.svg",
+      "sha256_original": "5d76c9262f55ed4fd2d12369f8273027ab92c8a5d212fd73f76f9ce470f747ac",
+      "sha256_derivado": "9bb168e88563553a679dad4b3ea9336d8c61d9a817a1b306cac7d8557b50e2a2",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "ancho": 1000,
+        "alto": 560
+      },
+      "relacion_aspecto": 1.785714,
+      "zone": "exterior",
+      "floor": null,
+      "coordenadas_version": 1,
+      "lugares_esperados": 3,
+      "zonas_navegacion": [],
+      "coordenadas_respaldo": [
+        {
+          "qr_code": "estacionamiento",
+          "map_x": 0.716505,
+          "map_y": 0.700821
+        },
+        {
+          "qr_code": "entrada-principal",
+          "map_x": 0.4,
+          "map_y": 0.594487
+        },
+        {
+          "qr_code": "patio-principal",
+          "map_x": 0.484142,
+          "map_y": 0.410714
+        }
+      ]
+    },
+    {
+      "id": "patio_maniobras",
+      "titulo": "Patio de maniobras",
+      "tipo": "plano",
+      "solo_navegacion": false,
+      "asset": "assets/maps/patio_maniobras.svg",
+      "svg_derivado": "flutter/svg/patio_maniobras.svg",
+      "svg_original": "svg/patio_maniobras.svg",
+      "sha256_original": "9e619a45ae129f46161f27d2bdd10c1476aa7ea8cdd1fa0d562d79b2890f3048",
+      "sha256_derivado": "cb0580b6aebd8d19d29ad9536dac4e0b4b3e8b7dd5e73bc27df86159d6199968",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "ancho": 1000,
+        "alto": 320
+      },
+      "relacion_aspecto": 3.125,
+      "zone": "patio_maniobras",
+      "floor": null,
+      "coordenadas_version": 1,
+      "lugares_esperados": 5,
+      "zonas_navegacion": [],
+      "coordenadas_respaldo": [
+        {
+          "qr_code": "banos-patio-maniobras",
+          "map_x": 0.923625,
+          "map_y": 0.495449
+        },
+        {
+          "qr_code": "patio-maniobras",
+          "map_x": 0.801942,
+          "map_y": 0.30532
+        },
+        {
+          "qr_code": "pasillo",
+          "map_x": 0.660194,
+          "map_y": 0.612763
+        },
+        {
+          "qr_code": "salones",
+          "map_x": 0.566343,
+          "map_y": 0.337682
+        },
+        {
+          "qr_code": "salones-fondo",
+          "map_x": 0.256958,
+          "map_y": 0.329591
+        }
+      ]
+    }
+  ]
+}

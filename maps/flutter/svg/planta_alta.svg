@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DERIVADO para flutter_svg por scripts/generar-svg-flutter.mjs. NO EDITAR A MANO: regenerar.
+  Fuente: maps/svg/planta_alta.svg (sha256 7db9cd1e0011bad7948a5ccde0bf728f360d7484d9bbd4f4502c3cd68baa5172).
+  Mismo viewBox, tamaño, ids, data-*, etiquetas y geometría que el original. Estilos en línea,
+  tramas convertidas en polígonos y tspan con y absoluta. Sin <style>, <pattern>, class ni style.
+-->
+<!--
+  UPIIT · Edificio principal · Planta alta
+  Esquema preliminar de orientación (NO es plano arquitectónico certificado).
+  Convenciones (mismas que planta_baja.svg, prefijo de clases pb- = "plano base"):
+  - viewBox 0 0 640 780 CONGELADO: sistema de coordenadas versión 1 de planta alta
+    (aprobado visualmente). No modificar viewBox, origen ni escala sin crear una versión 2.
+  - Referencia geométrica común con planta baja: el grupo #edificio usa el mismo
+    marco de 28 × 33 m y la misma escala (20 unidades = 1 m); solo cambia el
+    traslado, (40,80), para dejar 4 m de margen superior a la escalera exterior.
+    Coordenadas dentro de #edificio comparables 1:1 con las de planta baja.
+  - Escalera principal y escalera ↕ con la misma posición que en planta baja.
+  - Arriba del dibujo = lado del patio de maniobras. Sin flecha de norte.
+  - Fuente: croquis original planta_alta + medidas de MAP_SPEC.md.
+    Dimensiones aproximadas; ver maps/README.md.
+  - Sin marcadores. data-qr solo en los 6 lugares oficiales de planta alta.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 780" width="640" height="780" id="planta-alta" data-vista="planta_alta" data-zone="edificio_principal" data-floor="1" data-escala="20 unidades = 1 m (esquemática)" data-origen-edificio="40 80" data-estado="aprobado" data-coordenadas-version="1">
+  <title>UPIIT · Edificio principal · Planta alta (esquema aprobado, coordenadas v1)</title>
+  <rect id="fondo" x="0" y="0" width="640" height="780" fill="#ffffff"/>
+  <g id="edificio" transform="translate(40 80)">
+    <!-- ============ CAPA: espacios ============ -->
+    <g id="capa-espacios">
+      <!-- Circulación -->
+      <rect id="esp-pasillo-1" x="0" y="80" width="60" height="440" data-categoria="circulacion" fill="#f2efea" stroke="none"><title>Pasillo 1</title></rect>
+      <rect id="esp-pasillo-2" x="0" y="520" width="560" height="60" data-categoria="circulacion" fill="#f2efea" stroke="none"><title>Pasillo 2</title></rect>
+      <rect id="esp-pasillo-3" x="340" y="0" width="60" height="520" data-categoria="circulacion" fill="#f2efea" stroke="none"><title>Pasillo 3</title></rect>
+      <path id="esp-vestibulo-escalera" d="M296,580 L560,580 L560,606 L490,606 L490,660 L420,660 L420,654 Q420,648 412,642 L312,587 Q306,580 296,580 Z" data-categoria="circulacion" fill="#f2efea" stroke="none"><title>Final del Pasillo 2 hacia la escalera ↕</title></path>
+      <rect id="esp-descanso-escalera" x="60" y="344" width="10" height="48" data-categoria="circulacion" data-transitable="si" fill="#f2efea" stroke="none"><title>Llegada de la escalera principal al Pasillo 1 (transitable)</title></rect>
+      <!-- Vacío sobre la zona de mesas de planta baja (NO transitable) -->
+      <g id="esp-vacio-mesas" data-transitable="no" data-categoria="vacio"><title>Vacío: vista a la zona de mesas de planta baja (no transitable)</title><rect x="70" y="280" width="158" height="240" fill="#ffffff" stroke="none"/><polygon points="70.725,280 71.432,280 70,281.432 70,280.725" fill="#cfc6ca" stroke="none"/><polygon points="82.039,280 82.746,280 70,292.746 70,292.039" fill="#cfc6ca" stroke="none"/><polygon points="93.352,280 94.059,280 70,304.059 70,303.352" fill="#cfc6ca" stroke="none"/><polygon points="104.666,280 105.373,280 70,315.373 70,314.666" fill="#cfc6ca" stroke="none"/><polygon points="115.98,280 116.687,280 70,326.687 70,325.98" fill="#cfc6ca" stroke="none"/><polygon points="127.294,280 128.001,280 70,338.001 70,337.294" fill="#cfc6ca" stroke="none"/><polygon points="138.607,280 139.314,280 70,349.314 70,348.607" fill="#cfc6ca" stroke="none"/><polygon points="149.921,280 150.628,280 70,360.628 70,359.921" fill="#cfc6ca" stroke="none"/><polygon points="161.235,280 161.942,280 70,371.942 70,371.235" fill="#cfc6ca" stroke="none"/><polygon points="172.548,280 173.255,280 70,383.255 70,382.548" fill="#cfc6ca" stroke="none"/><polygon points="183.862,280 184.569,280 70,394.569 70,393.862" fill="#cfc6ca" stroke="none"/><polygon points="195.176,280 195.883,280 70,405.883 70,405.176" fill="#cfc6ca" stroke="none"/><polygon points="206.489,280 207.197,280 70,417.197 70,416.489" fill="#cfc6ca" stroke="none"/><polygon points="217.803,280 218.51,280 70,428.51 70,427.803" fill="#cfc6ca" stroke="none"/><polygon points="228,281.117 228,281.824 70,439.824 70,439.117" fill="#cfc6ca" stroke="none"/><polygon points="228,292.431 228,293.138 70,451.138 70,450.431" fill="#cfc6ca" stroke="none"/><polygon points="228,303.744 228,304.451 70,462.451 70,461.744" fill="#cfc6ca" stroke="none"/><polygon points="228,315.058 228,315.765 70,473.765 70,473.058" fill="#cfc6ca" stroke="none"/><polygon points="228,326.372 228,327.079 70,485.079 70,484.372" fill="#cfc6ca" stroke="none"/><polygon points="228,337.685 228,338.393 70,496.393 70,495.685" fill="#cfc6ca" stroke="none"/><polygon points="228,348.999 228,349.706 70,507.706 70,506.999" fill="#cfc6ca" stroke="none"/><polygon points="228,360.313 228,361.02 70,519.02 70,518.313" fill="#cfc6ca" stroke="none"/><polygon points="228,371.627 228,372.334 80.334,520 79.627,520" fill="#cfc6ca" stroke="none"/><polygon points="228,382.94 228,383.647 91.647,520 90.94,520" fill="#cfc6ca" stroke="none"/><polygon points="228,394.254 228,394.961 102.961,520 102.254,520" fill="#cfc6ca" stroke="none"/><polygon points="228,405.568 228,406.275 114.275,520 113.568,520" fill="#cfc6ca" stroke="none"/><polygon points="228,416.881 228,417.588 125.588,520 124.881,520" fill="#cfc6ca" stroke="none"/><polygon points="228,428.195 228,428.902 136.902,520 136.195,520" fill="#cfc6ca" stroke="none"/><polygon points="228,439.509 228,440.216 148.216,520 147.509,520" fill="#cfc6ca" stroke="none"/><polygon points="228,450.823 228,451.53 159.53,520 158.823,520" fill="#cfc6ca" stroke="none"/><polygon points="228,462.136 228,462.843 170.843,520 170.136,520" fill="#cfc6ca" stroke="none"/><polygon points="228,473.45 228,474.157 182.157,520 181.45,520" fill="#cfc6ca" stroke="none"/><polygon points="228,484.764 228,485.471 193.471,520 192.764,520" fill="#cfc6ca" stroke="none"/><polygon points="228,496.077 228,496.784 204.784,520 204.077,520" fill="#cfc6ca" stroke="none"/><polygon points="228,507.391 228,508.098 216.098,520 215.391,520" fill="#cfc6ca" stroke="none"/><polygon points="228,518.705 228,519.412 227.412,520 226.705,520" fill="#cfc6ca" stroke="none"/></g>
+      <g id="esp-vacio-mesas-borde" data-categoria="vacio"><rect x="60" y="280" width="10" height="64" fill="#ffffff" stroke="none"/><polygon points="60,280 60.118,280 60,280.118" fill="#cfc6ca" stroke="none"/><polygon points="70,280.725 70,281.432 60,291.432 60,290.725" fill="#cfc6ca" stroke="none"/><polygon points="70,292.039 70,292.746 60,302.746 60,302.039" fill="#cfc6ca" stroke="none"/><polygon points="70,303.352 70,304.059 60,314.059 60,313.352" fill="#cfc6ca" stroke="none"/><polygon points="70,314.666 70,315.373 60,325.373 60,324.666" fill="#cfc6ca" stroke="none"/><polygon points="70,325.98 70,326.687 60,336.687 60,335.98" fill="#cfc6ca" stroke="none"/><polygon points="70,337.294 70,338.001 64.001,344 63.294,344" fill="#cfc6ca" stroke="none"/></g>
+      <g id="esp-vacio-mesas-borde-2" data-categoria="vacio"><rect x="60" y="392" width="10" height="128" fill="#ffffff" stroke="none"/><polygon points="60.548,392 61.255,392 60,393.255 60,392.548" fill="#cfc6ca" stroke="none"/><polygon points="70,393.862 70,394.569 60,404.569 60,403.862" fill="#cfc6ca" stroke="none"/><polygon points="70,405.176 70,405.883 60,415.883 60,415.176" fill="#cfc6ca" stroke="none"/><polygon points="70,416.489 70,417.197 60,427.197 60,426.489" fill="#cfc6ca" stroke="none"/><polygon points="70,427.803 70,428.51 60,438.51 60,437.803" fill="#cfc6ca" stroke="none"/><polygon points="70,439.117 70,439.824 60,449.824 60,449.117" fill="#cfc6ca" stroke="none"/><polygon points="70,450.431 70,451.138 60,461.138 60,460.431" fill="#cfc6ca" stroke="none"/><polygon points="70,461.744 70,462.451 60,472.451 60,471.744" fill="#cfc6ca" stroke="none"/><polygon points="70,473.058 70,473.765 60,483.765 60,483.058" fill="#cfc6ca" stroke="none"/><polygon points="70,484.372 70,485.079 60,495.079 60,494.372" fill="#cfc6ca" stroke="none"/><polygon points="70,495.685 70,496.393 60,506.393 60,505.685" fill="#cfc6ca" stroke="none"/><polygon points="70,506.999 70,507.706 60,517.706 60,516.999" fill="#cfc6ca" stroke="none"/><polygon points="70,518.313 70,519.02 69.02,520 68.313,520" fill="#cfc6ca" stroke="none"/></g>
+      <!-- Laboratorios de cómputo -->
+      <rect id="esp-lab-computo-3" x="60" y="0" width="140" height="140" data-qr="lab-computo-3" data-categoria="laboratorio" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#d9e7f5"><title>113 — Laboratorio de Cómputo 3</title></rect>
+      <rect id="esp-lab-computo-2" x="200" y="0" width="140" height="140" data-qr="lab-computo-2" data-categoria="laboratorio" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#d9e7f5"><title>Laboratorio de Cómputo 2</title></rect>
+      <rect id="esp-lab-computo-1" x="200" y="140" width="140" height="140" data-qr="lab-computo-1" data-categoria="laboratorio" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#d9e7f5"><title>Laboratorio de Cómputo 1</title></rect>
+      <!-- Aula -->
+      <rect id="esp-salon-111" x="400" y="0" width="160" height="98" data-categoria="aula" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#e2efd9"><title>Salón 111</title></rect>
+      <!-- Oficinas y servicios -->
+      <rect id="esp-consultorio-psicologico" x="0" y="0" width="60" height="80" data-categoria="servicio" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Consultorio psicológico</title></rect>
+      <rect id="esp-sala-maestros" x="60" y="140" width="140" height="140" data-qr="sala-maestros" data-categoria="administrativo" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>112 — Sala de maestros</title></rect>
+      <rect id="esp-ventanillas" x="228" y="280" width="112" height="240" data-qr="ventanillas" data-categoria="administrativo" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Ventanillas</title></rect>
+      <!-- Muro superior curvo: transición entre Pasillo 1 y Pasillo 2 (croquis); curvatura esquemática -->
+      <path id="esp-recursos-materiales" d="M0,536 C24,548 50,578 90,580 L180,580 L180,660 L0,660 Z" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Recursos Materiales y Servicios</title></path>
+      <!-- Recto hasta la puerta, tramo curvo corto, diagonal y tramo final casi vertical (croquis) -->
+      <path id="esp-direccion" d="M180,580 L296,580 Q306,580 312,587 L412,642 Q420,648 420,654 L420,660 L180,660 Z" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Dirección</title></path>
+      <rect id="esp-capital-humano" x="400" y="98" width="160" height="38" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Departamento de Capital Humano</title></rect>
+      <rect id="esp-subd-servicios-educativos" x="400" y="224" width="160" height="59.2" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Subdirección de Servicios Educativos e Integración Social</title></rect>
+      <rect id="esp-upis" x="400" y="283.2" width="160" height="59.2" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Unidad Politécnica de Integración Social</title></rect>
+      <rect id="esp-unidad-informatica" x="400" y="342.4" width="160" height="59.2" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Unidad de Informática</title></rect>
+      <rect id="esp-subd-administrativa" x="400" y="401.6" width="160" height="59.2" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Subdirección Administrativa</title></rect>
+      <rect id="esp-subd-academica" x="400" y="460.8" width="160" height="59.2" data-categoria="oficina" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#f5ead3"><title>Subdirección Académica</title></rect>
+      <!-- Baños -->
+      <rect id="esp-banos-pa" x="400" y="136" width="160" height="88" data-qr="banos-pa" data-categoria="sanitarios" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter" fill="#e7e1f2"><title>Baños de planta alta</title></rect>
+    </g>
+    <!-- ============ CAPA: escaleras ============ -->
+    <g id="capa-escaleras">
+      <!-- Escalera principal: misma posición que en planta baja (llega al Pasillo 1) -->
+      <g id="esc-principales" data-categoria="escalera">
+        <title>Escaleras principales (alineadas con planta baja)</title>
+        <g><rect x="70" y="344" width="40" height="48" fill="#efe3e7" stroke="none"/><polygon points="110,348.05 110,348.95 70,348.95 70,348.05" fill="#8a3b5c" stroke="none"/><polygon points="110,354.05 110,354.95 70,354.95 70,354.05" fill="#8a3b5c" stroke="none"/><polygon points="110,360.05 110,360.95 70,360.95 70,360.05" fill="#8a3b5c" stroke="none"/><polygon points="110,366.05 110,366.95 70,366.95 70,366.05" fill="#8a3b5c" stroke="none"/><polygon points="110,372.05 110,372.95 70,372.95 70,372.05" fill="#8a3b5c" stroke="none"/><polygon points="110,378.05 110,378.95 70,378.95 70,378.05" fill="#8a3b5c" stroke="none"/><polygon points="110,384.05 110,384.95 70,384.95 70,384.05" fill="#8a3b5c" stroke="none"/><polygon points="110,390.05 110,390.95 70,390.95 70,390.05" fill="#8a3b5c" stroke="none"/><rect x="70" y="344" width="40" height="48" stroke="#6C1D45" stroke-width="1.4" fill="none"/></g>
+      </g>
+      <!-- Escalera secundaria ↕: misma posición que en planta baja -->
+      <g id="esc-secundaria" data-categoria="escalera">
+        <title>Escalera secundaria ↕ (alineada con planta baja)</title>
+        <g><rect x="490" y="606" width="70" height="54" fill="#efe3e7" stroke="none"/><polygon points="560,606.05 560,606.95 490,606.95 490,606.05" fill="#8a3b5c" stroke="none"/><polygon points="560,612.05 560,612.95 490,612.95 490,612.05" fill="#8a3b5c" stroke="none"/><polygon points="560,618.05 560,618.95 490,618.95 490,618.05" fill="#8a3b5c" stroke="none"/><polygon points="560,624.05 560,624.95 490,624.95 490,624.05" fill="#8a3b5c" stroke="none"/><polygon points="560,630.05 560,630.95 490,630.95 490,630.05" fill="#8a3b5c" stroke="none"/><polygon points="560,636.05 560,636.95 490,636.95 490,636.05" fill="#8a3b5c" stroke="none"/><polygon points="560,642.05 560,642.95 490,642.95 490,642.05" fill="#8a3b5c" stroke="none"/><polygon points="560,648.05 560,648.95 490,648.95 490,648.05" fill="#8a3b5c" stroke="none"/><polygon points="560,654.05 560,654.95 490,654.95 490,654.05" fill="#8a3b5c" stroke="none"/><rect x="490" y="606" width="70" height="54" stroke="#6C1D45" stroke-width="1.4" fill="none"/></g>
+        <rect x="500" y="640" width="50" height="14" rx="2" fill="#ffffff" opacity="0.9"/>
+        <text x="525" y="650.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escalera ↕</text>
+      </g>
+      <!-- Escalera exterior hacia el patio de maniobras (fuera del muro superior; forma sin verificar) -->
+      <g id="esc-exterior" data-categoria="escalera">
+        <title>Escalera exterior hacia el patio de maniobras (forma y desarrollo sin verificar)</title>
+        <g><rect x="350" y="-64" width="44" height="38" fill="#efe3e7" stroke="none"/><polygon points="394,-59.95 394,-59.05 350,-59.05 350,-59.95" fill="#8a3b5c" stroke="none"/><polygon points="394,-53.95 394,-53.05 350,-53.05 350,-53.95" fill="#8a3b5c" stroke="none"/><polygon points="394,-47.95 394,-47.05 350,-47.05 350,-47.95" fill="#8a3b5c" stroke="none"/><polygon points="394,-41.95 394,-41.05 350,-41.05 350,-41.95" fill="#8a3b5c" stroke="none"/><polygon points="394,-35.95 394,-35.05 350,-35.05 350,-35.95" fill="#8a3b5c" stroke="none"/><polygon points="394,-29.95 394,-29.05 350,-29.05 350,-29.95" fill="#8a3b5c" stroke="none"/><rect x="350" y="-64" width="44" height="38" stroke="#6C1D45" stroke-width="1.4" fill="none"/></g>
+      </g>
+    </g>
+    <!-- Barandal del vacío (abierto solo donde llega la escalera principal) -->
+    <g id="capa-barandales">
+      <line x1="60" y1="280" x2="60" y2="344" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <line x1="60" y1="392" x2="60" y2="520" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <line x1="60" y1="520" x2="228" y2="520" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <line x1="60" y1="280" x2="228" y2="280" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <!-- Barandal a ambos lados de la escalera: separa la llegada transitable del vacío -->
+      <line x1="60" y1="344" x2="110" y2="344" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <line x1="60" y1="392" x2="110" y2="392" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+      <line x1="110" y1="344" x2="110" y2="392" fill="none" stroke="#6C1D45" stroke-width="1.6" stroke-dasharray="8 3"/>
+    </g>
+    <!-- Mural Huélum al final del Pasillo 1 -->
+    <g id="mural-huelum" data-categoria="mural">
+      <title>Mural Huélum (al final del Pasillo 1)</title>
+      <path fill="none" d="M7,537.5 Q24,546 48,564.5" stroke="#6C1D45" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- Ventanillas de atención (3) en el muro de Ventanillas hacia el Pasillo 3 -->
+    <g id="ventanillas-atencion" data-categoria="ventanilla">
+      <title>Ventanillas de atención hacia el Pasillo 3 (posición aproximada)</title>
+      <rect x="335" y="386" width="9" height="24" fill="#ffffff" stroke="#6C1D45" stroke-width="1.2"/>
+      <rect x="335" y="340" width="9" height="24" fill="#ffffff" stroke="#6C1D45" stroke-width="1.2"/>
+      <rect x="335" y="300" width="9" height="24" fill="#ffffff" stroke="#6C1D45" stroke-width="1.2"/>
+    </g>
+    <!-- Contorno exterior del edificio -->
+    <rect id="contorno" x="0" y="0" width="560" height="660" fill="none" stroke="#6C1D45" stroke-width="3"/>
+    <!-- ============ CAPA: puertas (ubicación según croquis y levantamiento, ancho esquemático 1 m) ============ -->
+    <g id="capa-puertas">
+      <g id="puerta-escalera-exterior" data-categoria="salida"><title>Salida a la escalera exterior (final del Pasillo 3)</title>
+        <line x1="360" y1="0" x2="380" y2="0" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="360" y1="0" x2="360" y2="-20" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M360,-20 A20,20 0 0 1 380,0" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-consultorio"><title>Puerta Consultorio psicológico</title>
+        <line x1="10" y1="80" x2="30" y2="80" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="10" y1="80" x2="10" y2="60" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M10,60 A20,20 0 0 1 30,80" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <!-- Pasillo 1 -->
+      <g id="puerta-lab-computo-3"><title>Puerta 113 — Laboratorio de Cómputo 3</title>
+        <line x1="60" y1="88" x2="60" y2="108" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="60" y1="88" x2="80" y2="88" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M80,88 A20,20 0 0 1 60,108" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-sala-maestros"><title>Puerta 112 — Sala de maestros</title>
+        <line x1="60" y1="220" x2="60" y2="240" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="60" y1="220" x2="80" y2="220" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M80,220 A20,20 0 0 1 60,240" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <!-- Pasillo 2 -->
+      <g id="puerta-recursos-materiales"><title>Puerta Recursos Materiales y Servicios</title>
+        <line x1="112" y1="580" x2="132" y2="580" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="112" y1="580" x2="112" y2="600" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M112,600 A20,20 0 0 0 132,580" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-direccion"><title>Puerta Dirección</title>
+        <line x1="272" y1="580" x2="292" y2="580" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="272" y1="580" x2="272" y2="600" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M272,600 A20,20 0 0 0 292,580" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-ventanillas"><title>Acceso a Ventanillas (desde el Pasillo 2)</title>
+        <line x1="312" y1="520" x2="332" y2="520" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="332" y1="520" x2="332" y2="500" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M332,500 A20,20 0 0 0 312,520" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <!-- Pasillo 3, lado izquierdo -->
+      <g id="puerta-lab-computo-2"><title>Puerta Laboratorio de Cómputo 2</title>
+        <line x1="340" y1="106" x2="340" y2="126" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="340" y1="106" x2="320" y2="106" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M320,106 A20,20 0 0 0 340,126" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-lab-computo-1"><title>Puerta Laboratorio de Cómputo 1</title>
+        <line x1="340" y1="196" x2="340" y2="216" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="340" y1="196" x2="320" y2="196" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M320,196 A20,20 0 0 0 340,216" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <!-- Pasillo 3, lado derecho -->
+      <g id="puerta-salon-111"><title>Puerta Salón 111 (desde el Pasillo 3)</title>
+        <line x1="400" y1="44" x2="400" y2="64" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="44" x2="420" y2="44" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,44 A20,20 0 0 1 400,64" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-capital-humano"><title>Puerta Capital Humano</title>
+        <line x1="400" y1="106" x2="400" y2="126" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="106" x2="420" y2="106" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,106 A20,20 0 0 1 400,126" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-banos-pa"><title>Puerta Baños de planta alta</title>
+        <line x1="400" y1="196" x2="400" y2="216" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="196" x2="420" y2="196" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,196 A20,20 0 0 1 400,216" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-subd-servicios-educativos"><title>Puerta Subdirección de Servicios Educativos e Integración Social</title>
+        <line x1="400" y1="244" x2="400" y2="264" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="244" x2="420" y2="244" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,244 A20,20 0 0 1 400,264" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-upis"><title>Puerta Unidad Politécnica de Integración Social</title>
+        <line x1="400" y1="302" x2="400" y2="322" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="302" x2="420" y2="302" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,302 A20,20 0 0 1 400,322" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-unidad-informatica"><title>Puerta Unidad de Informática</title>
+        <line x1="400" y1="344" x2="400" y2="364" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="344" x2="420" y2="344" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,344 A20,20 0 0 1 400,364" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-subd-administrativa"><title>Puerta Subdirección Administrativa</title>
+        <line x1="400" y1="404" x2="400" y2="424" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="404" x2="420" y2="404" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,404 A20,20 0 0 1 400,424" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+      <g id="puerta-subd-academica"><title>Puerta Subdirección Académica</title>
+        <line x1="400" y1="480" x2="400" y2="500" stroke="#fbfaf8" stroke-width="6"/>
+        <line x1="400" y1="480" x2="420" y2="480" stroke="#6C1D45" stroke-width="1.4" fill="none"/>
+        <path d="M420,480 A20,20 0 0 1 400,500" stroke="#6C1D45" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+      </g>
+    </g>
+    <!-- ============ CAPA: etiquetas ============ -->
+    <g id="capa-etiquetas" pointer-events="none" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle">
+      <text x="30" y="36" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">Consultorio<tspan x="30" y="46">psicológico</tspan></text>
+      <text x="130" y="60" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">113 —<tspan x="130" font-size="8.5" fill="#5d5558" y="74">Laboratorio de</tspan><tspan x="130" font-size="10.5" font-weight="600" y="87">Cómputo 3</tspan></text>
+      <text x="130" y="206" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">112 —<tspan x="130" font-size="10.5" font-weight="600" y="220">Sala de maestros</tspan></text>
+      <text x="270" y="66" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Laboratorio de<tspan x="270" font-size="10.5" font-weight="600" y="79">Cómputo 2</tspan></text>
+      <text x="270" y="206" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Laboratorio de<tspan x="270" font-size="10.5" font-weight="600" y="219">Cómputo 1</tspan></text>
+      <text x="155" y="440" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Vacío<tspan x="155" font-size="8.5" fill="#5d5558" y="452">vista a la zona de mesas</tspan><tspan x="155" font-size="8.5" fill="#5d5558" y="462">de planta baja · no transitable</tspan></text>
+      <text x="160" y="364" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Escaleras<tspan x="160" y="374">principales</tspan></text>
+      <text x="282" y="398" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Ventanillas</text>
+      <text x="282" y="412" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">3 ventanas hacia P3</text>
+      <text x="90" y="618" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Recursos Materiales<tspan x="90" font-size="8.5" fill="#5d5558" y="630">y Servicios</tspan></text>
+      <text x="245" y="626" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Dirección</text>
+      <text x="485" y="53" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Salón 111</text>
+      <text x="485" y="114" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Depto. de<tspan x="485" font-size="10.5" font-weight="600" y="126">Capital Humano</tspan></text>
+      <text x="485" y="177" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#2f2a2c" text-anchor="middle" font-size="10.5" font-weight="600">Baños<tspan x="485" font-size="8.5" fill="#5d5558" y="189">planta alta</tspan></text>
+      <text x="485" y="250" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">Subd. de Servicios Educativos<tspan x="485" y="260">e Integración Social</tspan></text>
+      <text x="485" y="309" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">Unidad Politécnica de<tspan x="485" y="319">Integración Social</tspan></text>
+      <text x="485" y="375" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Unidad de Informática</text>
+      <text x="485" y="427" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Subdirección<tspan x="485" font-size="10.5" font-weight="600" y="439">Administrativa</tspan></text>
+      <text x="485" y="486" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8.5">Subdirección<tspan x="485" font-size="10.5" font-weight="600" y="498">Académica</tspan></text>
+      <text x="250" y="554" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="middle" font-size="10" font-style="italic" letter-spacing="0.5">Pasillo 2</text>
+      <text x="30" y="250" transform="rotate(-90 30 250)" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="middle" font-size="10" font-style="italic" letter-spacing="0.5">Pasillo 1</text>
+      <text x="370" y="200" transform="rotate(-90 370 200)" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="middle" font-size="10" font-style="italic" letter-spacing="0.5">Pasillo 3</text>
+      <text x="34" y="532" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="middle" font-size="8">Mural Huélum</text>
+      <!-- Rótulos exteriores (en el margen) -->
+      <text x="344" y="-50" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="end" font-size="8.5">Escalera exterior</text>
+      <text x="344" y="-39" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#5d5558" text-anchor="end" font-size="8.5">↓ patio de maniobras</text>
+      <text x="560" y="-66" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="end" font-size="8.5">Planta alta · esquema de orientación · coord. v1</text>
+    </g>
+    <!-- Barra de escala aproximada -->
+    <g id="escala" pointer-events="none">
+      <line x1="0" y1="680" x2="100" y2="680" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="0" y1="676" x2="0" y2="684" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="100" y1="676" x2="100" y2="684" stroke="#5d5558" stroke-width="1.2"/>
+      <text x="50" y="694" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" fill="#7a7174" text-anchor="middle" font-size="8.5">5 m (aprox.)</text>
+    </g>
+  </g>
+</svg>

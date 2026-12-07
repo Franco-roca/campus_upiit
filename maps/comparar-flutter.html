@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPIIT · Comparación visual: SVG originales y derivados para Flutter</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; margin: 16px; color: #2f2a2c; background: #fbfaf8; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { font-size: 13px; margin: 4px 0 12px; max-width: 70em; }
+    table { border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    th, td { border: 1px solid #d8d2d4; padding: 4px 8px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .vista { margin: 0 0 24px; }
+    .vista h2 { font-size: 15px; margin: 8px 0; }
+    .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+    figure { margin: 0; }
+    figcaption { font-size: 12px; color: #5d5558; }
+    canvas { border: 1px solid #d8d2d4; max-width: 31vw; height: auto; background: #fff; }
+    .ok { color: #2e6b2e; } .aviso { color: #9a5b00; }
+  </style>
+</head>
+<body>
+  <h1>Comparación visual · originales (maps/svg) frente a derivados para Flutter (maps/flutter/svg)</h1>
+  <p>Cada par se dibuja en el mismo lienzo a escala 2× sobre fondo blanco y se compara píxel a píxel en este navegador.
+    "Distintos" cuenta píxeles con alguna diferencia de canal mayor que 8/255; "notables", mayor que 64/255.
+    En el mapa de diferencias, el rojo marca píxeles notables y el naranja diferencias leves (suavizado de bordes).
+    Esta comparación valida la equivalencia en un navegador; la compatibilidad con flutter_svg se comprobará después con Flutter.</p>
+  <table id="tabla"><thead><tr><th>Vista</th><th>Tamaño (px)</th><th>Distintos</th><th>% distintos</th><th>Notables</th><th>% notables</th><th>Dif. máx.</th><th>Zona con diferencias (unidades viewBox)</th></tr></thead><tbody></tbody></table>
+  <div id="vistas"></div>
+  <script src="comparar-flutter.js"></script>
+</body>
+</html>

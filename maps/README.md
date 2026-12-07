@@ -64,6 +64,12 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `exports/update_map_coordinates.sql` | SQL revisable generado por el editor con esas mismas coordenadas. **No se ha ejecutado** |
 | `../tests/maps/coordenadas.test.mjs` | Pruebas de las coordenadas definitivas (catálogo, rangos, viewBox, JSON = SQL, estructura del SQL) |
 | `../scripts/serve-maps.mjs` | Servidor local de pruebas |
+| `flutter/svg/*.svg` | **Derivados** de los cinco planos para flutter_svg (generados, no editar a mano) |
+| `flutter/campus_map_views.json` | Configuración generada de las cinco vistas (viewBox, assets, zonas de navegación del mapa general, coordenadas de respaldo) |
+| `flutter/campus_map_views.dart` | La misma configuración como constantes Dart, lista para copiar a `mobile/lib/features/map/data/` |
+| `../scripts/generar-svg-flutter.mjs` | Generador reproducible de `flutter/` a partir de `svg/` y `data/` (`--comprobar` verifica que esté al día) |
+| `comparar-flutter.html`, `comparar-flutter.js` | Comparación visual píxel a píxel entre originales y derivados (http://127.0.0.1:8080/comparar-flutter.html) |
+| `../tests/maps/svg-flutter.test.mjs` | Pruebas de los derivados y de la configuración |
 
 ### Capas del SVG
 
@@ -379,7 +385,7 @@ Referencias:
 
 - **Cambio de la versión 2:** el primer bloque Salones dejó de ser dos filas independientes. Ahora es una U continua abierta hacia el pasillo de 6 m, con la circulación interior. El pasillo central llega solo hasta la abertura de la U, y el contorno del patio ya no tiene abertura hacia él. Salones de fondo no cambió.
 - **Filas de aulas (Salones de fondo):** cada fila se dibuja como un bloque continuo, sin subdividir. La cantidad de aulas y sus números no están verificados, y los cuadros del croquis varían entre fotogramas. Se rotulan "cantidad por verificar".
-- **Compatibilidad con Flutter:** a diferencia de los tres planos aprobados, este SVG no usa `<style>`, clases CSS, `<pattern>`, máscaras, filtros ni `<use>`. Todos los estilos van como atributos en línea, y los peldaños son líneas explícitas, para una futura integración con flutter_svg e InteractiveViewer. Los tres planos aprobados no se modificaron; su exportación "aplanada" para móvil sigue pendiente (ver MAP_SPEC.md).
+- **Compatibilidad con Flutter:** a diferencia de los tres planos aprobados, este SVG no usa `<style>`, clases CSS, `<pattern>`, máscaras, filtros ni `<use>`. Todos los estilos van como atributos en línea, y los peldaños son líneas explícitas, para una futura integración con flutter_svg e InteractiveViewer. Los tres planos aprobados no se modificaron; sus versiones derivadas para móvil están en `flutter/svg/` (ver "Versiones para Flutter").
 
 ## Discrepancias documentadas (patio de maniobras)
 
@@ -559,6 +565,66 @@ Asignadas manualmente por el equipo con el editor el 2026-12-07; ninguna se calc
 - Compatible con `ar/integracion-modelos.sql` de Sprint 4: aquel solo escribe `model_url` y este solo `map_x`/`map_y`; pueden aplicarse en cualquier orden.
 - **No se ha ejecutado.** Lo aplica Sprint 1 (o quien se acuerde) en el editor SQL de Supabase, tras revisarlo. Mientras tanto, nadie debe guardar desde el panel web un lugar abierto antes de la aplicación: su formulario reenvía `map_x`/`map_y` completos y sobrescribiría los valores.
 
+## Versiones para Flutter (`flutter/`)
+
+Los cinco originales de `svg/` siguen siendo la fuente y no se tocan. `node scripts/generar-svg-flutter.mjs` produce versiones equivalentes sin las funciones que flutter_svg soporta mal:
+
+| Transformación | Planta baja | Planta alta | Exterior | Patio | General |
+|---|---|---|---|---|---|
+| CSS de `<style>` y `style=""` → atributos en línea (misma cascada) | sí | sí | sí | — | — |
+| `<pattern>` → fondo + polígonos exactos de cada franja, recortados al rectángulo | escalera, rampa | escalera, vacío | — | — | — |
+| `<tspan dy>` → `y` absoluta | sí | sí | — | — | — |
+| `font-size` y similares sin `px`; `font-family` sin comillas | sí | sí | sí | — | — |
+
+Patio y general ya eran compatibles: su derivado solo añade la cabecera "DERIVADO". Se conservan el viewBox, el tamaño, los ids, los `data-*` (incluidos `data-qr` y `data-vista-destino`), los títulos, los textos y su posición, y toda la geometría. Las coordenadas no cambian porque el viewBox es idéntico.
+
+- **Reproducible:** `node scripts/generar-svg-flutter.mjs --comprobar` sale con error si `flutter/` no coincide con lo que generaría el script. El script falla en lugar de adivinar si encuentra selectores CSS, tramas o propiedades que no sabe convertir.
+- **Configuración** (`campus_map_views.json` y `.dart`): se genera a partir de `data/places.json` (vistas congeladas) y `data/map_coordinates.json`. Incluye:
+  - cinco vistas en orden (general, PB, PA, exterior, patio), cada una con asset propuesto `assets/maps/<id>.svg`, viewBox, relación de aspecto, `zone`/`floor`, versión de coordenadas, lugares esperados y sha256 del original y del derivado;
+  - para el mapa general, las cuatro zonas táctiles (rectángulo envolvente del contorno de cada `data-vista-destino`; las más pequeñas tienen prioridad);
+  - las 21 coordenadas como **respaldo** para el modo demostración y las pruebas. En la app los marcadores se leen de Supabase.
+- **Comparación visual** en Chrome (escala 2×, umbral 8/255; "notables" > 64/255):
+
+  | Vista | Píxeles distintos | Notables | Dif. máx. | Dónde |
+  |---|---|---|---|---|
+  | General | 0 | 0 | 0 | — |
+  | Planta baja | 496 (0.026 %) | 23 (0.001 %) | 82 | Solo la rampa (trama a 45°) |
+  | Planta alta | 2096 (0.105 %) | 0 | 28 | Solo el vacío (trama a 45°) |
+  | Exterior | 0 | 0 | 0 | — |
+  | Patio | 0 | 0 | 0 | — |
+
+  Las únicas diferencias son de suavizado en los bordes de las franjas diagonales: el navegador dibuja la tesela del patrón y el derivado el polígono equivalente. La trama horizontal de las escaleras coincide al píxel. Ampliadas, ambas versiones se ven iguales.
+- **Por confirmar con Flutter**, que no está instalado en este equipo. La compatibilidad definitiva de los SVG derivados y del código Dart generado (`campus_map_views.dart`) **requiere una prueba real en Flutter**: `flutter analyze`, `flutter test` y el render en un dispositivo. Puntos a revisar:
+  - el render real de flutter_svg;
+  - la fuente `system-ui`, que en Android cae a Roboto;
+  - `letter-spacing` y `font-style` en las etiquetas de pasillo;
+  - los glifos ▸ ↓ ↕ ·;
+  - los textos rotados.
+
+### Estrategia de integración con CampusMapSlot
+
+1. **Copia al proyecto móvil, cuando se integre la rama de Sprint 2:**
+   - `flutter/svg/*.svg` → `mobile/assets/maps/`, declarado en `pubspec.yaml` como `assets/maps/`;
+   - `flutter/campus_map_views.dart` → `mobile/lib/features/map/data/`.
+
+   `maps/` sigue siendo la fuente: si cambia un plano, se regenera y se vuelve a copiar.
+2. **Clase y constructor:** `CampusMapSlot` conserva `const CampusMapSlot({super.key})`, porque AppShell la crea así. Las cinco fichas de vista sustituyen a las tres actuales, con el mismo estilo de `context.palette`.
+3. **Plano:** cada plano va en `InteractiveViewer` → `AspectRatio(view.viewBox.aspectRatio)` → `LayoutBuilder` → `Stack`, con el `SvgPicture.asset(view.asset)` al fondo y los marcadores encima. La punta de cada marcador va en `(map_x · ancho, map_y · alto)`. El marcador mantiene su tamaño en pantalla dividiendo entre la escala del `TransformationController`. El plano y los marcadores se mueven juntos.
+4. **Mapa general:** solo navegación. Un toque se convierte a unidades del viewBox; si cae en una `CampusMapHotspot` se abre esa vista. También se añaden botones accesibles (`Semantics`) con las mismas cuatro vistas. No muestra lugares.
+5. **Datos:** los lugares vienen de la capa común de lugares (pendiente de acordar con Sprint 2):
+   - cada vista muestra los lugares con `view.showsPlace(zone, floor)` y `map_x`/`map_y`;
+   - los lugares sin coordenadas o de zonas sin plano van a una lista "Sin ubicación en el plano";
+   - sin `.env` (modo demostración, `SupabaseInitializer.isReady == false`) se usa `CampusMapViews.fallbackCoordinates`;
+   - **con Supabase configurado nunca se usan los datos locales en silencio:** si la consulta falla, el mapa muestra el error con un botón de reintento. Las coordenadas locales son solo un respaldo del modo demostración.
+6. **Ficha y visitas:** al tocar un marcador se abre la ficha compartida (pendiente); el mapa no tiene ficha propia. La visita `map` solo se registra con la acción explícita de esa ficha (RPC de Franco), nunca al navegar.
+7. **"Ver en el mapa"** desde la ficha o el escáner abre el mismo widget como ruta enfocada en el lugar. Así no hace falta modificar AppShell para cambiar de pestaña.
+8. **Tema oscuro:** el plano se muestra siempre sobre una tarjeta clara, porque los colores del SVG son fijos. Marcadores y controles usan `context.palette`.
+9. **Pruebas Flutter (las corre quien tenga Flutter):**
+   - posición del marcador de `lab-fisica` para un tamaño dado;
+   - las zonas táctiles abren la vista correcta;
+   - las vistas sin lugares no fallan;
+   - comparación visual del render con `comparar-flutter.html`.
+
 ## Pendientes
 
 - Verificación en sitio de los detalles marcados como pendientes (escalera ↕ y estacionamiento, medidas no tomadas, rampa y escalones).
@@ -567,8 +633,7 @@ Asignadas manualmente por el equipo con el editor el 2026-12-07; ninguna se calc
 - La rampa del estacionamiento ya está ubicada: fuera del patio, junto a su límite inferior derecho, y conecta con la carretera inferior (capturas satelitales delimitada y ampliada). Falta verificar en sitio sus dimensiones, el sentido de circulación y su unión con la calle, y elegir el punto exacto del marcador `estacionamiento`.
 - Verificar en sitio la altura real del patio (35 m del levantamiento frente a ≈45–55 m que sugiere la satelital).
 - Verificación en sitio del patio de maniobras: profundidades de filas, pasillos y patio; largo de los bloques; ancho del tramo de unión y de la circulación interior de la U; posición de la salida P1; forma de la escalera exterior y tamaño de los baños.
-- Exportación "aplanada" de los tres planos aprobados para flutter_svg (sin `<style>` ni `<pattern>`), generada sin editar los originales.
 - Revisar `exports/update_map_coordinates.sql` con Sprint 1 y acordar quién lo aplica y cuándo; después, verificar en Supabase que los 21 lugares tienen `map_x`/`map_y`.
 - Acordar con Sprint 2 que el panel web no sobrescriba las coordenadas (ver la sección SQL) y quién es el dueño de `map_x`/`map_y` para lugares futuros.
-- Integración en Flutter dentro de `CampusMapSlot` (cuatro vistas, marcadores superpuestos), en coordinación con Sprint 2.
+- Integración en Flutter dentro de `CampusMapSlot` (cinco vistas, marcadores superpuestos) siguiendo la estrategia anterior, en coordinación con Sprint 2, y comprobación real de los derivados con flutter_svg.
 - Si una verificación en sitio obliga a cambiar la geometría de un plano, crear una versión 2 de su viewBox y volver a colocar sus marcadores con el editor.
