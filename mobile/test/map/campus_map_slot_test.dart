@@ -1,10 +1,8 @@
-import 'dart:async';
-
 import 'package:campus_upiit_mobile/core/theme/app_theme.dart';
+import 'package:campus_upiit_mobile/features/catalog/models/place.dart';
+import 'package:campus_upiit_mobile/features/catalog/pages/place_detail_page.dart';
 import 'package:campus_upiit_mobile/features/map/data/campus_map_views.dart';
 import 'package:campus_upiit_mobile/features/map/data/map_geometry.dart';
-import 'package:campus_upiit_mobile/features/map/data/map_place.dart';
-import 'package:campus_upiit_mobile/features/map/data/map_places_source.dart';
 import 'package:campus_upiit_mobile/features/map/pages/campus_map_slot.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/campus_plan_viewer.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/map_marker.dart';
@@ -22,7 +20,7 @@ Matrix4 _matrix(WidgetTester tester) =>
 
 /// Punta esperada del marcador en coordenadas globales, calculada de forma
 /// independiente a partir del tamaño del visor y la matriz de zoom.
-Offset _expectedTip(WidgetTester tester, String viewId, MapPlace place) {
+Offset _expectedTip(WidgetTester tester, String viewId, Place place) {
   final origin = tester.getTopLeft(_viewer);
   final layout = PlanLayout.fit(
     tester.getSize(_viewer),
@@ -43,18 +41,18 @@ void _expectClose(Offset a, Offset b) {
   expect(a.dy, closeTo(b.dy, 0.01));
 }
 
-late List<MapPlace> _all;
+late List<Place> _all;
 
-MapPlace _demo(String qr) => _all.firstWhere((p) => p.qrCode == qr);
+Place _demo(String qr) => _all.firstWhere((p) => p.qrCode == qr);
 
 void main() {
   setUpAll(() async {
-    _all = await const DemoMapPlacesSource().loadActivePlaces();
+    _all = demoPlaces();
   });
 
   testWidgets('vista inicial: mapa general sin marcadores y aviso de demostración', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     for (final view in CampusMapViews.all) {
       expect(find.text(view.title), findsOneWidget);
     }
@@ -66,7 +64,7 @@ void main() {
 
   testWidgets('navegación táctil desde las cuatro zonas del mapa general', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     const expected = <String, int>{'planta_baja': 7, 'planta_alta': 6, 'exterior': 3, 'patio_maniobras': 5};
     final general = CampusMapViews.byId(CampusMapViews.generalId)!;
     for (final hotspot in general.hotspots) {
@@ -85,7 +83,7 @@ void main() {
 
   testWidgets('cambio de vista con los selectores y 21 marcadores en total', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     var total = 0;
     for (final id in <String>['planta_baja', 'planta_alta', 'exterior', 'patio_maniobras']) {
       await selectView(tester, id);
@@ -99,7 +97,7 @@ void main() {
 
   testWidgets('los marcadores se anclan por la punta con zoom y desplazamiento', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     await selectView(tester, 'planta_baja');
     final fisica = _demo('lab-fisica');
     final lobby = _demo('lobby');
@@ -133,7 +131,7 @@ void main() {
   testWidgets('el plano ocupa el viewBox completo sin deformarse en varios tamaños', (tester) async {
     for (final size in const <Size>[Size(360, 640), Size(390, 844), Size(1024, 768), Size(844, 390), Size(740, 360)]) {
       await setPhoneSize(tester, size: size);
-      await pumpMap(tester, const DemoMapPlacesSource());
+      await pumpMap(tester, await loadedDemoController(tester));
       for (final view in CampusMapViews.all) {
         await selectView(tester, view.id);
         final canvas = tester.getRect(find.byKey(const ValueKey<String>('map-plan-canvas')));
@@ -149,21 +147,21 @@ void main() {
     }
   });
 
-  testWidgets('seleccionar un marcador abre la ficha provisional y lo resalta', (tester) async {
+  testWidgets('seleccionar un marcador abre la ficha compartida y lo resalta', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     await selectView(tester, 'planta_baja');
     final normal = tester.getSize(_marker('lab-fisica'));
     await tester.tap(_marker('lab-fisica'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
-    expect(find.text('Laboratorio de física'), findsOneWidget);
-    expect(find.text('Laboratorio'), findsOneWidget);
-    expect(find.text('Edificio principal · planta baja'), findsOneWidget);
-    expect(find.text('Ficha provisional del mapa · datos de demostración'), findsOneWidget);
-    await tester.tapAt(const Offset(10, 10));
+    expect(find.byType(PlaceDetailPage), findsOneWidget);
+    expect(find.text('Laboratorio de física'), findsWidgets);
+    expect(find.text('Laboratorios'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('place-detail-open-map')), findsNothing,
+        reason: 'desde el mapa no se ofrece "Ver en el mapa"');
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsNothing);
+    expect(find.byType(PlaceDetailPage), findsNothing);
     final selected = tester.getSize(_marker('lab-fisica'));
     expect(selected.height, greaterThan(normal.height));
     final pin = tester.widget<MapMarker>(find.descendant(of: _marker('lab-fisica'), matching: find.byType(MapMarker)));
@@ -171,11 +169,11 @@ void main() {
     _expectClose(_tip(tester, 'lab-fisica'), _expectedTip(tester, 'planta_baja', _demo('lab-fisica')));
   });
 
-  testWidgets('la ficha está desacoplada: se puede sustituir por otra acción', (tester) async {
+  testWidgets('la acción al seleccionar se puede sustituir', (tester) async {
     await setPhoneSize(tester);
-    MapPlace? received;
+    Place? received;
     bool? demo;
-    await pumpMap(tester, const DemoMapPlacesSource(), onPlaceSelected: (context, place, isDemo) {
+    await pumpMap(tester, await loadedDemoController(tester), onPlaceSelected: (context, place, isDemo) {
       received = place;
       demo = isDemo;
     });
@@ -183,39 +181,73 @@ void main() {
     await tester.tap(_marker('estacionamiento'));
     await tester.pumpAndSettle();
     expect(received?.qrCode, 'estacionamiento');
+    expect(received?.id, startsWith('local-place-'), reason: 'mismo lugar del catálogo de Sprint 2');
     expect(demo, isTrue);
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsNothing);
+    expect(find.byType(PlaceDetailPage), findsNothing);
   });
 
   testWidgets('modo conectado con error: sin datos locales y con reintento', (tester) async {
     await setPhoneSize(tester);
-    final source = FakeMapPlacesSource(<MapPlace>[testPlace('a')])..error = Exception('timeout');
-    await pumpMap(tester, source);
+    final places = FakePlacesController(error: 'No se pudo cargar la lista de instalaciones.');
+    await pumpMap(tester, places, isDemo: false);
     expect(find.byKey(const ValueKey<String>('map-status-error')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('map-demo-badge')), findsNothing);
     await selectView(tester, 'planta_baja');
     expect(find.byType(MapMarker), findsNothing);
-    source.error = null;
+    places.onRefresh = () => places.emit(places: <Place>[testPlace('a')], clearError: true);
     await tester.tap(find.byKey(const ValueKey<String>('map-retry')));
     await tester.pumpAndSettle();
+    expect(places.refreshCalls, 1);
     expect(find.byKey(const ValueKey<String>('map-status-error')), findsNothing);
     expect(find.byType(MapMarker), findsOneWidget);
   });
 
+  testWidgets('datos desactualizados: se avisa y se conserva la lista real anterior', (tester) async {
+    await setPhoneSize(tester);
+    final places = FakePlacesController(places: <Place>[testPlace('a'), testPlace('b', x: 0.2, y: 0.3)]);
+    await pumpMap(tester, places, isDemo: false);
+    await selectView(tester, 'planta_baja');
+    expect(find.byType(MapMarker), findsNWidgets(2));
+    places.emit(error: 'sin red');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('map-status-stale')), findsOneWidget);
+    expect(find.textContaining('podrían estar desactualizados'), findsOneWidget);
+    expect(find.byType(MapMarker), findsNWidgets(2), reason: 'sin respaldo local, con los datos reales previos');
+    places.onRefresh = () => places.emit(clearError: true);
+    await tester.tap(find.byKey(const ValueKey<String>('map-retry')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('map-status-stale')), findsNothing);
+  });
+
+  testWidgets('los marcadores se actualizan cuando cambian los lugares compartidos', (tester) async {
+    await setPhoneSize(tester);
+    final places = FakePlacesController(places: <Place>[testPlace('a')]);
+    await pumpMap(tester, places, isDemo: false);
+    await selectView(tester, 'planta_baja');
+    expect(find.byType(MapMarker), findsOneWidget);
+    places.emit(places: <Place>[testPlace('a'), testPlace('nuevo', x: 0.3, y: 0.7)]);
+    await tester.pumpAndSettle();
+    expect(find.byType(MapMarker), findsNWidgets(2));
+    expect(_marker('nuevo'), findsOneWidget);
+    places.emit(places: <Place>[testPlace('nuevo', x: 0.3, y: 0.7)]);
+    await tester.pumpAndSettle();
+    expect(_marker('a'), findsNothing);
+  });
+
   testWidgets('estado de carga, lista vacía y lugares sin coordenadas', (tester) async {
     await setPhoneSize(tester);
-    final source = FakeMapPlacesSource(<MapPlace>[
-      testPlace('con', x: 0.3, y: 0.3),
-      testPlace('sin', x: null, y: null),
-      testPlace('inactivo', active: false),
-    ])..gate = Completer<void>();
+    final places = FakePlacesController(loaded: false, loading: true);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      home: Scaffold(body: CampusMapSlot(source: source, planBuilder: fakePlan)),
+      home: Scaffold(body: CampusMapSlot(placesController: places, planBuilder: fakePlan, isDemo: false)),
     ));
     await tester.pump();
     expect(find.byKey(const ValueKey<String>('map-status-loading')), findsOneWidget);
-    source.gate!.complete();
+    places.emit(loaded: true, loading: false, places: <Place>[
+      testPlace('con', x: 0.3, y: 0.3),
+      testPlace('sin', x: null, y: null),
+      testPlace('inactivo', active: false),
+    ]);
     await tester.pumpAndSettle();
 
     await selectView(tester, 'planta_baja');
@@ -235,6 +267,7 @@ void main() {
 
   testWidgets('la vista seleccionada se conserva al cambiar de pestaña', (tester) async {
     await setPhoneSize(tester);
+    final places = await loadedDemoController(tester);
     final tab = ValueNotifier<int>(0);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.dark,
@@ -243,9 +276,9 @@ void main() {
           valueListenable: tab,
           builder: (context, index, _) => IndexedStack(
             index: index,
-            children: const <Widget>[
-              CampusMapSlot(source: DemoMapPlacesSource(), planBuilder: fakePlan),
-              Center(child: Text('Otra pestaña')),
+            children: <Widget>[
+              CampusMapSlot(placesController: places, planBuilder: fakePlan, isDemo: true),
+              const Center(child: Text('Otra pestaña')),
             ],
           ),
         ),
@@ -264,7 +297,7 @@ void main() {
   testWidgets('los controles de zoom van en una franja bajo el plano, sin taparlo', (tester) async {
     for (final size in const <Size>[Size(360, 640), Size(844, 390)]) {
       await setPhoneSize(tester, size: size);
-      await pumpMap(tester, const DemoMapPlacesSource());
+      await pumpMap(tester, await loadedDemoController(tester));
       await selectView(tester, 'planta_baja');
       final bar = tester.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
       final viewer = tester.getRect(_viewer);
@@ -285,7 +318,7 @@ void main() {
   testWidgets('planos horizontales: ajuste completo inicial, sin recorte ni deformación, con zoom', (tester) async {
     for (final size in const <Size>[Size(390, 844), Size(844, 390)]) {
       await setPhoneSize(tester, size: size);
-      await pumpMap(tester, const DemoMapPlacesSource());
+      await pumpMap(tester, await loadedDemoController(tester));
       for (final id in <String>['campus_general', 'exterior', 'patio_maniobras']) {
         await selectView(tester, id);
         final view = CampusMapViews.byId(id)!;
@@ -307,7 +340,7 @@ void main() {
 
   testWidgets('en áreas bajas y anchas los controles van en una columna lateral', (tester) async {
     await setPhoneSize(tester, size: const Size(800, 300));
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     await selectView(tester, 'patio_maniobras');
     final bar = tester.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
     final viewer = tester.getRect(_viewer);
@@ -330,7 +363,7 @@ void main() {
     // Área típica del mapa con la barra superior y la navegación de Sprint 2 (760 × 360 dp).
     for (final size in const <Size>[Size(760, 250), Size(640, 200)]) {
       await setPhoneSize(tester, size: size);
-      await pumpMap(tester, const DemoMapPlacesSource());
+      await pumpMap(tester, await loadedDemoController(tester));
       await selectView(tester, 'planta_baja');
       final bar = tester.getRect(find.byKey(const ValueKey<String>('map-zoom-bar')));
       final pantalla = Offset.zero & size;
@@ -352,7 +385,7 @@ void main() {
     expect(CampusPlanViewer.markerScaleFor(const Size(330, 104)), 0.6);
     expect(CampusPlanViewer.markerScaleFor(const Size(330, 183)), closeTo(183 / 260, 1e-9));
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     // Patio en vertical: plano horizontal pequeño -> marcadores reducidos
     await selectView(tester, 'patio_maniobras');
     final canvas = tester.getRect(find.byKey(const ValueKey<String>('map-plan-canvas')));
@@ -373,13 +406,13 @@ void main() {
     // Un marcador pequeño sigue siendo seleccionable
     await tester.tap(_marker('salones'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
+    expect(find.byType(PlaceDetailPage), findsOneWidget);
     expect(find.text('Salones'), findsWidgets);
   });
 
   testWidgets('mostrar y ocultar marcadores solo cambia su visibilidad', (tester) async {
     await setPhoneSize(tester);
-    await pumpMap(tester, const DemoMapPlacesSource());
+    await pumpMap(tester, await loadedDemoController(tester));
     expect(find.byKey(const ValueKey<String>('map-markers-toggle')), findsNothing, reason: 'no en el mapa general');
     await selectView(tester, 'planta_baja');
     final antes = {for (final p in _all.where((p) => p.zone == 'edificio_principal' && p.floor == 0)) p.qrCode: _tip(tester, p.qrCode)};

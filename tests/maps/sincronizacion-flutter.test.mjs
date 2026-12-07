@@ -19,15 +19,22 @@ test('mobile/ está sincronizado con maps/flutter/', { skip: !hayMobile && 'rama
   }
 });
 
-test('los 21 lugares de demostración llevan las coordenadas definitivas', { skip: !hayMobile && 'rama sin mobile/' }, () => {
-  const dart = leer(path.join(RAIZ, 'mobile/lib/features/map/data/campus_map_demo_places.dart'));
+test('las 21 coordenadas corresponden 1:1 con el catálogo local de Sprint 2', { skip: !hayMobile && 'rama sin mobile/' }, async () => {
+  const { comprobarCorrespondencias } = await import('../../scripts/sincronizar-mapa-flutter.mjs');
+  assert.equal(comprobarCorrespondencias(), 21);
+  // La app no mantiene un segundo catálogo local: solo asocia coordenadas.
+  assert.equal(fs.existsSync(path.join(RAIZ, 'mobile/lib/features/map/data/campus_map_demo_places.dart')), false);
+  const asociacion = leer(path.join(RAIZ, 'mobile/lib/features/map/data/map_demo_coordinates.dart'));
+  assert.match(asociacion, /buildLocalSeedPlaces\(\)/);
+  assert.match(asociacion, /CampusMapViews\.fallbackCoordinates/);
+  // Las coordenadas que usa la app son exactamente las definitivas.
+  const vistas = leer(path.join(RAIZ, 'mobile/lib/features/map/data/campus_map_views.dart'));
   const coords = JSON.parse(leer(path.join(RAIZ, 'maps/data/map_coordinates.json')));
-  assert.equal((dart.match(/^  MapPlace\(/gm) || []).length, 21);
   for (const p of coords.places) {
-    const bloque = new RegExp(`qrCode: '${p.qr_code}',[\\s\\S]*?mapX: ([\\d.]+),\\s*mapY: ([\\d.]+),`).exec(dart);
-    assert.ok(bloque, p.qr_code);
-    assert.equal(+bloque[1], p.map_x);
-    assert.equal(+bloque[2], p.map_y);
+    const m = new RegExp(`'${p.qr_code}': <double>\\[([\\d.]+), ([\\d.]+)\\]`).exec(vistas);
+    assert.ok(m, p.qr_code);
+    assert.equal(+m[1], p.map_x);
+    assert.equal(+m[2], p.map_y);
   }
 });
 

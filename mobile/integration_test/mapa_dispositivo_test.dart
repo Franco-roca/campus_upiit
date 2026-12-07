@@ -5,7 +5,8 @@
 // No usa backend: sin .env real la app trabaja con datos de demostración.
 import 'package:campus_upiit_mobile/features/map/data/campus_map_views.dart';
 import 'package:campus_upiit_mobile/features/map/data/map_geometry.dart';
-import 'package:campus_upiit_mobile/features/map/data/campus_map_demo_places.dart';
+import 'package:campus_upiit_mobile/features/catalog/pages/place_detail_page.dart';
+import 'package:campus_upiit_mobile/features/map/data/map_demo_coordinates.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/campus_plan_viewer.dart';
 import 'package:campus_upiit_mobile/features/map/widgets/map_marker.dart';
 import 'package:campus_upiit_mobile/main.dart' as app;
@@ -13,6 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
+/// Los 21 lugares de demostración de Sprint 2 con las coordenadas del mapa.
+final _lugaresDemo = buildDemoPlacesWithMapCoordinates();
 
 final Finder _viewer = find.byKey(const ValueKey<String>('map-interactive-viewer'));
 Finder _marker(String qr) => find.byKey(ValueKey<String>('map-marker-$qr'));
@@ -42,7 +46,7 @@ Future<void> _elegirVista(WidgetTester t, String id) async {
 }
 
 Offset _puntaEsperada(WidgetTester t, String vista, String qr) {
-  final lugar = campusMapDemoPlaces.firstWhere((p) => p.qrCode == qr);
+  final lugar = _lugaresDemo.firstWhere((p) => p.qrCode == qr);
   final layout = PlanLayout.fit(
     t.getSize(_viewer),
     CampusMapViews.byId(vista)!.viewBox,
@@ -137,7 +141,7 @@ void main() {
       resultados['marcadores_${zona.targetViewId}'] = n;
       expect(n, esperados[zona.targetViewId], reason: zona.targetViewId);
       // Anclaje exacto de todos los marcadores de la vista
-      for (final p in campusMapDemoPlaces.where((p) => CampusMapViews.byId(zona.targetViewId)!.showsPlace(p.zone, p.floor))) {
+      for (final p in _lugaresDemo.where((p) => CampusMapViews.byId(zona.targetViewId)!.showsPlace(p.zone, p.floor))) {
         _cerca(_punta(t, p.qrCode), _puntaEsperada(t, zona.targetViewId, p.qrCode), p.qrCode);
       }
     }
@@ -148,11 +152,13 @@ void main() {
     final tamNormal = t.getSize(_marker('lobby'));
     await t.tap(_marker('lab-fisica'));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
-    expect(find.text('Laboratorio de física'), findsOneWidget);
-    await t.tapAt(const Offset(20, 120));
+    // Ficha compartida del catálogo (Sprint 2), sin "Ver en el mapa" desde el mapa.
+    expect(find.byType(PlaceDetailPage), findsOneWidget);
+    expect(find.text('Laboratorio de física'), findsWidgets);
+    expect(find.byKey(const ValueKey<String>('place-detail-open-map')), findsNothing);
+    await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsNothing);
+    expect(find.byType(PlaceDetailPage), findsNothing);
 
     // Zoom, pellizco y desplazamiento, con resumen de tiempos de cuadro
     await binding.traceAction(() async {
@@ -249,7 +255,7 @@ void main() {
         expect(barra.inflate(0.5).contains(r.topLeft) && barra.inflate(0.5).contains(r.bottomRight), isTrue, reason: '$k no recortado ($vista)');
         expect(r.shortestSide, greaterThanOrEqualTo(39.5), reason: '$k área táctil ($vista)');
       }
-      for (final p in campusMapDemoPlaces.where((p) => CampusMapViews.byId(vista)!.showsPlace(p.zone, p.floor))) {
+      for (final p in _lugaresDemo.where((p) => CampusMapViews.byId(vista)!.showsPlace(p.zone, p.floor))) {
         _cerca(_punta(t, p.qrCode), _puntaEsperada(t, vista, p.qrCode), '${p.qrCode} en horizontal');
       }
     }
@@ -257,8 +263,8 @@ void main() {
     resultados['escala_marcador_patio_horizontal'] = double.parse(t.widget<MapMarker>(pequeno).scale.toStringAsFixed(2));
     await t.tap(_marker('salones'));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('map-place-preview')), findsOneWidget);
-    await t.tapAt(Offset(pantalla.width / 2, 40));
+    expect(find.byType(PlaceDetailPage), findsOneWidget);
+    await t.pageBack();
     await t.pumpAndSettle();
     await SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.portraitUp]);
     for (var i = 0; i < 100 && t.view.physicalSize.width > t.view.physicalSize.height; i++) {

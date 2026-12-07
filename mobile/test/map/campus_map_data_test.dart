@@ -1,11 +1,15 @@
 import 'dart:ui';
 
-import 'package:campus_upiit_mobile/features/map/data/campus_map_demo_places.dart';
+import 'package:campus_upiit_mobile/features/catalog/data/local_seed_places.dart';
+import 'package:campus_upiit_mobile/features/catalog/models/place.dart';
+import 'package:campus_upiit_mobile/features/catalog/services/places_controller.dart';
 import 'package:campus_upiit_mobile/features/map/data/campus_map_views.dart';
+import 'package:campus_upiit_mobile/features/map/data/map_demo_coordinates.dart';
 import 'package:campus_upiit_mobile/features/map/data/map_geometry.dart';
-import 'package:campus_upiit_mobile/features/map/data/map_place.dart';
-import 'package:campus_upiit_mobile/features/map/data/map_places_source.dart';
+import 'package:campus_upiit_mobile/features/map/data/place_map_extension.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'map_test_helpers.dart';
 
 void main() {
   group('Configuración de las cinco vistas', () {
@@ -56,32 +60,67 @@ void main() {
     });
   });
 
-  group('Lugares de demostración', () {
-    test('21 lugares con distribución 7 / 6 / 3 / 5 y coordenadas definitivas', () {
-      expect(campusMapDemoPlaces.length, 21);
-      expect(campusMapDemoPlaces.map((p) => p.qrCode).toSet().length, 21);
-      int count(String id) => campusMapDemoPlaces
+  group('Coordenadas de demostración sobre el catálogo de Sprint 2', () {
+    test('21 correspondencias por qr_code, 7 / 6 / 3 / 5 y coordenadas definitivas', () {
+      final locales = buildLocalSeedPlaces();
+      final enriquecidos = buildDemoPlacesWithMapCoordinates();
+      expect(enriquecidos.length, 21);
+      expect(enriquecidos.map((p) => p.qrCode).toSet().length, 21);
+      expect(CampusMapViews.fallbackCoordinates.keys.toSet(), enriquecidos.map((p) => p.qrCode).toSet());
+      int count(String id) => enriquecidos
           .where((p) => CampusMapViews.byId(id)!.showsPlace(p.zone, p.floor))
           .length;
       expect(
         <int>[count('planta_baja'), count('planta_alta'), count('exterior'), count('patio_maniobras')],
         <int>[7, 6, 3, 5],
       );
-      for (final place in campusMapDemoPlaces) {
-        expect(place.hasValidPosition, isTrue, reason: place.qrCode);
-        expect(place.id.startsWith('demo-'), isTrue);
-        expect(CampusMapViews.fallbackCoordinates[place.qrCode], <double>[place.mapX!, place.mapY!]);
+      for (var i = 0; i < locales.length; i++) {
+        final antes = locales[i];
+        final despues = enriquecidos[i];
+        // Se conservan los identificadores y demás campos de Sprint 2.
+        expect(despues.id, antes.id);
+        expect(despues.id.startsWith('local-place-'), isTrue);
+        expect(despues.name, antes.name);
+        expect(despues.description, antes.description);
+        expect(despues.category, antes.category);
+        expect(despues.zone, antes.zone);
+        expect(despues.building, antes.building);
+        expect(despues.floor, antes.floor);
+        expect(despues.active, antes.active);
+        expect(despues.imageUrl, antes.imageUrl);
+        expect(despues.modelUrl, antes.modelUrl);
+        // Solo se añaden map_x/map_y, las definitivas.
+        expect(antes.mapX, isNull);
+        expect(<double>[despues.mapX!, despues.mapY!], CampusMapViews.fallbackCoordinates[despues.qrCode]);
+        expect(despues.canShowOnMap, isTrue, reason: despues.qrCode);
       }
-      final fisica = campusMapDemoPlaces.firstWhere((p) => p.qrCode == 'lab-fisica');
+      final fisica = enriquecidos.firstWhere((p) => p.qrCode == 'lab-fisica');
       expect(fisica.mapX, 0.574295);
       expect(fisica.mapY, 0.526728);
     });
 
-    test('sin Supabase configurado la fuente es la de demostración', () async {
-      final source = MapPlacesSource.forCurrentEnvironment();
-      expect(source, isA<DemoMapPlacesSource>());
-      expect(source.isDemo, isTrue);
-      expect((await source.loadActivePlaces()).length, 21);
+    test('falla ante qr_code repetidos o coordenadas sin lugar', () {
+      final uno = testPlace('a');
+      expect(() => withDemoMapCoordinates(<Place>[uno, uno], coordinates: const <String, List<double>>{}), throwsStateError);
+      expect(
+        () => withDemoMapCoordinates(<Place>[uno], coordinates: const <String, List<double>>{'no-existe': <double>[0.1, 0.1]}),
+        throwsStateError,
+      );
+      // Sin coordenada para un lugar: se conserva tal cual (no se inventa).
+      final sin = withDemoMapCoordinates(<Place>[testPlace('b', x: null, y: null)], coordinates: const <String, List<double>>{});
+      expect(sin.single.mapX, isNull);
+    });
+
+    test('solo el modo demostración usa las coordenadas locales', () async {
+      // El controlador real de Sprint 2 consulta localSeed únicamente sin conexión.
+      final demo = PlacesController(localSeed: buildDemoPlacesWithMapCoordinates);
+      await demo.refresh();
+      expect(demo.places.length, 21);
+      expect(demo.places.every((p) => p.hasValidMapPosition), isTrue);
+      // En modo conectado (simulado) los lugares sin coordenadas siguen sin ellas.
+      final conectado = FakePlacesController(places: <Place>[testPlace('real', x: null, y: null)]);
+      expect(conectado.places.single.hasValidMapPosition, isFalse);
+      expect(conectado.places.single.canShowOnMap, isFalse);
     });
   });
 
@@ -118,30 +157,33 @@ void main() {
     });
   });
 
-  group('MapPlace desde public.places', () {
-    test('tolera NULL y detecta coordenadas inválidas', () {
-      final nulo = MapPlace.fromMap(<String, dynamic>{
+  group('Extensión del mapa sobre Place', () {
+    test('valida coordenadas y asocia la vista', () {
+      final nulo = Place.fromMap(<String, dynamic>{
         'id': 'u1', 'name': '  ', 'category': null, 'qr_code': 'x', 'zone': 'exterior',
         'building': '', 'floor': null, 'map_x': null, 'map_y': 0.3, 'active': true,
       });
       expect(nulo.name, 'Lugar sin nombre');
-      expect(nulo.building, isNull);
-      expect(nulo.hasValidPosition, isFalse);
-      expect(nulo.categoryLabel, 'Sin categoría');
+      expect(nulo.hasValidMapPosition, isFalse);
+      expect(nulo.mapView!.id, 'exterior');
+      expect(nulo.canShowOnMap, isFalse);
       for (final bad in <List<num>>[<num>[-0.01, 0.5], <num>[0.5, 1.2], <num>[double.nan, 0.5]]) {
-        final p = MapPlace.fromMap(<String, dynamic>{'id': 'b', 'map_x': bad[0], 'map_y': bad[1]});
-        expect(p.hasValidPosition, isFalse);
+        final p = Place.fromMap(<String, dynamic>{'id': 'b', 'map_x': bad[0], 'map_y': bad[1]});
+        expect(p.hasValidMapPosition, isFalse);
       }
-      final ok = MapPlace.fromMap(<String, dynamic>{
+      final inactivo = Place.fromMap(<String, dynamic>{
         'id': 'u2', 'name': 'Lobby', 'category': 'area_comun', 'qr_code': 'lobby',
         'zone': 'edificio_principal', 'building': 'principal', 'floor': 0,
         'map_x': 0, 'map_y': 1, 'active': false,
       });
-      expect(ok.hasValidPosition, isTrue);
-      expect(ok.mapX, 0.0);
-      expect(ok.active, isFalse);
-      expect(ok.categoryLabel, 'Área común');
-      expect(ok.locationLabel, 'Edificio principal · planta baja');
+      expect(inactivo.hasValidMapPosition, isTrue);
+      expect(inactivo.mapView, isNull, reason: 'inactivo');
+      expect(inactivo.canShowOnMap, isFalse);
+      final sinPlano = testPlace('s', zone: 'otra', floor: null);
+      expect(sinPlano.mapView, isNull);
+      final general = CampusMapViews.byId(CampusMapViews.generalId)!;
+      expect(placesForView(<Place>[testPlace('pb')], general), isEmpty);
+      expect(placesForView(<Place>[testPlace('pb'), testPlace('pa', floor: 1), inactivo], CampusMapViews.byId('planta_baja')!).map((p) => p.qrCode), <String>['pb']);
     });
   });
 }

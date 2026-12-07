@@ -1,46 +1,56 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/config/supabase_initializer.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../catalog/models/place.dart';
+import '../../catalog/pages/place_detail_page.dart';
+import '../../catalog/services/places_controller.dart';
 import '../data/campus_map_views.dart';
-import '../data/map_place.dart';
-import '../data/map_places_source.dart';
 import '../state/campus_map_controller.dart';
 import '../widgets/campus_plan_viewer.dart';
 import '../widgets/map_status_bar.dart';
 import '../widgets/map_view_selector.dart';
-import '../widgets/place_preview_sheet.dart';
 
-/// Acción al seleccionar un lugar. Por defecto abre la ficha provisional;
-/// después se conectará la ficha compartida del catálogo.
+/// Acción al seleccionar un lugar. Por defecto abre la ficha compartida
+/// ([PlaceDetailPage]) sin la acción "Ver en el mapa".
 typedef MapPlaceSelectedCallback = void Function(
   BuildContext context,
-  MapPlace place,
+  Place place,
   bool isDemo,
 );
 
-/// Plano interactivo del campus (Sprint 3), dentro de la pestaña Mapa de AppShell.
+/// Plano interactivo del campus (Sprint 3), en la pestaña Mapa de AppShell y en
+/// la pantalla "Ver en el mapa".
 ///
 /// Cinco vistas: mapa general (inicial, solo navegación), planta baja, planta
-/// alta, zona exterior y patio de maniobras. Los lugares llegan de
-/// [MapPlacesSource]: demostración sin `.env`, Supabase con `.env`.
-/// AppShell lo mantiene vivo en un IndexedStack, así que la vista seleccionada
-/// se conserva al cambiar de pestaña.
+/// alta, zona exterior y patio de maniobras. Los lugares vienen del
+/// [PlacesController] compartido (la misma instancia de Explorar y Perfil): el
+/// mapa no consulta Supabase por su cuenta. AppShell lo mantiene vivo en un
+/// IndexedStack, así que la vista se conserva al cambiar de pestaña.
 class CampusMapSlot extends StatefulWidget {
   const CampusMapSlot({
     super.key,
-    this.source,
+    required this.placesController,
+    this.focusPlace,
     this.onPlaceSelected,
     this.planBuilder,
+    this.isDemo,
   });
 
-  /// Fuente de lugares; si es null se elige según el entorno.
-  final MapPlacesSource? source;
+  /// Controlador compartido del catálogo (no se libera al desmontar el mapa).
+  final PlacesController placesController;
 
-  /// Acción al tocar un marcador; si es null se abre la ficha provisional.
+  /// Lugar a enfocar al abrir (pantalla "Ver en el mapa").
+  final Place? focusPlace;
+
+  /// Acción al tocar un marcador; si es null se abre la ficha compartida.
   final MapPlaceSelectedCallback? onPlaceSelected;
 
   /// Dibujo del plano; si es null se usa el SVG de assets/maps/ (útil en pruebas).
   final MapPlanBuilder? planBuilder;
+
+  /// Modo demostración; si es null se deduce de [SupabaseInitializer].
+  final bool? isDemo;
 
   @override
   State<CampusMapSlot> createState() => _CampusMapSlotState();
@@ -53,27 +63,48 @@ class _CampusMapSlotState extends State<CampusMapSlot> {
   static const Color planPaper = Color(0xFFFFFFFF);
 
   late final CampusMapController _controller = CampusMapController(
-    source: widget.source ?? MapPlacesSource.forCurrentEnvironment(),
+    places: widget.placesController,
+    isDemo: widget.isDemo ?? !SupabaseInitializer.isReady,
   );
 
   @override
   void initState() {
     super.initState();
-    _controller.load();
+    final foco = widget.focusPlace;
+    if (foco != null) _controller.focusOn(foco);
+  }
+
+  @override
+  void didUpdateWidget(CampusMapSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Si se reutiliza el mapa con otro lugar a enfocar, se vuelve a enfocar.
+    final foco = widget.focusPlace;
+    if (foco != null && foco.id != oldWidget.focusPlace?.id) {
+      _controller.focusOn(foco);
+    }
   }
 
   @override
   void dispose() {
+    // Solo el estado visual: el PlacesController compartido sigue vivo.
     _controller.dispose();
     super.dispose();
   }
 
-  void _onPlaceTap(MapPlace place) {
+  void _onPlaceTap(Place place) {
     _controller.selectPlace(place);
-    final handler = widget.onPlaceSelected ??
-        (BuildContext ctx, MapPlace p, bool demo) =>
-            showPlacePreviewSheet(ctx, p, isDemo: demo);
-    handler(context, place, _controller.isDemo);
+    final handler = widget.onPlaceSelected;
+    if (handler != null) {
+      handler(context, place, _controller.isDemo);
+      return;
+    }
+    // Ficha compartida del catálogo; sin "Ver en el mapa" porque ya estamos en él.
+    PlaceDetailPage.open(
+      context,
+      controller: widget.placesController,
+      place: place,
+      showMapAction: false,
+    );
   }
 
   @override
@@ -94,7 +125,7 @@ class _CampusMapSlotState extends State<CampusMapSlot> {
               onSelected: _controller.selectView,
             ),
             Divider(height: 1, color: palette.border),
-            MapStatusBar(controller: _controller, onRetry: _controller.load),
+            MapStatusBar(controller: _controller, onRetry: _controller.retry),
             Expanded(
               child: Padding(
                 padding: shortScreen
@@ -122,6 +153,8 @@ class _CampusMapSlotState extends State<CampusMapSlot> {
                       planBuilder: widget.planBuilder,
                       markersVisible: _controller.markersVisible,
                       onToggleMarkers: _controller.toggleMarkers,
+                      focusPlaceId: _controller.focusPlaceId,
+                      focusToken: _controller.focusToken,
                     ),
                   ),
                 ),

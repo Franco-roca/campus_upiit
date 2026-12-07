@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../data/map_place.dart';
+import '../../catalog/models/place.dart';
 import '../state/campus_map_controller.dart';
 
-/// Franja de estado sobre el plano: carga, error con reintento, lista vacía,
-/// aviso de datos de demostración y lugares sin ubicación en el plano.
+/// Franja de estado sobre el plano: carga, error con reintento, datos
+/// posiblemente desactualizados, lista vacía, aviso de datos de demostración y
+/// lugares sin ubicación en el plano.
 class MapStatusBar extends StatelessWidget {
   const MapStatusBar({super.key, required this.controller, required this.onRetry});
 
@@ -18,9 +19,11 @@ class MapStatusBar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final small = textTheme.bodySmall?.copyWith(color: palette.textSecondary);
 
-    if (controller.status == MapLoadStatus.error) {
+    final estado = controller.status;
+    if (estado == MapLoadStatus.error || estado == MapLoadStatus.stale) {
+      final desactualizado = estado == MapLoadStatus.stale;
       return Container(
-        key: const ValueKey<String>('map-status-error'),
+        key: ValueKey<String>(desactualizado ? 'map-status-stale' : 'map-status-error'),
         margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
         padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
         decoration: BoxDecoration(
@@ -33,7 +36,11 @@ class MapStatusBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                controller.errorMessage ?? 'No se pudieron cargar los lugares.',
+                desactualizado
+                    ? 'No se pudo actualizar la información. Los lugares mostrados podrían estar desactualizados.'
+                    : controller.errorMessage ?? 'No se pudieron cargar los lugares.',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.bodySmall?.copyWith(color: palette.dangerText),
               ),
             ),
@@ -136,7 +143,7 @@ class MapStatusBar extends StatelessWidget {
     );
   }
 
-  void _showUnplaced(BuildContext context, List<MapPlace> places) {
+  void _showUnplaced(BuildContext context, List<Place> places) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

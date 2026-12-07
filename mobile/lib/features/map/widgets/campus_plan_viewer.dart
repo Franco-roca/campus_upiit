@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../catalog/models/place.dart';
 import '../data/campus_map_views.dart';
 import '../data/map_geometry.dart';
-import '../data/map_place.dart';
 import 'map_marker.dart';
 import 'map_zoom_controls.dart';
 
@@ -29,12 +29,36 @@ class CampusPlanViewer extends StatefulWidget {
     this.planBuilder,
     this.markersVisible = true,
     this.onToggleMarkers,
+    this.focusPlaceId,
+    this.focusToken = 0,
   });
 
   static const double minScale = 1;
   static const double maxScale = 8;
   static const double zoomStep = 1.6;
   static const double padding = 12;
+
+  /// Zoom inicial al enfocar un lugar ("Ver en el mapa").
+  static const double focusScale = 2.5;
+
+  /// Matriz que amplía a [focusScale] y coloca [punto] (coordenadas del área
+  /// sin zoom) cerca del centro. La traslación se limita al plano, de modo que
+  /// el punto siempre queda dentro del área visible aunque esté en un borde.
+  static Matrix4 focusMatrix(Size viewport, Offset punto, {double scale = focusScale}) {
+    final s = scale.clamp(minScale, maxScale).toDouble();
+    final tx = (viewport.width / 2 - s * punto.dx)
+        .clamp(viewport.width * (1 - s), 0.0)
+        .toDouble();
+    // Algo por debajo del centro para dejar sitio al pin, que crece hacia arriba.
+    final ty = (viewport.height * 0.58 - s * punto.dy)
+        .clamp(viewport.height * (1 - s), 0.0)
+        .toDouble();
+    return Matrix4.identity()
+      ..setEntry(0, 0, s)
+      ..setEntry(1, 1, s)
+      ..setEntry(0, 3, tx)
+      ..setEntry(1, 3, ty);
+  }
 
   /// Con poca altura y mucho ancho (teléfono en horizontal) los controles van
   /// en una columna a la derecha para dejar más alto al plano.
@@ -51,10 +75,10 @@ class CampusPlanViewer extends StatefulWidget {
   }
 
   final CampusMapView view;
-  final List<MapPlace> places;
+  final List<Place> places;
   final String? selectedPlaceId;
   final Color markerColor;
-  final ValueChanged<MapPlace> onPlaceTap;
+  final ValueChanged<Place> onPlaceTap;
   final ValueChanged<CampusMapHotspot> onHotspotTap;
   final MapPlanBuilder? planBuilder;
 
@@ -63,6 +87,10 @@ class CampusPlanViewer extends StatefulWidget {
 
   /// Si es null no se muestra el control (mapa general).
   final VoidCallback? onToggleMarkers;
+
+  /// Lugar a enfocar; se aplica cada vez que cambia [focusToken].
+  final String? focusPlaceId;
+  final int focusToken;
 
   static Widget svgPlanBuilder(BuildContext context, CampusMapView view) {
     return SvgPicture.asset(
@@ -79,6 +107,9 @@ class CampusPlanViewer extends StatefulWidget {
 
 class _CampusPlanViewerState extends State<CampusPlanViewer> {
   final TransformationController _transform = TransformationController();
+
+  /// Último [CampusPlanViewer.focusToken] aplicado.
+  int _focusAplicado = 0;
 
   @override
   void initState() {
@@ -173,8 +204,9 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
         );
         final matrix = _transform.value;
         final markerScale = CampusPlanViewer.markerScaleFor(layout.canvas.size);
+        _programarEnfoque(viewport, layout);
         // El seleccionado se dibuja al final para quedar encima.
-        final ordered = <MapPlace>[
+        final ordered = <Place>[
           ...widget.places.where((p) => p.id != widget.selectedPlaceId),
           ...widget.places.where((p) => p.id == widget.selectedPlaceId),
         ];
@@ -229,7 +261,27 @@ class _CampusPlanViewerState extends State<CampusPlanViewer> {
     );
   }
 
-  Widget _marker(MapPlace place, PlanLayout layout, Matrix4 matrix, double markerScale) {
+  /// Aplica el enfoque pendiente cuando ya se conoce el tamaño del área.
+  void _programarEnfoque(Size viewport, PlanLayout layout) {
+    final token = widget.focusToken;
+    final id = widget.focusPlaceId;
+    if (token == _focusAplicado || id == null || viewport.isEmpty) return;
+    Place? lugar;
+    for (final p in widget.places) {
+      if (p.id == id) lugar = p;
+    }
+    if (lugar == null) return;
+    final destino = CampusPlanViewer.focusMatrix(
+      viewport,
+      layout.project(lugar.mapX!, lugar.mapY!),
+    );
+    _focusAplicado = token;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _transform.value = destino;
+    });
+  }
+
+  Widget _marker(Place place, PlanLayout layout, Matrix4 matrix, double markerScale) {
     final selected = place.id == widget.selectedPlaceId;
     final tip = MatrixUtils.transformPoint(
       matrix,

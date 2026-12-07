@@ -1,104 +1,103 @@
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../catalog/models/place.dart';
+import '../../catalog/services/places_controller.dart';
 import '../data/campus_map_views.dart';
-import '../data/map_place.dart';
-import '../data/map_places_source.dart';
+import '../data/place_map_extension.dart';
 
-enum MapLoadStatus { loading, ready, error }
+/// Estado de los datos tal como lo presenta el mapa.
+enum MapLoadStatus {
+  /// Aún no hay datos.
+  loading,
 
-/// Estado del mapa: vista seleccionada, lugares cargados y lugar seleccionado.
+  /// Datos cargados.
+  ready,
+
+  /// Falló la última actualización y se muestran los datos anteriores.
+  stale,
+
+  /// Falló la carga y no hay datos que mostrar.
+  error,
+}
+
+/// Estado VISUAL del mapa: vista, lugar seleccionado, visibilidad de marcadores
+/// y enfoque.
 ///
-/// No registra visitas ni guarda favoritos: esas acciones pertenecen a la ficha
-/// compartida y a los módulos de Franco y Sprint 2.
+/// Los lugares, su carga, errores, reintentos y la actualización en tiempo real
+/// pertenecen al [PlacesController] compartido de Sprint 2 (la misma instancia
+/// que usan Explorar y Perfil). Este controlador solo lo escucha: nunca lo crea,
+/// reinicia ni libera.
 class CampusMapController extends ChangeNotifier {
   CampusMapController({
-    required this.source,
+    required this.places,
+    required this.isDemo,
     String initialViewId = CampusMapViews.generalId,
   }) : _viewId = CampusMapViews.byId(initialViewId) == null
             ? CampusMapViews.generalId
-            : initialViewId;
+            : initialViewId {
+    places.addListener(_onPlacesChanged);
+  }
 
-  /// Fuente de lugares (demostración o Supabase).
-  final MapPlacesSource source;
+  /// Fuente única de lugares (compartida; no se libera aquí).
+  final PlacesController places;
+
+  /// `true` sin `.env` real (catálogo local de Sprint 2 + coordenadas locales).
+  final bool isDemo;
+
   String _viewId;
-  MapLoadStatus _status = MapLoadStatus.loading;
-  String? _errorMessage;
-  List<MapPlace> _places = const <MapPlace>[];
   String? _selectedPlaceId;
   bool _markersVisible = true;
+  int _focusToken = 0;
+  String? _focusPlaceId;
   bool _disposed = false;
 
-  bool get isDemo => source.isDemo;
-  MapLoadStatus get status => _status;
-  String? get errorMessage => _errorMessage;
-  List<MapPlace> get places => _places;
+  CampusMapView get view => CampusMapViews.byId(_viewId)!;
 
   /// Solo afecta a la presentación: no cambia datos, coordenadas ni posiciones.
   bool get markersVisible => _markersVisible;
 
-  CampusMapView get view => CampusMapViews.byId(_viewId)!;
+  /// Cambia cada vez que se pide enfocar un lugar (lo consume el visor).
+  int get focusToken => _focusToken;
+  String? get focusPlaceId => _focusPlaceId;
+
+  String? get errorMessage => places.errorMessage;
+
+  MapLoadStatus get status {
+    final hayDatos = places.places.isNotEmpty;
+    if (places.errorMessage != null) {
+      return hayDatos ? MapLoadStatus.stale : MapLoadStatus.error;
+    }
+    if (!places.hasLoaded || (places.isLoading && !hayDatos)) {
+      return MapLoadStatus.loading;
+    }
+    return MapLoadStatus.ready;
+  }
 
   /// Lugares activos de la vista actual (ninguno en el mapa general).
-  List<MapPlace> get placesInView => view.navigationOnly
-      ? const <MapPlace>[]
-      : _places
-          .where((place) => view.showsPlace(place.zone, place.floor))
-          .toList(growable: false);
+  List<Place> get placesInView => placesForView(places.places, view);
 
   /// Lugares de la vista actual con coordenadas válidas: se dibujan.
-  List<MapPlace> get placedInView => placesInView
-      .where((place) => place.hasValidPosition)
+  List<Place> get placedInView => placesInView
+      .where((place) => place.hasValidMapPosition)
       .toList(growable: false);
 
   /// Lugares de la vista actual sin coordenadas válidas: se listan aparte.
-  List<MapPlace> get unplacedInView => placesInView
-      .where((place) => !place.hasValidPosition)
+  List<Place> get unplacedInView => placesInView
+      .where((place) => !place.hasValidMapPosition)
       .toList(growable: false);
 
   /// Lugares activos cuya zona/planta no corresponde a ningún plano.
-  List<MapPlace> get placesWithoutPlan => _places
-      .where((place) => CampusMapViews.forPlace(place.zone, place.floor) == null)
+  List<Place> get placesWithoutPlan => places.places
+      .where((place) => place.active && place.mapView == null)
       .toList(growable: false);
 
-  MapPlace? get selectedPlace {
-    for (final place in _places) {
-      if (place.id == _selectedPlaceId) return place;
-    }
-    return null;
+  Place? get selectedPlace {
+    final id = _selectedPlaceId;
+    return id == null ? null : places.findById(id);
   }
 
-  Future<void> load() async {
-    _status = MapLoadStatus.loading;
-    _errorMessage = null;
-    _notify();
-    try {
-      final loaded = await source.loadActivePlaces();
-      // Defensa adicional: el mapa nunca muestra lugares inactivos.
-      _places = loaded.where((place) => place.active).toList(growable: false);
-      _status = MapLoadStatus.ready;
-      if (selectedPlace == null) _selectedPlaceId = null;
-    } on PostgrestException catch (error) {
-      _fail(
-        error.code == '42501'
-            ? 'No tienes permisos para consultar los lugares del campus.'
-            : 'No se pudieron cargar los lugares desde Supabase.',
-      );
-    } catch (_) {
-      _fail('Error de conexión al consultar los lugares del campus.');
-    } finally {
-      _notify();
-    }
-  }
-
-  /// Nunca se sustituyen los datos por los locales: se vacía la lista y se
-  /// muestra el error con opción de reintentar.
-  void _fail(String message) {
-    _places = const <MapPlace>[];
-    _selectedPlaceId = null;
-    _status = MapLoadStatus.error;
-    _errorMessage = message;
-  }
+  /// Reintento delegado al controlador compartido.
+  Future<void> retry() => places.refresh();
 
   void selectView(String viewId) {
     if (viewId == _viewId || CampusMapViews.byId(viewId) == null) return;
@@ -110,15 +109,38 @@ class CampusMapController extends ChangeNotifier {
     _notify();
   }
 
+  void selectPlace(Place? place) {
+    final id = place?.id;
+    if (id == _selectedPlaceId) return;
+    _selectedPlaceId = id;
+    _notify();
+  }
+
   void toggleMarkers() {
     _markersVisible = !_markersVisible;
     _notify();
   }
 
-  void selectPlace(MapPlace? place) {
-    final id = place?.id;
-    if (id == _selectedPlaceId) return;
-    _selectedPlaceId = id;
+  /// Abre el plano del lugar, lo selecciona, muestra los marcadores y pide al
+  /// visor que lo enfoque. Devuelve `false` si el lugar no puede ubicarse.
+  bool focusOn(Place place) {
+    final destino = place.mapView;
+    if (destino == null || !place.hasValidMapPosition) return false;
+    _viewId = destino.id;
+    _selectedPlaceId = place.id;
+    _markersVisible = true;
+    _focusPlaceId = place.id;
+    _focusToken++;
+    _notify();
+    return true;
+  }
+
+  void _onPlacesChanged() {
+    // Si el lugar seleccionado desaparece (p. ej. se desactivó), se deselecciona.
+    final id = _selectedPlaceId;
+    if (id != null && places.findById(id) == null && places.hasLoaded) {
+      _selectedPlaceId = null;
+    }
     _notify();
   }
 
@@ -129,6 +151,7 @@ class CampusMapController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    places.removeListener(_onPlacesChanged);
     super.dispose();
   }
 }

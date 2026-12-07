@@ -6,8 +6,12 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/pages/auth_gate.dart';
 import 'features/auth/services/auth_controller.dart';
+import 'features/catalog/pages/place_detail_page.dart';
 import 'features/catalog/services/places_controller.dart';
 import 'features/events/services/events_controller.dart';
+import 'features/map/data/map_demo_coordinates.dart';
+import 'features/map/data/place_map_extension.dart';
+import 'features/map/pages/campus_map_focus_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +28,14 @@ Future<void> main() async {
     preferences: preferencesController,
   );
 
-  final placesController = PlacesController();
+  // Sprint 3: el catálogo local (solo modo demostración) incluye las
+  // coordenadas definitivas del mapa, asociadas por qr_code.
+  final placesController = PlacesController(
+    localSeed: buildDemoPlacesWithMapCoordinates,
+  );
+  // Sprint 3: acción "Ver en el mapa" de la ficha compartida.
+  PlaceDetailPage.mapLauncher = CampusMapFocusPage.open;
+  PlaceDetailPage.canShowOnMap = (place) => place.canShowOnMap;
 
   runApp(
     CampusUpiitApp(

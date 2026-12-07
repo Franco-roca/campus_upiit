@@ -221,7 +221,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               eventsController: widget.eventsController,
               placesController: widget.placesController,
             ),
-            const CampusMapSlot(),
+            CampusMapSlot(placesController: widget.placesController),
             ProfilePage(
               authController: widget.authController,
               preferencesController: widget.preferencesController,

@@ -69,7 +69,7 @@ La configuración de cada vista (SVG, zona, planta, viewBox, origen, escala y lu
 | `flutter/campus_map_views.dart` | La misma configuración como constantes Dart, lista para copiar a `mobile/lib/features/map/data/` |
 | `../scripts/generar-svg-flutter.mjs` | Generador reproducible de `flutter/` a partir de `svg/` y `data/` (`--comprobar` verifica que esté al día) |
 | `../scripts/extraer-metricas-roboto.mjs`, `../scripts/datos/roboto-metricas.json` | Anchos de Roboto y caracteres sin glifo, para colocar las figuras que sustituyen a ▸ ↑ ↓ ↕ |
-| `../scripts/sincronizar-mapa-flutter.mjs` | Copia `flutter/svg/` y `campus_map_views.dart` a `mobile/` y genera los 21 lugares de demostración (`--comprobar` verifica la sincronización) |
+| `../scripts/sincronizar-mapa-flutter.mjs` | Copia `flutter/svg/` y `campus_map_views.dart` a `mobile/` y comprueba que las 21 coordenadas corresponden 1:1, por `qr_code`, con el catálogo local de Sprint 2 (`--comprobar` verifica la sincronización) |
 | `comparar-flutter.html`, `comparar-flutter.js` | Comparación visual píxel a píxel entre originales y derivados (http://127.0.0.1:8080/comparar-flutter.html) |
 | `../tests/maps/svg-flutter.test.mjs` | Pruebas de los derivados y de la configuración |
 
@@ -617,6 +617,8 @@ Patio y general ya eran compatibles: su derivado solo añade la cabecera "DERIVA
 ### Estrategia de integración con CampusMapSlot
 
 **Estado (2026-12-07): implementado** en la rama `sprint-3-integracion-flutter`, en `mobile/lib/features/map/` (`data/`, `state/`, `widgets/`, `pages/`), con pruebas en `mobile/test/map/`. Los recursos se copian con `node scripts/sincronizar-mapa-flutter.mjs`. Los controles de zoom van en una franja bajo el plano, o en una columna lateral en áreas bajas y anchas, nunca encima del plano. La ficha es provisional y las visitas, favoritos y AR quedan para los módulos correspondientes. Los pasos siguientes describen el diseño aplicado.
+
+**Actualización (2026-12-07): integración con el catálogo de Sprint 2.** El mapa usa el modelo `Place` y la misma instancia de `PlacesController` que Explorar y Perfil (sin segunda fuente ni segundo canal Realtime). `CampusMapController` guarda solo el estado visual. En modo demostración, `map_demo_coordinates.dart` añade las coordenadas definitivas a los 21 lugares locales de Sprint 2 por `qr_code`, conservando sus ids. En modo conectado solo se usan las coordenadas de Supabase. Al tocar un marcador se abre la ficha compartida `PlaceDetailPage` (favoritos incluidos, sin "Ver en el mapa"). La ficha del catálogo ofrece "Ver en el mapa" (`CampusMapFocusPage`) si el lugar está activo, tiene coordenadas válidas y pertenece a uno de los cuatro planos. Se eliminaron `MapPlace`, `MapPlacesSource`, la ficha provisional y los lugares de demostración generados.
 
 **Pantallas compactas y Android (2026-12-07):**
 
