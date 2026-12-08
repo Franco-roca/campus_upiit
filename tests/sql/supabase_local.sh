@@ -3,12 +3,13 @@
 # Supabase LOCAL y aislado para probar register_visit. Nunca se vincula a un
 # proyecto remoto (sin `supabase link` ni `db push`).
 #
-# Uso: tests/sql/supabase_local.sh start|test|api|flutter|renovacion|status|stop|reset
+# Uso: tests/sql/supabase_local.sh start|test|api|flutter|renovacion|datos|limpiar-datos|status|stop|reset
 #   start   prepara el directorio de trabajo y levanta los servicios minimos
 #   test    ejecuta tests/10_register_visit.sh y tests/11_admin_visit_stats.sql en el contenedor
 #   api     register_visit y admin_visit_stats por PostgREST (tests/sql/api_*.mjs)
 #   flutter SupabaseVisitRepository y StatsController reales (mobile y web, *_local_integration_test.dart)
 #   renovacion  renovacion real del token con jwt_expiry de 40 s (se restaura 3600 al salir)
+#   datos   datos ficticios de la prueba integral (tests/sql/datos_integracion.mjs); limpiar-datos los borra
 #   stop    detiene los contenedores y conserva el volumen
 #   reset   detiene y BORRA el volumen de este proyecto (solo campus_upiit)
 #
@@ -99,6 +100,13 @@ case "${1:-}" in
     reiniciar
     eval "$("${CLI[@]}" status --workdir "$WD" -o env | grep -E '^(API_URL|ANON_KEY)=')"
     (cd "$RAIZ/mobile" && CAMPUS_SB_API_URL=$API_URL CAMPUS_SB_ANON_KEY=$ANON_KEY CAMPUS_SB_JWT_CORTO=1       flutter test test/visits/supabase_token_renewal_test.dart)
+    ;;
+  datos|limpiar-datos)
+    # Datos ficticios para la prueba integral (catalogo, usuarios, eventos y modelo 3D).
+    contenedor_local
+    eval "$("${CLI[@]}" status --workdir "$WD" -o env | grep -E '^(API_URL|ANON_KEY)=')"
+    accion=cargar; [ "$1" = limpiar-datos ] && accion=limpiar
+    API_URL=$API_URL ANON_KEY=$ANON_KEY DB_CONTAINER=$DB node "$RAIZ/tests/sql/datos_integracion.mjs" $accion
     ;;
   status) "${CLI[@]}" status --workdir "$WD" ;;
   stop)   "${CLI[@]}" stop --workdir "$WD" ;;

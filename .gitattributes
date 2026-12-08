@@ -1,2 +1,4 @@
 # Generado por maps/editor-nucleo.js; tests/maps/coordenadas.test.mjs lo compara byte a byte.
 maps/exports/update_map_coordinates.sql text eol=lf
+# Scripts de shell: LF siempre (se ejecutan con bash dentro de contenedores Linux).
+*.sh text eol=lf
