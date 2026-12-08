@@ -22,7 +22,7 @@ infraestructura existente sin duplicarla.
 | Integración con el catálogo de Sprint 2 | Implementada: un solo `Place`, un solo `PlacesController`, una sola ficha (`PlaceDetailPage`) y favoritos compartidos |
 | Escáner QR | Implementado y probado con pruebas automatizadas y en Chrome con **cámara simulada**. **Pendiente de validación física en Android** |
 | Códigos QR imprimibles | Generador reproducible con verificación de los 21 códigos |
-| Registro de visitas (`register_visit`), historial y estadísticas | **Pendientes** (punto de integración preparado) |
+| Registro de visitas, historial y estadísticas | **Implementados** (sección 13). Registro QR e historial en modo demostración y conectado; estadísticas administrativas en el panel web. Validados contra Supabase **local**. RPC `register_visit` (010) y `admin_visit_stats` (011) como migraciones **candidatas**: numeración pendiente con Sprint 1, no aplicadas en remoto |
 | WebAR (Sprint 4) | Pendiente de integrar mediante enlace `?qr=<qr_code>` |
 
 ---
@@ -119,6 +119,7 @@ Herramienta de QR imprimibles: paquete Dart `qr` 3.0.3, el mismo que usa el pane
 | `mobile/lib/features/map/pages/qr_scanner_page.dart` | `QrScannerPage` (nombre y ruta conservados) | Sprint 3 |
 | `mobile/lib/features/qr/` | Validación, bloqueo, cámara, entrada manual, punto de visitas. Ver `mobile/lib/features/qr/README.md` | Sprint 3 |
 | `mobile/lib/features/visits/pages/visit_history_page.dart` | Historial (provisional) | Sprint 3 (Franco) |
+| `mobile/lib/features/visits/` (modelos, repositorio, controlador) | Registro de visitas: conectado al escáner solo en modo demostración. Ver `mobile/lib/features/visits/README.md` | Sprint 3 (Franco) |
 | `web/lib/features/stats/` | `StatsPage`, `StatsController` | Sprint 2 / Sprint 3 |
 | `maps/` | SVG, visor web, editor, coordenadas, exportaciones | Sprint 3 |
 | `scripts/` | Generadores (SVG para Flutter, sincronización, QR imprimibles) | Sprint 3 |
@@ -255,7 +256,10 @@ node scripts/generar-qr-impresion.mjs --comprobar     # solo verifica los 21
 ```bash
 cd mobile
 flutter analyze
-flutter test                                  # 104 pruebas (mapa, integración con catálogo, escáner)
+flutter test                                  # 189 pruebas (+8 que requieren Supabase local)
+cd ../web
+flutter analyze
+flutter test                                  # 21 pruebas (+2 que requieren Supabase local); necesita web/.env (copia de .env.example)
 cd ..
 node --test tests/maps/ tests/qr/             # 42 pruebas sin dependencias
 node scripts/generar-svg-flutter.mjs --comprobar
@@ -265,6 +269,7 @@ git diff --check
 
 - Las pruebas del escáner usan una cámara simulada (`FakeCameraBackend`). Sus lecturas **no** son lecturas físicas de un QR.
 - La prueba en dispositivo Android (`mobile/integration_test/`) cubre el mapa. La del escáner está pendiente.
+- Visitas y estadísticas contra Supabase **local** (Docker): `bash tests/sql/supabase_local.sh start|test|api|flutter|renovacion` (SQL y concurrencia: 25; PostgREST: 18; Flutter real: 5 móvil + 2 web + 3 de renovación del token). Detalle en `mobile/lib/features/visits/README.md`.
 
 ---
 
@@ -278,54 +283,61 @@ Referencias: `docs/integracion.md` §9, `docs/modelo-datos.md` y `supabase/migra
   - Los clientes **no** pueden insertar directamente (decisión del Sprint 1).
   - El historial se consulta con la política `visits_select`.
 - **Realtime:** canal `campus-places-changes`, que se refresca al cambiar `places`.
-- **Migraciones:** 001–006 (Sprint 1), 008–009 (Sprint 2). La **007** queda reservada para `007_visit_registration.sql` y la **010** para estadísticas.
+- **Migraciones:** 001–006 (Sprint 1), 008–009 (Sprint 2). Las de visitas son **candidatas** en `supabase/candidates/`: `010_visit_registration.sql` y `011_admin_visit_stats.sql`. La numeración es una propuesta que Sprint 1 debe confirmar antes de moverlas a `supabase/migrations/`.
   - **Ninguna se ejecuta sin coordinarlo con Sprint 1.**
 - **Coordenadas:** las locales son **solo para demostración**. El SQL `maps/exports/update_map_coordinates.sql` está listo para revisión, pero **no se ha ejecutado**. Hasta entonces, en modo conectado los lugares reales no tendrán marcador (se toleran sin coordenadas).
 - **Riesgo:** el formulario del panel web reenvía `map_x`/`map_y` al editar un lugar y podría sobrescribir las coordenadas. Hay que acordar quién es dueño de esos campos.
 
 ---
 
-## 13. Propuesta: visitas, historial y estadísticas (Franco)
+## 13. Visitas, historial y estadísticas (Franco, implementado)
 
-### `register_visit` (migración propuesta 007)
-RPC segura, según §9.9 de `docs/integracion.md`:
+Documentación completa (arquitectura, contratos, errores, entorno local y pruebas): `mobile/lib/features/visits/README.md`.
 
-```sql
--- Propuesta, NO ejecutada: revisar con Sprint 1.
--- register_visit(p_place_id uuid, p_method text) returns jsonb
--- 1) auth.uid() obligatorio (nunca un user_id enviado por el cliente)
--- 2) perfil activo; 3) lugar existente y activo; 4) método en ('qr','map','ar')
--- 5) bloqueo transaccional por (usuario, lugar, método) y deduplicación de 30 s
--- 6) visited_at = now() del servidor; devolver {registrada, duplicada, visit_id}
+**Funcionalidades**
+- **Registro por QR** (`mobile/lib/features/visits/`): solo una lectura real de cámara registra una visita (método `qr`); la entrada manual no registra. Deduplicación de 30 s. Mensajes de registrada, duplicada o error.
+- **Historial** (`visit_history_page.dart`): visitas propias, más recientes primero, agrupadas por día y paginadas de 50 en 50 con un cursor estable. Las instalaciones inactivas se conservan.
+- **Estadísticas administrativas** (`web/lib/features/stats/`): periodos de 7, 30 y 90 días o personalizado. Muestra total, visitantes únicos, métodos, lugares, zonas, evolución diaria e instalaciones activas sin visitas.
+- **Modos:** sin backend configurado, todo funciona en modo demostración (identificado y sin mezclar datos). Con backend, `SupabaseVisitRepository` y la RPC de estadísticas; un error nunca recurre a la demostración ni se muestra como cero.
+
+**Arquitectura**
+- `VisitRepository`, con dos implementaciones: `DemoVisitRepository` (memoria) y `SupabaseVisitRepository` (RPC y consulta de historial).
+- `VisitsController` es único en la app y se crea en `main.dart` (`buildVisitsController`).
+- `qr_visit_callback.dart` conecta el escáner existente sin modificarlo.
+- Las sesiones se cierran con limpieza y se descartan las respuestas tardías.
+- En el panel web: `StatsController`, `StatsPage` y el modelo `visit_stats.dart`. La fecha de hoy se obtiene en `America/Mexico_City` con `campus_clock.dart`.
+
+**Contratos** (candidatos; detalle en el README del módulo)
+- `register_visit(p_place_id uuid, p_method text) returns jsonb` → `{status: registered|duplicate, visit_id, visited_at}`. Características:
+  - SECURITY DEFINER, `search_path` vacío, EXECUTE solo para `authenticated`.
+  - Bloqueo transaccional por usuario, lugar y método; exige READ COMMITTED.
+  - Valida perfil y lugar tras el bloqueo y deduplica 30 s con el reloj del servidor.
+  - Errores: 28000, 42501, 22023, P0002 y 0A000.
+- `admin_visit_stats(p_from date, p_to date) returns jsonb`. Características:
+  - Solo administradores activos.
+  - Periodo `[p_from, p_to)` en días de `America/Mexico_City`, máximo 366.
+  - Agregados por método, zona, lugar y día (con los días en cero), más las instalaciones activas sin visitas; las visitas a lugares hoy inactivos cuentan en los totales.
+  - Sin datos personales.
+  - Errores: 28000, 42501, 22004, 22023 y 54000.
+
+**Supabase local** (Docker, aislado; sin `link` ni `db push`; sin la migración 009)
+
+```bash
+bash tests/sql/supabase_local.sh start        # db, auth, rest, storage y kong en 127.0.0.1:55421-55422
+bash tests/sql/supabase_local.sh test         # SQL y concurrencia (010 y 011)
+bash tests/sql/supabase_local.sh api          # PostgREST con usuarios ficticios
+bash tests/sql/supabase_local.sh flutter      # repositorio móvil y panel web reales
+bash tests/sql/supabase_local.sh renovacion   # renovación real del token (jwt_expiry temporal de 40 s)
+bash tests/sql/supabase_local.sh stop
 ```
 
-Integración en la app, sin tocar el escáner:
+**Para continuar**
+- Registro desde el mapa (`map`): añadir una acción explícita en la ficha que llame a `VisitsController.register(placeId, VisitMethod.map)`. No hace falta tocar la RPC, que ya acepta `map`.
+- WebAR (`ar`): registrar al iniciar AR, coordinado con Sprint 4, de la misma forma.
+- Para usar la app contra Supabase local, sigue la sección «Modo conectado local» del README del módulo. Nunca versiones un `.env` con claves.
 
-```dart
-QrScannerPage(
-  placesController: widget.placesController,
-  onPlaceIdentified: (place, source) async {
-    if (source != QrScanSource.camera) return;   // la entrada manual NO registra visitas
-    await visitsService.register(place.id, method: 'qr');   // servicio nuevo de Franco
-  },
-)
-```
-
-- **Método `qr`:** solo lecturas reales de cámara.
-- **Método `map`:** una acción explícita en la ficha abierta desde el mapa.
-- **Método `ar`:** el inicio efectivo de AR, coordinado con Sprint 4.
-- Identificar un lugar por QR **no demuestra presencia física**: el registro es informativo.
-- Usa `SupabaseInitializer.client` y nunca claves privadas.
-
-### Historial
-Completar `visits/pages/visit_history_page.dart`, la pantalla existente, con la consulta de §9.10.
-- Tolerar lugares inactivos sin borrar el registro.
-- Reutilizar `context.palette`.
-
-### Estadísticas (migración propuesta 010)
-- Crear una RPC administrativa (`admin_visit_stats`) que compruebe el rol.
-- Mostrarla en `web/lib/features/stats/` (`StatsController` y `StatsPage`). **No crees otro panel.**
-- Un respaldo calculado en el cliente solo se admite si la interfaz avisa de que los resultados son limitados.
+### Cambio de `EnvConfig` para Zahir (móvil y web)
+`mobile/lib/core/config/env_config.dart` y `web/lib/core/config/env_config.dart` aceptaban solo `https://`. Ahora `isBackendConfigured` delega en `isUsableBackend(url, key)`, que sigue exigiendo `https://` para cualquier host y admite `http://` **solo** en `127.0.0.1`, `localhost` o `::1` (Supabase local de desarrollo). Los valores de plantilla siguen dando modo demostración y producción no cambia. Pruebas: `mobile/test/core/env_config_test.dart` y `web/test/env_config_test.dart`. Validación visual del panel web con Supabase local: `flutter build web --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…`, sin escribir la clave en `web/.env`.
 
 ---
 
@@ -358,6 +370,9 @@ Completar `visits/pages/visit_history_page.dart`, la pantalla existente, con la 
 - **Uso sin Internet:**
   - En la web, mobile_scanner descarga ZXing de un CDN y Flutter descarga CanvasKit.
   - En Android el modelo va incluido, pero la app no se ha probado sin conexión.
-- **Registro de visitas, historial y estadísticas:** pendientes (sección 13).
+- **Migraciones candidatas 010 y 011:** Sprint 1 debe confirmar su numeración, moverlas a `supabase/migrations/` y aplicarlas en el proyecto remoto. Hasta entonces, el modo conectado real solo se ha probado contra Supabase local.
+- **Validación física en Android del registro de visitas e historial:** pendiente. El APK de demostración está instalado en el dispositivo de pruebas, pero los resultados no se han registrado. La validación conectada en el teléfono requiere una configuración segura (sin exponer los puertos de Supabase local a la red).
+- **Validación remota:** no se ha ejecutado nada contra Supabase remoto.
+- **Selector de fechas del panel web en inglés:** el panel no incluye `flutter_localizations`, así que `showDateRangePicker` aparece en inglés. Las fechas del resto del panel sí están en español.
 - **Conexión final con Supabase:** pendiente. Falta aplicar el SQL de coordenadas, probar con datos reales y coordinar la propiedad de `map_x`/`map_y`.
 - **Integración WebAR:** pendiente (sección 14).
