@@ -205,7 +205,7 @@ Otras decisiones:
 - **Motivo:** en la esquina superior se superponía con «↑ Patio de maniobras», la etiqueta de la puerta superior del Pasillo 1. Ahora ambas se leen completas.
 - **Lo que no cambia:** la geometría, los accesos, el viewBox `0 0 640 740`, la versión 1 del sistema de coordenadas, la versión de geometría (v2) y las 21 coordenadas. Es una revisión exclusivamente gráfica.
 - **Verificación:** visor web, modo Edición (sin bloqueo de viewBox, 21/21), comparador y app Flutter. La nota no toca la escala, «Entrada del edificio» ni su marcador, y no se recorta en el viewBox.
-- **Integridad:** `tests/maps/integridad-svg.mjs` fija el sha256 aprobado de los cinco SVG y de los datos. Para planta baja comprueba además que el archivo sea exactamente el aprobado en `e17ac41` con esta única sustitución.
+- **Integridad:** `tests/maps/integridad-svg.mjs` fija el sha256 aprobado de los cinco SVG y de los datos. Para planta baja comprueba además que el archivo sea exactamente el aprobado en `e17ac41` con esta única sustitución. La prueba lee esa base de `9451e74`, que contiene el mismo árbol (`7ba0924f0a42…`) y es accesible desde cualquier clon: `e17ac41` es el mismo commit antes de reescribir el correo del autor y no pertenece a ninguna rama.
 
 ## Discrepancias documentadas
 

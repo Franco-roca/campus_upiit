@@ -31,7 +31,9 @@ export const HASHES_APROBADOS = {
 export const REVISIONES_GRAFICAS = [
   {
     archivo: 'maps/svg/planta_baja.svg',
-    base: 'e17ac41',
+    // Aprobado originalmente sobre e17ac41a21c7…, que no está en ninguna rama. 9451e74 es el
+    // mismo commit con el correo del autor reescrito: árbol idéntico (7ba0924f0a42…).
+    base: '9451e74b5b0a2baa5f66d6927a9921da44a56255',
     fecha: '2026-12-07',
     motivo: 'La nota de esquina se superponía con «↑ Patio de maniobras»; se baja a la línea de la escala.',
     sustituciones: [
