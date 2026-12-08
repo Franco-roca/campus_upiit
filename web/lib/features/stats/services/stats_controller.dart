@@ -1,134 +1,138 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/supabase_initializer.dart';
-import '../../places/models/campus_place.dart';
+import '../models/visit_stats.dart';
+import 'campus_clock.dart';
 
-class PlaceVisitStat {
-  const PlaceVisitStat({
-    required this.placeId,
-    required this.placeName,
-    required this.zone,
-    required this.count,
-  });
+export '../models/visit_stats.dart';
 
-  final String placeId;
-  final String placeName;
-  final String? zone;
-  final int count;
-}
+/// Llama a `admin_visit_stats(p_from, p_to)` con fechas `YYYY-MM-DD`.
+typedef VisitStatsQuery = Future<Object?> Function(String from, String to);
 
-/// Controlador de estadísticas de visitas (`public.visits`), preparado para
-/// la integración completa del Sprint 3 (QR, Mapa y AR).
+/// Estadísticas de visitas del periodo seleccionado, calculadas en PostgreSQL
+/// por la RPC administrativa `admin_visit_stats` (sin límite de filas ni
+/// agregaciones en el cliente).
+///
+/// Cada consulta lleva un número: una respuesta de un periodo anterior o de
+/// antes de [clear] (cierre de sesión) se descarta.
 class StatsController extends ChangeNotifier {
+  StatsController({
+    @visibleForTesting VisitStatsQuery? query,
+    @visibleForTesting DateTime Function()? now,
+  })  : _queryOverride = query,
+        _now = now ?? DateTime.now;
+
+  static const List<int> presets = <int>[7, 30, 90];
+  static const int defaultDays = 30;
+
+  final VisitStatsQuery? _queryOverride;
+  final DateTime Function() _now;
+
+  int _request = 0;
+  StatsPeriod? _period;
+  VisitStats? _stats;
   bool _loading = false;
   String? _errorMessage;
-  int _totalVisits = 0;
-  Map<String, int> _visitsByMethod = <String, int>{};
-  Map<String, int> _visitsByZone = <String, int>{};
-  List<PlaceVisitStat> _topPlaces = <PlaceVisitStat>[];
+  bool _disposed = false;
 
+  /// Sin Supabase configurado no hay estadísticas reales; nunca se simulan.
+  bool get isDemo => _queryOverride == null && !SupabaseInitializer.isReady;
+  StatsPeriod get period => _period ??= StatsPeriod.lastDays(defaultDays, today);
+  VisitStats? get stats => _stats;
   bool get isLoading => _loading;
   String? get errorMessage => _errorMessage;
-  int get totalVisits => _totalVisits;
-  Map<String, int> get visitsByMethod =>
-      Map<String, int>.unmodifiable(_visitsByMethod);
-  Map<String, int> get visitsByZone =>
-      Map<String, int>.unmodifiable(_visitsByZone);
-  List<PlaceVisitStat> get topPlaces =>
-      List<PlaceVisitStat>.unmodifiable(_topPlaces);
 
-  Future<void> refresh() async {
-    _loading = true;
+  /// Hoy en America/Mexico_City (base IANA del navegador).
+  DateTime get today => campusDate(_now());
+
+  Future<void> selectPreset(int days) => _load(StatsPeriod.lastDays(days, today));
+
+  /// Rango personalizado con ambos días incluidos (máximo 366).
+  Future<void> selectRange(DateTime first, DateTime last) =>
+      _load(StatsPeriod.inclusive(first, last));
+
+  /// Vuelve a consultar el periodo actual (también es el reintento).
+  Future<void> refresh() => _load(period);
+
+  /// Cierre de sesión: descarta datos y cualquier respuesta pendiente.
+  void clear() {
+    _request++;
+    _period = null;
+    _stats = null;
+    _loading = false;
     _errorMessage = null;
-    notifyListeners();
-
-    try {
-      if (!SupabaseInitializer.isReady) {
-        _totalVisits = 0;
-        _visitsByMethod = <String, int>{};
-        _visitsByZone = <String, int>{};
-        _topPlaces = <PlaceVisitStat>[];
-        return;
-      }
-
-      final rows = await SupabaseInitializer.client
-          .from('visits')
-          .select('''
-            id,
-            place_id,
-            method,
-            visited_at,
-            places ( id, name, zone )
-          ''')
-          .order('visited_at', ascending: false)
-          .limit(2000);
-
-      final list = (rows as List<dynamic>).whereType<Map<String, dynamic>>();
-      final byMethod = <String, int>{'qr': 0, 'map': 0, 'ar': 0};
-      final byZone = <String, int>{};
-      final byPlaceCount = <String, int>{};
-      final placeNames = <String, String>{};
-      final placeZones = <String, String?>{};
-      var total = 0;
-
-      for (final row in list) {
-        total++;
-        final method = (row['method'] as String?) ?? 'qr';
-        byMethod[method] = (byMethod[method] ?? 0) + 1;
-
-        final placeId = (row['place_id'] as String?) ?? '';
-        final placeMap = row['places'] is Map<String, dynamic>
-            ? row['places'] as Map<String, dynamic>
-            : null;
-        final placeName =
-            (placeMap?['name'] as String?) ?? 'Lugar registrado';
-        final zone = placeMap?['zone'] as String?;
-        final zoneLabel = CampusPlace.zoneLabel(zone);
-        byZone[zoneLabel] = (byZone[zoneLabel] ?? 0) + 1;
-
-        if (placeId.isNotEmpty) {
-          byPlaceCount[placeId] = (byPlaceCount[placeId] ?? 0) + 1;
-          placeNames[placeId] = placeName;
-          placeZones[placeId] = zone;
-        }
-      }
-
-      final sortedPlaces = byPlaceCount.entries
-          .map(
-            (e) => PlaceVisitStat(
-              placeId: e.key,
-              placeName: placeNames[e.key] ?? 'Lugar',
-              zone: placeZones[e.key],
-              count: e.value,
-            ),
-          )
-          .toList()
-        ..sort((a, b) => b.count.compareTo(a.count));
-
-      _totalVisits = total;
-      _visitsByMethod = byMethod;
-      _visitsByZone = byZone;
-      _topPlaces = sortedPlaces.take(10).toList();
-      _errorMessage = null;
-    } on PostgrestException catch (error) {
-      _errorMessage = error.code == '42501'
-          ? 'Permisos insuficientes para consultar las estadísticas.'
-          : 'No se pudieron consultar los registros de visitas.';
-    } catch (_) {
-      _errorMessage = 'Error de conexión al consultar estadísticas.';
-    } finally {
-      _loading = false;
-      notifyListeners();
-    }
+    _notify();
   }
 
-  void clear() {
-    _totalVisits = 0;
-    _visitsByMethod = <String, int>{};
-    _visitsByZone = <String, int>{};
-    _topPlaces = <PlaceVisitStat>[];
+  Future<void> _load(StatsPeriod next) async {
+    final request = ++_request;
+    _period = next;
+    _stats = null;
     _errorMessage = null;
-    notifyListeners();
+    if (!next.isValid) {
+      _loading = false;
+      _errorMessage = 'Elige un periodo de 1 a ${StatsPeriod.maxDays} días.';
+      _notify();
+      return;
+    }
+    if (isDemo) {
+      _loading = false;
+      _notify();
+      return;
+    }
+    _loading = true;
+    _notify();
+
+    VisitStats? result;
+    String? error;
+    try {
+      final raw = await _query(StatsPeriod.iso(next.from), StatsPeriod.iso(next.to));
+      result = VisitStats.fromJson(raw, next);
+    } catch (e) {
+      error = messageFor(e);
+    }
+    if (request != _request) return; // otro periodo o cierre de sesión
+    _stats = result;
+    _errorMessage = error;
+    _loading = false;
+    _notify();
+  }
+
+  Future<Object?> _query(String from, String to) =>
+      (_queryOverride ??
+          (f, t) => SupabaseInitializer.client.rpc(
+                'admin_visit_stats',
+                params: <String, dynamic>{'p_from': f, 'p_to': t},
+              ))(from, to).timeout(const Duration(seconds: 20));
+
+  /// Mensaje para el administrador; nunca muestra el texto SQL.
+  static String messageFor(Object error) => switch (error) {
+        PostgrestException(code: '42501') =>
+          'Permisos insuficientes: se requiere un administrador activo.',
+        PostgrestException(code: '28000') =>
+          'Tu sesión expiró. Inicia sesión de nuevo.',
+        PostgrestException(:final code?) when code.startsWith('PGRST30') =>
+          'Tu sesión expiró. Inicia sesión de nuevo.',
+        PostgrestException(code: '22004' || '22023' || '54000') =>
+          'Periodo no válido: elige de 1 a ${StatsPeriod.maxDays} días.',
+        PostgrestException(:final code?) when RegExp(r'^2\d\d$').hasMatch(code) =>
+          'El servidor devolvió estadísticas con un formato inesperado.',
+        PostgrestException() => 'No se pudieron consultar las estadísticas.',
+        FormatException() =>
+          'El servidor devolvió estadísticas con un formato inesperado.',
+        _ => 'Error de conexión al consultar estadísticas.',
+      };
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

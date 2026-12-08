@@ -1,0 +1,15 @@
+name: campus_qr_matrices
+description: >-
+  Herramienta de Sprint 3: calcula las matrices de los códigos QR oficiales con
+  el mismo codificador que usa el panel administrativo (paquete qr, dependencia
+  de qr_flutter). La usa scripts/generar-qr-impresion.mjs. No forma parte de la
+  app ni del panel.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  # Misma versión que resuelve web/pubspec.lock (qr_flutter 4.1.0 -> qr 3.0.3).
+  qr: 3.0.3

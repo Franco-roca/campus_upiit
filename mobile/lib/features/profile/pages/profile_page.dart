@@ -10,6 +10,7 @@ import '../../auth/services/auth_failure.dart';
 import '../../catalog/pages/saved_places_page.dart';
 import '../../catalog/services/places_controller.dart';
 import '../../visits/pages/visit_history_page.dart';
+import '../../visits/services/visits_controller.dart';
 
 /// Pestaña "Tú": perfil del visitante, accesos personales y preferencias de la app.
 class ProfilePage extends StatelessWidget {
@@ -18,11 +19,15 @@ class ProfilePage extends StatelessWidget {
     required this.authController,
     required this.preferencesController,
     required this.placesController,
+    this.visitsController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
   final PlacesController placesController;
+
+  /// `null` en modo conectado mientras no exista `SupabaseVisitRepository`.
+  final VisitsController? visitsController;
 
   String _themeLabel(ThemeMode mode) {
     return switch (mode) {
@@ -361,7 +366,10 @@ class ProfilePage extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const VisitHistoryPage(),
+                        builder: (_) => VisitHistoryPage(
+                          visitsController: visitsController,
+                          placesController: placesController,
+                        ),
                       ),
                     );
                   },
