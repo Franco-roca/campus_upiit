@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPIIT - Realidad aumentada</title>
+</head>
+<body>
+
+    <main id="app">
+
+        <header>
+            <h1>Campus UPIIT</h1>
+            <p>Módulo de realidad aumentada</p>
+        </header>
+
+        <!-- Formulario de autenticacion -->
+
+        <section class="card">
+
+            <h2>Acceso al campus</h2>
+
+            <form id="login-form">
+
+                <label for="email">Correo electrónico</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    autocomplete="username"
+                    placeholder="Correo electrónico"
+                    required
+                >
+
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    autocomplete="current-password"
+                    placeholder="Contraseña"
+                    required
+                >
+
+                <button type="submit" id="login-button">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <button id="logout-button" hidden>
+                Cerrar sesión
+            </button>
+
+            <p id="auth-status" role="status">
+                Inicia sesión para consultar los lugares del campus.
+            </p>
+
+            <!-- Informacion del usuario autenticado -->
+
+            <div id="user-info" hidden>
+                <p id="user-name"></p>
+                <p id="user-role"></p>
+                <p id="places-count"></p>
+            </div>
+
+        </section>
+
+        <!-- Visualizador de modelos tridimensionales -->
+
+        <!-- Seleccion y visualizacion de lugares -->
+
+<section class="card" id="place-panel" hidden>
+
+    <h2>Explora el campus</h2>
+
+    <label for="place-select">
+        Selecciona un lugar
+    </label>
+
+    <select id="place-select">
+        <option value="">Selecciona un lugar</option>
+    </select>
+
+    <p id="place-message" role="status"></p>
+
+    <!-- Informacion del lugar -->
+
+    <article id="place-details" hidden>
+
+        <h2 id="place-name"></h2>
+
+        <div class="place-info">
+
+            <p id="place-description"></p>
+            <p id="place-category"></p>
+            <p id="place-location"></p>
+            <p id="place-qr"></p>
+
+        </div>
+
+        <!-- Fotografia del lugar -->
+
+        <img
+            id="place-image"
+            alt="Fotografía del lugar"
+            hidden
+        >
+
+        <!-- Visualizador tridimensional -->
+
+        <model-viewer
+            id="viewer"
+            camera-controls
+            auto-rotate
+            touch-action="pan-y"
+            shadow-intensity="1"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            hidden>
+
+            <button slot="ar-button" class="ar-button">
+                Ver en realidad aumentada
+            </button>
+
+        </model-viewer>
+
+        <p id="status" role="status"></p>
+
+    </article>
+
+</section>
+
+            <!-- Creditos de los modelos tridimensionales -->
+        <footer id="model-credits" style="text-align:center; padding:24px; color:#666; font-size:13px; line-height:1.6;">
+            <p><strong>Campus UPIIT - Sprint 4</strong></p>
+
+            <p>Los modelos 3D son representaciones del equipamiento del campus.</p>
+
+            <p>
+                Desktop Computer Set por
+                <a href="https://vinish.dev/free-3d-models/computers"
+                   target="_blank" rel="noopener noreferrer">vinish.dev</a>
+                -
+                <a href="https://creativecommons.org/licenses/by/4.0/"
+                   target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+            </p>
+
+            <p>
+                Otros modelos:
+                <a href="https://mint.gg/" target="_blank" rel="noopener noreferrer">Mint</a>
+                y
+                <a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D</a>.
+            </p>
+        </footer>
+
+</main>
+
+    <script type="module" src="/src/main.js"></script>
+
+</body>
+</html>
