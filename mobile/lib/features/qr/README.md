@@ -1,8 +1,15 @@
 # Escáner QR (Sprint 3)
 
-> **Estado (2026-12-07):** implementado y probado con pruebas automatizadas y
-> en Chrome con cámara simulada (video falso de Chrome). **Pendiente de
-> validación física en Android** (lectura real con la cámara del teléfono).
+> **Estado (2026-12-08):** validado físicamente en Android (Huawei DUB-LX3,
+> Android 8.1, API 27) en modo demostración. Incluye:
+> - los 21 códigos leídos con la cámara;
+> - permisos, linterna y cambio de cámara;
+> - pausa y reanudación, tema oscuro y horizontal;
+> - uso sin red externa (modelo ML Kit incluido).
+>
+> Además pasa una prueba automatizada en el dispositivo con fuente simulada.
+> Pendiente: QR impresos en papel y pruebas conectadas con Supabase. Detalle en
+> `docs/SPRINT_3_INTEGRACION.md`, sección 17.
 
 Escáner de códigos QR de las instalaciones. Usa el catálogo compartido: el
 mismo `PlacesController`, el modelo `Place` y la ficha `PlaceDetailPage` de
@@ -57,6 +64,7 @@ integrarán más adelante.
 `QrScanGate` procesa una sola lectura a la vez y no abre más de una ficha.
 - Con una ficha abierta se ignoran todas las lecturas.
 - Al volver, el último código se ignora mientras siga a la vista: cada lectura renueva la espera. Se acepta otra vez cuando lleva 3 s sin verse.
+- La espera se cuenta desde que la cámara vuelve a funcionar (`restartCooldown`), no desde que se cerró la ficha: si la cámara tarda más de 3 s en reanudarse, el mismo QR no reabre la ficha. Mientras arranca no se procesan lecturas.
 - Cualquier otro código se acepta de inmediato.
 - La entrada manual no aplica esa espera ni olvida el código que ve la cámara.
 
@@ -65,15 +73,24 @@ La cámara solo está activa con el escáner visible:
 - Se reanuda al volver, salvo que haya una ficha abierta.
 - Se libera al salir.
 
-Errores de cámara: permiso denegado, sin soporte, sin cámara y error de inicio
-(este con Reintentar). En todos los casos queda la entrada manual.
+Errores de cámara: permiso denegado, sin soporte, sin cámara, error de inicio y
+tiempo límite (estos tres últimos con Reintentar). En todos los casos queda la
+entrada manual.
 
-## Punto de integración con visitas (pendiente)
+Inicio de la cámara (`QrScannerPage.cameraStartTimeout`, 10 s por defecto):
+- Un solo inicio a la vez; cada intento invalida a los anteriores y sus respuestas tardías se ignoran.
+- El tiempo límite solo corre con la app en primer plano: el diálogo de permisos (la app pasa a `inactive`) no cuenta.
+- Al vencer, se libera esa cámara (`dispose`; un `Future.timeout` no cancelaría la operación) y se prepara una nueva para Reintentar.
+- Si termina de iniciar con la app en segundo plano o la ficha abierta, se detiene.
+- Con un error (permiso denegado, sin soporte, sin cámara, error de inicio o tiempo límite), la cámara no se reinicia sola, ni al volver a primer plano ni al cerrar una ficha abierta por entrada manual. En Android, al cerrar el diálogo de permisos la app vuelve a primer plano, y pedirlo otra vez lo mostraría en bucle (defecto observado en el teléfono y corregido). Solo Reintentar vuelve a pedirlo.
+- Una cámara cuyo inicio venció el tiempo límite y termina tarde no queda activa: se liberó con `dispose`, y mobile_scanner cede la sesión de la plataforma al terminar ese inicio. La respuesta de ese intento se ignora.
+
+## Punto de integración con visitas
 
 `QrScannerPage.onPlaceIdentified(place, source)` se invoca una vez por lugar
-identificado, antes de abrir la ficha. Hoy nadie lo usa: no se registran ni se
-simulan visitas. Cuando exista la RPC `register_visit` (Franco, Sprint 1):
-- Solo `QrScanSource.camera` registrará una visita con método `qr`; la entrada manual nunca.
+identificado, antes de abrir la ficha. `AppShell` pasa `qrVisitCallback` (Franco,
+`features/visits/`), que registra en segundo plano y no retrasa la ficha:
+- Solo `QrScanSource.camera` registra una visita con método `qr`; la entrada manual nunca.
 - Identificar un lugar por QR no demuestra presencia física.
 - La deduplicación de 30 s la hace el servidor, sin `user_id` enviado por el cliente.
 
@@ -102,5 +119,7 @@ node scripts/generar-qr-impresion.mjs --comprobar    # solo verifica los 21
   - ciclo de vida;
   - entrada manual;
   - ficha compartida, favoritos y "Ver en el mapa";
-  - app completa y cierre de sesión.
-- La lectura física con la cámara del teléfono queda para la etapa de validación en Android.
+  - app completa y cierre de sesión;
+  - inicio y ciclo de vida de la cámara (`qr_camera_lifecycle_test.dart`): tiempo límite, diálogo de permisos, intentos obsoletos, cierre durante el inicio y sin bucle de permisos.
+- `mobile/integration_test/qr_escaner_dispositivo_test.dart`: app completa en un Android físico con fuente SIMULADA. Cubre escáner, visitas, deduplicación, entrada manual, historial, mapa y cierre de sesión. No es una lectura óptica.
+- Las lecturas físicas con la cámara del teléfono se registran en `docs/SPRINT_3_INTEGRACION.md`, sección 17.

@@ -20,7 +20,7 @@ infraestructura existente sin duplicarla.
 | Coordenadas `map_x`/`map_y` de los 21 lugares (v1) | Definitivas en `maps/data/map_coordinates.json`. El SQL `maps/exports/update_map_coordinates.sql` **no se ha ejecutado** en Supabase |
 | Mapa móvil (Flutter) | Implementado: cinco vistas, marcadores, zoom y desplazamiento, enfoque "Ver en el mapa". Probado en Chrome y en un Android físico (API 27) |
 | Integración con el catálogo de Sprint 2 | Implementada: un solo `Place`, un solo `PlacesController`, una sola ficha (`PlaceDetailPage`) y favoritos compartidos |
-| Escáner QR | Implementado y probado con pruebas automatizadas y en Chrome con **cámara simulada**. **Pendiente de validación física en Android** |
+| Escáner QR | Implementado y **validado físicamente en Android** en modo demostración: los 21 códigos leídos con la cámara del teléfono desde una pantalla, más una prueba automatizada en el dispositivo con fuente simulada (sección 17). Pendiente: QR impresos en papel y pruebas conectadas |
 | Códigos QR imprimibles | Generador reproducible con verificación de los 21 códigos |
 | Registro de visitas, historial y estadísticas | **Implementados** (sección 13). Registro QR e historial en modo demostración y conectado; estadísticas administrativas en el panel web. Validados contra Supabase **local**. RPC `register_visit` (010) y `admin_visit_stats` (011) como migraciones **candidatas**: numeración pendiente con Sprint 1, no aplicadas en remoto |
 | WebAR (Sprint 4) | Pendiente de integrar mediante enlace `?qr=<qr_code>` |
@@ -256,7 +256,7 @@ node scripts/generar-qr-impresion.mjs --comprobar     # solo verifica los 21
 ```bash
 cd mobile
 flutter analyze
-flutter test                                  # 189 pruebas (+8 que requieren Supabase local)
+flutter test                                  # 201 pruebas (+8 que requieren Supabase local)
 cd ../web
 flutter analyze
 flutter test                                  # 21 pruebas (+2 que requieren Supabase local); necesita web/.env (copia de .env.example)
@@ -268,7 +268,9 @@ git diff --check
 ```
 
 - Las pruebas del escáner usan una cámara simulada (`FakeCameraBackend`). Sus lecturas **no** son lecturas físicas de un QR.
-- La prueba en dispositivo Android (`mobile/integration_test/`) cubre el mapa. La del escáner está pendiente.
+- Pruebas en dispositivo Android (`mobile/integration_test/`): `mapa_dispositivo_test.dart` (mapa) y `qr_escaner_dispositivo_test.dart` (escáner, visitas e historial con fuente **simulada**; no es una lectura óptica). Se ejecutan con:
+  `flutter drive --profile --no-dds --driver=test_driver/integration_test.dart --target=integration_test/<prueba>.dart -d <dispositivo>`.
+  Al terminar, `flutter drive` desinstala la app (se borran sus datos y permisos): reinstala después el APK release.
 - Visitas y estadísticas contra Supabase **local** (Docker): `bash tests/sql/supabase_local.sh start|test|api|flutter|renovacion` (SQL y concurrencia: 25; PostgREST: 18; Flutter real: 5 móvil + 2 web + 3 de renovación del token). Detalle en `mobile/lib/features/visits/README.md`.
 
 ---
@@ -364,15 +366,103 @@ bash tests/sql/supabase_local.sh stop
 
 ## 16. Pendientes y limitaciones conocidas
 
-- **Validación física de QR en Android:** la lectura real con la cámara del teléfono y la hoja impresa están pendientes. En Chrome se probó con una cámara simulada (video falso), que no equivale a una lectura física.
-- **Compilación Android de la versión con escáner:** pendiente, junto con la medición del aumento del APK y una prueba de integración del escáner en el dispositivo.
-- **Tiempo límite de inicialización de la cámara:** si la cámara nunca termina de iniciar, la pantalla se queda en "Iniciando cámara…". Falta añadir un tiempo límite con reintento.
+- **Validación física de QR en Android:** hecha en modo demostración (sección 17): los 21 códigos leídos con la cámara desde la pantalla de un portátil. **Pendiente:** la prueba con la hoja impresa en papel (distancia, ángulos y legibilidad).
+- **APK ARM64 con escáner** (`--split-per-abi`): 27,002,267 bytes, +7,081,736 respecto al APK sin escáner, por el modelo ML Kit incluido. Sin `--split-per-abi` el APK incluye además las bibliotecas de ML Kit para x86_64 y armeabi-v7a (unos 36.6 MB).
+- **Tiempo límite de inicialización de la cámara:** resuelto (10 s configurables, con Reintentar; ver `mobile/lib/features/qr/README.md`). Un inicio que se cuelga en el hardware real no se pudo provocar: solo se probó con la cámara simulada.
 - **Uso sin Internet:**
   - En la web, mobile_scanner descarga ZXing de un CDN y Flutter descarga CanvasKit.
-  - En Android el modelo va incluido, pero la app no se ha probado sin conexión.
+  - En Android se comprobó sin red externa: Wi‑Fi desactivado y datos móviles ya desactivados, sin red predeterminada (`Active default network: none`) y sin respuesta a `ping`; comprobado al empezar la prueba. La cámara inicia, se reconocen los QR, se abre la ficha, se registran visitas de demostración y funciona el historial. ML Kit usa el módulo local (`Selected local version of com.google.mlkit.dynamite.barcode`), sin descargas.
 - **Migraciones candidatas 010 y 011:** Sprint 1 debe confirmar su numeración, moverlas a `supabase/migrations/` y aplicarlas en el proyecto remoto. Hasta entonces, el modo conectado real solo se ha probado contra Supabase local.
-- **Validación física en Android del registro de visitas e historial:** pendiente. El APK de demostración está instalado en el dispositivo de pruebas, pero los resultados no se han registrado. La validación conectada en el teléfono requiere una configuración segura (sin exponer los puertos de Supabase local a la red).
+- **Validación física en Android del registro de visitas e historial:** hecha en modo demostración (aviso de visita, ficha inmediata, historial con fecha, hora y método QR, navegación a la ficha, deduplicación de 30 s, sin visitas por entrada manual ni por códigos inválidos, limpieza al cerrar sesión). La validación conectada en el teléfono sigue pendiente, junto con Franco: requiere una configuración segura (sin exponer los puertos de Supabase local a la red).
+- **`tests/sql/datos_integracion.mjs` (rama `integracion-sprints-v1`):** `limpiar` borra todos los lugares sin visitas, no solo los datos de prueba. Coordinar una corrección antes de usarlo fuera de un entorno desechable.
 - **Validación remota:** no se ha ejecutado nada contra Supabase remoto.
 - **Selector de fechas del panel web en inglés:** el panel no incluye `flutter_localizations`, así que `showDateRangePicker` aparece en inglés. Las fechas del resto del panel sí están en español.
 - **Conexión final con Supabase:** pendiente. Falta aplicar el SQL de coordenadas, probar con datos reales y coordinar la propiedad de `map_x`/`map_y`.
 - **Integración WebAR:** pendiente (sección 14).
+
+---
+
+## 17. Validación del escáner en Android (2026-12-08)
+
+Rama `sprint-3-validacion-qr` (desde `sprint-3-visitas`, `d05ea19`), Huawei DUB-LX3 con Android 8.1 (API 27), APK release ARM64 en **modo demostración**. No se usó Supabase (ni local ni remoto).
+
+### Defectos corregidos (cinco)
+
+| # | Defecto | Cómo se reprodujo | Corrección |
+|---|---|---|---|
+| 1 | Si la cámara nunca termina de iniciar, la pantalla se queda en "Iniciando cámara…" sin Reintentar | Prueba con cámara simulada | Tiempo límite de 10 s (configurable), error recuperable y Reintentar con una cámara nueva |
+| 2 | Si la cámara termina de iniciar con la app en segundo plano, queda activa | Prueba con cámara simulada | Al terminar de iniciar en esas condiciones se detiene |
+| 3 | Si la cámara tarda más de 3 s en reanudarse, el mismo QR, sin retirarlo, reabre la ficha | Prueba con cámara simulada | La espera de 3 s cuenta desde que la cámara vuelve a funcionar |
+| 4 | Tras denegar el permiso, el diálogo del sistema reaparece en bucle | **Físicamente en el teléfono**, después en prueba | Volver a primer plano con un error no reintenta; solo Reintentar |
+| 5 | Con el permiso denegado o un error de cámara, cerrar una ficha abierta por entrada manual vuelve a iniciar la cámara (en Android pediría otra vez el permiso) | Prueba con cámara simulada (revisión final) | Misma regla que el punto 4 al cerrar la ficha |
+
+Una cámara anterior que termina de iniciar tarde no interfiere con la nueva: tras el tiempo límite se libera (`dispose`), y mobile_scanner 7.5.0 cede la sesión de la plataforma al terminar ese inicio pendiente. Los inicios de distintos controladores se serializan, y la respuesta del intento anterior se ignora.
+
+### Tipos de prueba
+
+- **Pruebas con cámara simulada** (`flutter test`, `FakeCameraBackend`): reproducen los defectos 1, 2, 3 y 5 y comprueban sus correcciones (`mobile/test/qr/qr_camera_lifecycle_test.dart`). No son lecturas físicas.
+- **Prueba automatizada ejecutada en Android** (`mobile/integration_test/qr_escaner_dispositivo_test.dart`, aprobada en el Huawei). Usa una fuente **simulada**, no lectura óptica. Recorre:
+  - inicio de sesión de demostración y botón del escáner en `AppShell`;
+  - QR válido → ficha → visita con el `qrVisitCallback` real;
+  - mismo QR dentro de 30 s sin otra visita;
+  - código desconocido rechazado;
+  - segunda visita;
+  - entrada manual sin registro;
+  - historial → ficha → "Ver en el mapa";
+  - cierre de sesión con limpieza de las visitas.
+- **Lecturas físicas con la cámara del teléfono:** los 21 códigos desde la pantalla de un portátil (`visor_pruebas.html`, generado por `scripts/generar-qr-impresion.mjs`, fuera de Git), más:
+  - rechazo físico de un código inexistente y de una URL externa;
+  - permisos (denegar sin bucle, Reintentar, conceder; 15 s en el diálogo no cuentan para el tiempo límite);
+  - linterna y cambio de cámara;
+  - pausa y reanudación (la cámara se libera en segundo plano);
+  - tema oscuro, horizontal y uso sin red externa.
+- **Pruebas de demostración en el teléfono:**
+  - visitas e historial; secuencia de deduplicación con 3 visitas esperadas y 3 observadas;
+  - 22 visitas en la pasada de los 21 códigos: `lab-fisica` se leyó dos veces con 46 s de diferencia, más que la ventana de 30 s;
+  - entrada manual sin visita;
+  - favoritos, "Ver en el mapa" y limpieza al cerrar sesión.
+- **Pruebas conectadas pendientes** (con Franco y su infraestructura):
+  - `register_visit` y `admin_visit_stats`;
+  - historial persistente y aislamiento entre usuarios;
+  - estadísticas del panel.
+
+### Los 21 códigos QR (lectura física con la cámara)
+
+Leídos desde la pantalla de un portátil, con la ficha abierta y la visita registrada con método "Código QR". La instalación reconocida sale del historial de visitas y del texto de la ficha abierta.
+
+| qr_code | Instalación esperada | Instalación reconocida | Ficha abierta | Resultado |
+|---|---|---|---|---|
+| **Exterior** | | | | |
+| `estacionamiento` | Estacionamiento | Estacionamiento | Sí | Correcto |
+| `entrada-principal` | Entrada principal | Entrada principal | Sí | Correcto |
+| `patio-principal` | Patio principal | Patio principal | Sí | Correcto |
+| **Edificio principal, planta baja** | | | | |
+| `entrada-edificio` | Entrada del edificio | Entrada del edificio | Sí | Correcto |
+| `lobby` | Lobby | Lobby | Sí | Correcto |
+| `lab-electronica` | Laboratorio de electrónica | Laboratorio de electrónica | Sí | Correcto |
+| `lab-fisica` | Laboratorio de física | Laboratorio de física | Sí | Correcto |
+| `lab-quimica` | Laboratorio de química | Laboratorio de química | Sí | Correcto |
+| `lab-biologia` | Laboratorio de biología | Laboratorio de biología | Sí | Correcto |
+| `banos-pb` | Baños de planta baja | Baños de planta baja | Sí | Correcto |
+| **Edificio principal, planta alta** | | | | |
+| `ventanillas` | Ventanillas | Ventanillas | Sí | Correcto |
+| `lab-computo-1` | Laboratorio de cómputo 1 | Laboratorio de cómputo 1 | Sí | Correcto |
+| `lab-computo-2` | Laboratorio de cómputo 2 | Laboratorio de cómputo 2 | Sí | Correcto |
+| `lab-computo-3` | Laboratorio de cómputo 3 | Laboratorio de cómputo 3 | Sí | Correcto |
+| `sala-maestros` | Sala de maestros | Sala de maestros | Sí | Correcto |
+| `banos-pa` | Baños de planta alta | Baños de planta alta | Sí | Correcto |
+| **Patio de maniobras** | | | | |
+| `banos-patio-maniobras` | Baños del patio de maniobras | Baños del patio de maniobras | Sí | Correcto |
+| `patio-maniobras` | Patio de maniobras | Patio de maniobras | Sí | Correcto |
+| `pasillo` | Pasillo | Pasillo | Sí | Correcto |
+| `salones` | Salones | Salones | Sí | Correcto |
+| `salones-fondo` | Salones de fondo | Salones de fondo | Sí | Correcto |
+
+`lab-fisica`, `lab-quimica`, `lab-computo-2`, `patio-principal` y `banos-patio-maniobras` también se habían leído físicamente en una sesión anterior del mismo día.
+
+### Limitaciones conocidas
+
+- **Hoja impresa en papel:** sin probar (no había impresión). Faltan la distancia, los ángulos y la legibilidad.
+- **Inicio de cámara colgado en el hardware real:** no se pudo provocar; solo se probó con la cámara simulada. Tras un tiempo límite, el nuevo inicio espera a que la plataforma termine el anterior: si la plataforma sigue colgada, vuelve a vencer el tiempo límite (error recuperable).
+- **Un solo dispositivo:** Android 8.1. Sin pruebas en otras versiones ni en iOS.
+- **Modo conectado:** sin probar en el teléfono.
