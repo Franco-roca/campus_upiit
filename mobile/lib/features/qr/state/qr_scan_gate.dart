@@ -56,6 +56,13 @@ class QrScanGate {
     _lastSeenAt = _clock();
   }
 
+  /// La cámara acaba de reiniciarse: el último código necesita otra vez
+  /// [repeatCooldown] sin verse, contados desde ahora y no desde que se liberó
+  /// el bloqueo (la cámara puede tardar más que la espera en reanudarse).
+  void restartCooldown() {
+    if (!_busy && _lastCode != null) _lastSeenAt = _clock();
+  }
+
   /// Olvida el último código (p. ej. al reanudar la app tras un rato).
   void reset() {
     _busy = false;

@@ -25,12 +25,17 @@ typedef QrCameraBackendFactory = QrCameraBackend Function();
 /// - La cámara solo está activa con el escáner visible: se detiene al abrir
 ///   la ficha, al pasar la app a segundo plano y al salir.
 /// - No registra visitas: [onPlaceIdentified] es el punto de integración.
+/// - Si la cámara no termina de iniciar en [cameraStartTimeout] (solo cuenta el
+///   tiempo con la app en primer plano, no el del diálogo de permisos), se
+///   muestra un error recuperable y se sustituye la cámara por una nueva.
 class QrScannerPage extends StatefulWidget {
   const QrScannerPage({
     super.key,
     required this.placesController,
     this.onPlaceIdentified,
     this.cameraBackendFactory,
+    this.cameraStartTimeout = const Duration(seconds: 10),
+    @visibleForTesting this.scanGate,
   });
 
   /// La misma instancia de Explorar, Mapa y Perfil.
@@ -42,16 +47,33 @@ class QrScannerPage extends StatefulWidget {
   /// Cámara a usar; por defecto [MobileScannerCameraBackend].
   final QrCameraBackendFactory? cameraBackendFactory;
 
+  /// Tiempo máximo para que la cámara termine de iniciar.
+  final Duration cameraStartTimeout;
+
+  /// Solo pruebas: bloqueo con reloj controlado.
+  final QrScanGate? scanGate;
+
   @override
   State<QrScannerPage> createState() => _QrScannerPageState();
 }
 
 class _QrScannerPageState extends State<QrScannerPage>
     with WidgetsBindingObserver {
-  late final QrCameraBackend _camera =
-      (widget.cameraBackendFactory ?? MobileScannerCameraBackend.new)();
-  final QrScanGate _gate = QrScanGate();
+  late QrCameraBackend _camera = _createCamera();
+  late final QrScanGate _gate = widget.scanGate ?? QrScanGate();
   StreamSubscription<String>? _codes;
+
+  /// Intento de inicio vigente; cualquier respuesta de otro se ignora.
+  int _attempt = 0;
+
+  /// Hay un inicio en curso (evita inicios concurrentes).
+  bool _starting = false;
+
+  /// Tiempo límite del inicio en curso (solo corre en primer plano).
+  Timer? _startTimer;
+
+  /// El último inicio superó el tiempo límite.
+  bool _timedOut = false;
 
   /// Hay una ficha abierta encima del escáner.
   bool _detailOpen = false;
@@ -71,7 +93,7 @@ class _QrScannerPageState extends State<QrScannerPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _codes = _camera.codes.listen((raw) => _process(raw, QrScanSource.camera));
+    _listenCodes();
     // La vista previa debe estar montada antes de iniciar la cámara.
     WidgetsBinding.instance.addPostFrameCallback((_) => _resumeCamera());
   }
@@ -79,30 +101,117 @@ class _QrScannerPageState extends State<QrScannerPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _attempt++; // invalida un inicio en curso: no reactivará la cámara
+    _startTimer?.cancel();
     unawaited(_codes?.cancel());
     unawaited(_camera.dispose());
     super.dispose();
   }
+
+  QrCameraBackend _createCamera() =>
+      (widget.cameraBackendFactory ?? MobileScannerCameraBackend.new)();
+
+  void _listenCodes() {
+    _codes = _camera.codes.listen((raw) {
+      // Mientras arranca no se procesan lecturas: el bloqueo aún no ha
+      // reiniciado su espera para el código que pudiera seguir a la vista.
+      if (_starting) return;
+      _process(raw, QrScanSource.camera);
+    });
+  }
+
+  /// La cámara se puede usar: escáner visible y en primer plano.
+  bool get _wantCamera => mounted && !_detailOpen && _appResumed;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
         _appResumed = true;
-        _resumeCamera();
+        if (_starting) {
+          // Sigue el mismo inicio (p. ej. tras el diálogo de permisos): el
+          // tiempo límite vuelve a contar desde ahora.
+          _armStartTimer(_attempt);
+        } else if (_canAutoResume) {
+          _resumeCamera();
+        }
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
         _appResumed = false;
+        // El tiempo del diálogo de permisos no cuenta como fallo de la cámara.
+        _startTimer?.cancel();
         unawaited(_camera.stop());
     }
   }
 
-  /// Inicia la cámara solo si el escáner está visible y en primer plano.
-  void _resumeCamera() {
-    if (!mounted || _detailOpen || !_appResumed) return;
-    unawaited(_camera.start());
+  /// Reanudar sin que el visitante lo pida. Con un error (permiso denegado,
+  /// sin soporte, tiempo límite) no se reintenta solo: al cerrarse el diálogo
+  /// de permisos la app vuelve a primer plano y volver a pedirlo lo mostraría
+  /// en bucle; tampoco al cerrar una ficha abierta por entrada manual. Solo
+  /// Reintentar lo vuelve a pedir.
+  bool get _canAutoResume => !_timedOut && _camera.state.value.problem == null;
+
+  /// Inicia la cámara solo si el escáner está visible y en primer plano, con
+  /// un único intento a la vez y un tiempo límite.
+  Future<void> _resumeCamera() async {
+    if (!_wantCamera || _starting) return;
+    final attempt = ++_attempt;
+    final camera = _camera;
+    _starting = true;
+    _setTimedOut(false);
+    _armStartTimer(attempt);
+    try {
+      await camera.start();
+    } catch (_) {
+      // El backend publica sus propios errores en su estado.
+    }
+    // Respuesta de un intento invalidado (tiempo límite, cierre): se ignora.
+    if (attempt != _attempt) return;
+    _starting = false;
+    _startTimer?.cancel();
+    if (!_wantCamera) {
+      // Terminó de iniciar con la app en segundo plano o la ficha abierta.
+      unawaited(camera.stop());
+      return;
+    }
+    // Recién (re)iniciada: el mismo código, si sigue a la vista, no reabre.
+    _gate.restartCooldown();
+  }
+
+  void _armStartTimer(int attempt) {
+    _startTimer?.cancel();
+    if (!_appResumed) return;
+    _startTimer = Timer(
+      widget.cameraStartTimeout,
+      () => _onStartTimeout(attempt),
+    );
+  }
+
+  /// El inicio no terminó a tiempo: se invalida, se libera esa cámara (un
+  /// Future.timeout no cancelaría la operación original) y se prepara una
+  /// nueva para el siguiente intento.
+  void _onStartTimeout(int attempt) {
+    if (!mounted || attempt != _attempt || !_starting) return;
+    _attempt++;
+    _starting = false;
+    final vieja = _camera;
+    unawaited(_codes?.cancel());
+    _camera = _createCamera();
+    _listenCodes();
+    unawaited(vieja.dispose());
+    _setTimedOut(true);
+  }
+
+  void _setTimedOut(bool value) {
+    if (!mounted || _timedOut == value) return;
+    setState(() => _timedOut = value);
+  }
+
+  void _retryCamera() {
+    _setTimedOut(false);
+    unawaited(_resumeCamera());
   }
 
   Future<void> _process(String raw, QrScanSource source) async {
@@ -145,7 +254,7 @@ class _QrScannerPageState extends State<QrScannerPage>
     if (!mounted) return;
     _detailOpen = false;
     _gate.release();
-    _resumeCamera();
+    if (_canAutoResume) unawaited(_resumeCamera());
   }
 
   Future<void> _openManualEntry() async {
@@ -215,7 +324,12 @@ class _QrScannerPageState extends State<QrScannerPage>
             final horizontal =
                 constraints.maxWidth > constraints.maxHeight &&
                 constraints.maxHeight < 560;
-            final camara = _CameraArea(camera: _camera, onRetry: _resumeCamera);
+            final camara = _CameraArea(
+              key: ObjectKey(_camera),
+              camera: _camera,
+              timedOut: _timedOut,
+              onRetry: _retryCamera,
+            );
             final panel = _ScannerPanel(
               places: _places,
               feedback: _feedback,
@@ -255,9 +369,15 @@ class _QrScannerPageState extends State<QrScannerPage>
 
 /// Vista de la cámara con el marco y los estados de carga y error.
 class _CameraArea extends StatelessWidget {
-  const _CameraArea({required this.camera, required this.onRetry});
+  const _CameraArea({
+    super.key,
+    required this.camera,
+    required this.timedOut,
+    required this.onRetry,
+  });
 
   final QrCameraBackend camera;
+  final bool timedOut;
   final VoidCallback onRetry;
 
   @override
@@ -269,7 +389,7 @@ class _CameraArea extends StatelessWidget {
       child: ValueListenableBuilder<QrCameraState>(
         valueListenable: camera.state,
         builder: (context, state, _) {
-          final problem = state.problem;
+          final problem = timedOut ? QrCameraProblem.timeout : state.problem;
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -332,6 +452,12 @@ class _CameraProblem extends StatelessWidget {
         'No se encontró una cámara',
         'Escribe el identificador impreso bajo el código QR.',
         false,
+      ),
+      QrCameraProblem.timeout => (
+        Icons.timer_off_outlined,
+        'La cámara no respondió',
+        'La cámara tardó demasiado en iniciar. Reintenta o escribe el identificador de la instalación.',
+        true,
       ),
       QrCameraProblem.failed => (
         Icons.error_outline_rounded,

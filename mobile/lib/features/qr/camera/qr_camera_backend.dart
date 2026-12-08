@@ -17,6 +17,9 @@ enum QrCameraProblem {
 
   /// Error al iniciar la cámara (se puede reintentar).
   failed,
+
+  /// La cámara no terminó de iniciar en el tiempo límite (se puede reintentar).
+  timeout,
 }
 
 /// Estado visible de la cámara para la interfaz del escáner.
