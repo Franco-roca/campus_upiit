@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../catalog/services/places_controller.dart';
 import '../../events/services/events_controller.dart';
+import '../../visits/services/visits_controller.dart';
 import '../services/auth_controller.dart';
 import 'login_page.dart';
 import 'reset_password_page.dart';
@@ -17,12 +18,14 @@ class AuthGate extends StatelessWidget {
     required this.preferencesController,
     required this.eventsController,
     required this.placesController,
+    this.visitsController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
   final EventsController eventsController;
   final PlacesController placesController;
+  final VisitsController? visitsController;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,7 @@ class AuthGate extends StatelessWidget {
           preferencesController: preferencesController,
           eventsController: eventsController,
           placesController: placesController,
+          visitsController: visitsController,
         );
       },
     );

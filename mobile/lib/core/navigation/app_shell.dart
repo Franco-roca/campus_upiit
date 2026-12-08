@@ -9,6 +9,8 @@ import '../../features/explore/pages/explore_page.dart';
 import '../../features/map/pages/campus_map_slot.dart';
 import '../../features/map/pages/qr_scanner_page.dart';
 import '../../features/profile/pages/profile_page.dart';
+import '../../features/visits/services/qr_visit_callback.dart';
+import '../../features/visits/services/visits_controller.dart';
 import '../notifications/local_notification_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_controller.dart';
@@ -24,12 +26,16 @@ class AppShell extends StatefulWidget {
     required this.preferencesController,
     required this.eventsController,
     required this.placesController,
+    this.visitsController,
   });
 
   final AuthController authController;
   final AppPreferencesController preferencesController;
   final EventsController eventsController;
   final PlacesController placesController;
+
+  /// `null` en modo conectado mientras no exista `SupabaseVisitRepository`.
+  final VisitsController? visitsController;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -68,6 +74,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     widget.authController.registerSignOutCleanup(
       widget.placesController.stopAndClear,
     );
+    // AuthGate crea un AppShell por sesión autenticada: aquí empieza la de visitas.
+    final visits = widget.visitsController;
+    if (visits != null) {
+      visits.startSession(widget.authController.profile!.id);
+      widget.authController.registerSignOutCleanup(visits.endSession);
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await LocalNotificationService.instance.initialize(
@@ -92,6 +104,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     widget.authController.unregisterSignOutCleanup(
       widget.placesController.stopAndClear,
     );
+    final visits = widget.visitsController;
+    if (visits != null) {
+      widget.authController.unregisterSignOutCleanup(visits.endSession);
+    }
     super.dispose();
   }
 
@@ -118,11 +134,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _openQrScanner() {
+    final visits = widget.visitsController;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         // Escáner (Sprint 3) con el mismo PlacesController del catálogo y el mapa.
-        builder: (_) =>
-            QrScannerPage(placesController: widget.placesController),
+        builder: (_) => QrScannerPage(
+          placesController: widget.placesController,
+          onPlaceIdentified: visits == null
+              ? null
+              : qrVisitCallback(visits, context),
+        ),
       ),
     );
   }
@@ -228,6 +249,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               authController: widget.authController,
               preferencesController: widget.preferencesController,
               placesController: widget.placesController,
+              visitsController: widget.visitsController,
             ),
           ],
         ),
