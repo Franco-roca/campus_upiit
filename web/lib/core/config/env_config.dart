@@ -56,12 +56,19 @@ class EnvConfig {
 
   /// Devuelve `true` únicamente cuando existen credenciales reales distintas
   /// a la plantilla inicial.
-  static bool get isBackendConfigured {
-    final url = supabaseUrl;
-    final key = supabasePublishableKey;
+  static bool get isBackendConfigured =>
+      isUsableBackend(supabaseUrl, supabasePublishableKey);
+
+  /// `https://`, o `http://` solo en la propia máquina (Supabase local de
+  /// desarrollo, `tests/sql/supabase_local.sh`); nunca http hacia la red.
+  static bool isUsableBackend(String url, String key) {
     if (url.isEmpty || key.isEmpty) return false;
     if (url == _placeholderUrl || key == _placeholderKey) return false;
     if (url.contains('TU_PROYECTO') || key.contains('TU_CLAVE')) return false;
-    return url.startsWith('https://');
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty) return false;
+    return uri.scheme == 'https' ||
+        (uri.scheme == 'http' &&
+            const {'127.0.0.1', 'localhost', '::1'}.contains(uri.host));
   }
 }

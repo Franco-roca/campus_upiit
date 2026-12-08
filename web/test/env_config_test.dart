@@ -1,0 +1,18 @@
+import 'package:campus_upiit_web/core/config/env_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('modo conectado: https, o http solo en la propia máquina', () {
+    bool usable(String url) => EnvConfig.isUsableBackend(url, 'clave');
+    expect(usable('https://abc.supabase.co'), isTrue);
+    expect(usable('http://127.0.0.1:55421'), isTrue);
+    expect(usable('http://localhost:55421'), isTrue);
+    expect(usable('http://[::1]:55421'), isTrue);
+    expect(usable('http://192.168.1.20:55421'), isFalse);
+    expect(usable('http://10.0.2.2:55421'), isFalse);
+    expect(usable('http://abc.supabase.co'), isFalse);
+    expect(usable('https://TU_PROYECTO.supabase.co'), isFalse);
+    expect(EnvConfig.isUsableBackend('http://127.0.0.1:55421', ''), isFalse);
+    expect(EnvConfig.isUsableBackend('https://abc.supabase.co', 'TU_CLAVE_PUBLICA'), isFalse);
+  });
+}
