@@ -26,13 +26,19 @@ Aplicación web administrativa desarrollada en Flutter para gestionar en tiempo 
 
 ## Configuración previa
 
-1. **Variables de entorno (`web/.env`):**
-   Asegúrate de contar con el archivo `web/.env` (puedes tomar como base `web/.env.example`) con las credenciales de tu proyecto Supabase:
+1. **Variables de entorno (`web/.env` o `--dart-define`):**
+   Asegúrate de contar con el archivo `web/.env` (puedes tomar como base `web/.env.example`) con las credenciales públicas de tu proyecto Supabase y la URL base de WebAR:
 
    ```env
    SUPABASE_URL=https://tu-proyecto.supabase.co
    SUPABASE_PUBLISHABLE_KEY=tu-anon-o-publishable-key
+   SUPABASE_AUTH_REDIRECT_URL=http://localhost:8080/
+   WEBAR_BASE_URL=https://tu-webar.example.com
    ```
+
+   - `EnvConfig` prioriza `--dart-define` en producción y usa `.env` como respaldo local.
+   - Exige **`https://`** en cualquier host externo y permite **`http://`** únicamente en direcciones loopback (`localhost`, `127.0.0.1`, `::1`), alineado con `mobile/` y Sprint 3.
+   - Nunca agregues llaves `service_role` ni credenciales privadas en el cliente web.
 
 2. **Administrador inicial en Supabase:**
    Ejecuta la migración `supabase/migrations/009_initial_admin.sql` en el **SQL Editor** de Supabase para crear el usuario administrador inicial de pruebas:
@@ -45,10 +51,10 @@ Desde la carpeta `web/`:
 
 ```bash
 flutter pub get
-CHROME_EXECUTABLE=/usr/bin/microsoft-edge flutter run -d chrome
+flutter run -d web-server --web-hostname localhost --web-port 8080
 ```
 
-*(Si prefieres abrirlo manualmente en Firefox u otro navegador, usa `flutter run -d web-server` y entra a la URL que muestre la consola).*
+Abre `http://localhost:8080` en tu navegador preferido (o usa `flutter run -d chrome` si prefieres abrir Chrome/Edge directamente).
 
 Durante la ejecución:
 - Presiona **`R`** para hacer *Hot Restart* tras cambios en el código.
