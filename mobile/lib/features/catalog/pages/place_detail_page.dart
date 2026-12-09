@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/place.dart';
 import '../services/places_controller.dart';
+import '../services/webar_launcher.dart';
 import '../widgets/place_widgets.dart';
 
 /// Firma del visor 3D / realidad aumentada que conectará el módulo AR.
@@ -27,9 +28,9 @@ class PlaceDetailPage extends StatelessWidget {
 
   /// PUNTO DE EXTENSIÓN PARA EL MÓDULO AR.
   ///
-  /// Asignar una función (por ejemplo en `main.dart`) que abra el modelo
-  /// `place.modelUrl` con `model_viewer_plus`. Mientras sea `null`, el botón
-  /// "Ver en 3D" muestra un aviso de que la vista estará disponible pronto.
+  /// Si es `null`, el botón "Ver en 3D" abre el módulo WebAR del Sprint 4
+  /// mediante [WebArLauncher] usando `WEBAR_BASE_URL` y `place.qrCode`.
+  /// Puede sobrescribirse en pruebas o integraciones específicas.
   static PlaceModelViewerLauncher? modelViewerLauncher;
 
   static Future<void> open(
@@ -51,15 +52,19 @@ class PlaceDetailPage extends StatelessWidget {
       await launcher(context, place);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'La vista en 3D de este lugar estará disponible pronto.',
+    final result = await WebArLauncher.openPlace(place);
+    if (!result.isSuccess && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              result.message ??
+                  'No se pudo abrir el visor 3D/AR para esta instalación.',
+            ),
           ),
-        ),
-      );
+        );
+    }
   }
 
   @override
@@ -223,6 +228,36 @@ class _DetailBody extends StatelessWidget {
             ],
           ],
         ),
+        if (!place.hasModel) ...<Widget>[
+          const SizedBox(height: 12),
+          Container(
+            key: const ValueKey<String>('place-detail-no-model-notice'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: palette.subtleFill,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: palette.border),
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Icons.view_in_ar_outlined,
+                  size: 18,
+                  color: palette.textMuted,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Esta instalación aún no cuenta con modelo 3D disponible.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

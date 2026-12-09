@@ -440,4 +440,3 @@ class _BrandOverview extends StatelessWidget {
     );
   }
 }
-
