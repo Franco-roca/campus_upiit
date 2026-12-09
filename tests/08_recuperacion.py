@@ -2,21 +2,17 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Recuperacion de contrasena
 
-import os
 import sys
-from pathlib import Path
 from getpass import getpass
 from urllib.parse import urlparse, parse_qs
 
-from dotenv import load_dotenv
-from supabase import create_client
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from uuid import uuid4
+from secrets import token_hex
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+from config_local import crear_cliente
 
-cliente = create_client(url, key)
+cliente = crear_cliente()
 resultados = []
 
 
@@ -34,7 +30,25 @@ print("PRUEBA 08 - RECUPERACION DE CONTRASENA")
 print("=" * 55)
 
 try:
-    correo = input("Correo de prueba: ").strip()
+    correo = "test-recuperacion-" + uuid4().hex + "@campus.test"
+    clave_inicial = token_hex(24)
+
+    registro = cliente.auth.sign_up({
+        "email": correo,
+        "password": clave_inicial,
+        "options": {
+            "data": {
+                "name": "Usuario temporal recuperacion"
+            }
+        }
+    })
+
+    if not registro.user or not registro.session:
+        raise RuntimeError("Registro local incompleto")
+
+    cliente.auth.sign_out({"scope": "local"})
+
+    print("Cuenta ficticia:", correo)
 
     # Solicitar correo de recuperacion
 
@@ -45,13 +59,22 @@ try:
         True
     )
 
-    print("\nRevisa tu bandeja de correo.")
+    print("\nAbre el correo local de Supabase:")
+    print("http://127.0.0.1:55424")
     print("Abre el enlace para restablecer la contrasena.")
     print("Copia la URL final de la barra del navegador.")
 
     enlace = getpass("\nPega la URL final aqui: ")
 
-    fragmento = parse_qs(urlparse(enlace).fragment)
+    partes = urlparse(enlace)
+
+    if (
+        partes.scheme != "http"
+        or partes.hostname not in ("localhost", "127.0.0.1")
+    ):
+        raise RuntimeError("Enlace de recuperacion no local")
+
+    fragmento = parse_qs(partes.fragment)
 
     access_token = fragmento.get(
         "access_token", [None]
@@ -99,14 +122,7 @@ try:
 
     # Solicitar nueva contrasena
 
-    nueva = getpass("\nNueva contrasena: ")
-    confirmacion = getpass("Confirmar contrasena: ")
-
-    if nueva != confirmacion:
-        raise Exception("Las contrasenas no coinciden")
-
-    if len(nueva) < 12:
-        raise Exception("Utiliza al menos 12 caracteres")
+    nueva = token_hex(24)
 
     cliente.auth.update_user({
         "password": nueva

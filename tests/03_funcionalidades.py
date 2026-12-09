@@ -1,18 +1,19 @@
+import sys
+from uuid import uuid4
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Pruebas de funcionalidades y acceso
 
-import os
-from pathlib import Path
-from getpass import getpass
-from dotenv import load_dotenv
 from supabase import create_client
 from postgrest.exceptions import APIError
 
 # Cargar configuracion
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from config_local import (
+    obtener_configuracion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+url, key, clave_local = obtener_configuracion()
 
 resultados = []
 visitante = None
@@ -46,12 +47,15 @@ def iniciar_sesion(correo):
     cliente = create_client(url, key)
 
     print("\nCuenta:", correo)
-    password = getpass("Contrasena: ")
+    password = clave_local
 
     respuesta = cliente.auth.sign_in_with_password({
         "email": correo,
         "password": password
     })
+
+    if not respuesta.user or not respuesta.session:
+        raise RuntimeError("Sesion no iniciada")
 
     return cliente, respuesta.user.id
 
@@ -62,11 +66,11 @@ print("=" * 55)
 
 try:
     visitante, id_visitante = iniciar_sesion(
-        "visitante@campus.test"
+        CORREO_VISITANTE
     )
 
     admin, id_admin = iniciar_sesion(
-        "admin@campus.test"
+        CORREO_ADMIN
     )
 
     # Buscar un lugar que ninguna de las dos cuentas
@@ -234,9 +238,8 @@ try:
 
     verificar(
         "No aparecen eventos inactivos",
-        all(evento["active"] for evento in eventos)
-    ) if eventos else print(
-        "[PENDIENTE] No hay eventos para comprobar visibilidad"
+        bool(eventos)
+        and all(evento["active"] for evento in eventos)
     )
 
     eventos_admin = (
@@ -282,12 +285,20 @@ try:
     print("Visitas totales:", len(visitas_admin))
 
     # La escritura directa debe estar bloqueada
-    # No se intenta insertar una visita real
+    # Se intenta insertar una visita ficticia local
+
+    id_visita_prueba = str(uuid4())
+    print("UUID de visita temporal:", id_visita_prueba)
 
     acceso_denegado(
         "Visitante no tiene permiso de insercion directa en visitas",
         lambda: visitante.table("visits")
-        .insert([])
+        .insert({
+            "id": id_visita_prueba,
+            "user_id": id_visitante,
+            "place_id": id_lugar,
+            "method": "qr"
+        })
         .execute()
     )
 
@@ -332,6 +343,7 @@ finally:
                 cliente.auth.sign_out({"scope": "local"})
 
             except Exception as error:
+                resultados.append(False)
                 print("[ERROR] Cierre de sesion:", error)
 
     print("\n" + "=" * 55)
@@ -340,3 +352,5 @@ finally:
     print("Pruebas ejecutadas:", len(resultados))
     print("Pruebas fallidas:", len(resultados) - sum(resultados))
     print("=" * 55)
+print("Pruebas esperadas: 15")
+sys.exit(0 if len(resultados) == 15 and all(resultados) else 1)

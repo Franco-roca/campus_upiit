@@ -3,7 +3,7 @@
 # Supabase LOCAL y aislado para probar register_visit. Nunca se vincula a un
 # proyecto remoto (sin `supabase link` ni `db push`).
 #
-# Uso: tests/sql/supabase_local.sh prepare|start|verificar|test|api|datos|limpiar-datos|status|stop|reset
+# Uso: tests/sql/supabase_local.sh prepare|start|verificar|test|api|datos|limpiar-datos|python-test|historial|limpiar-usuario|status|stop|reset
 #   start   prepara el directorio de trabajo y levanta los servicios minimos
 #   test    ejecuta tests/10_register_visit.sh y tests/11_admin_visit_stats.sql en el contenedor
 #   api     register_visit y admin_visit_stats por PostgREST (tests/sql/api_*.mjs)
@@ -278,6 +278,68 @@ case "${1:-}" in
 
     accion=cargar; [ "$1" = limpiar-datos ] && accion=limpiar
     API_URL=$API_URL ANON_KEY=$ANON_KEY DB_CONTAINER=$DB node "$RAIZ/tests/sql/datos_integracion.mjs" $accion
+    ;;
+  python-test)
+    contenedor_local
+    verificar_aislamiento
+    obtener_variables_locales
+
+    archivo_clave="$WD/.demo-password"
+
+    if [ -L "$archivo_clave" ] || [ ! -f "$archivo_clave" ]; then
+      echo "Ejecuta primero la carga de datos ficticios." >&2
+      exit 1
+    fi
+
+    export CAMPUS_LOCAL_URL="http://127.0.0.1:55421"
+    export CAMPUS_LOCAL_ANON_KEY="$ANON_KEY"
+    export CAMPUS_DEMO_CLAVE="$(cat "$archivo_clave")"
+
+    if [ -x "$RAIZ/.venv/bin/python" ]; then
+      PYTHON="$RAIZ/.venv/bin/python"
+    elif [ -x "$RAIZ/.venv/Scripts/python.exe" ]; then
+      PYTHON="$RAIZ/.venv/Scripts/python.exe"
+    else
+      echo "No se encontro el entorno virtual Python." >&2
+      exit 1
+    fi
+
+    "$PYTHON" "$RAIZ/tests/test_config_local.py"
+
+    case "${2:-}" in
+      "")
+        "$PYTHON" "$RAIZ/tests/ejecutar_local.py"
+        ;;
+      --incluir-recuperacion)
+        "$PYTHON" "$RAIZ/tests/ejecutar_local.py" --incluir-recuperacion
+        ;;
+      *)
+        echo "Argumento no autorizado." >&2
+        exit 1
+        ;;
+    esac
+    ;;
+  historial)
+    contenedor_local
+    verificar_aislamiento
+
+    docker exec -i "$DB" psql -U postgres -d postgres       -X -v ON_ERROR_STOP=1 < "$RAIZ/tests/09_historial.sql"
+    ;;
+  limpiar-usuario)
+    contenedor_local
+    verificar_aislamiento
+
+    correo="${2:-}"
+
+    if [[ ! "$correo" =~ ^test-(usuarios|recuperacion|rpc)-[a-f0-9]{32}@campus[.]test$ ]]; then
+      echo "Correo temporal no autorizado." >&2
+      exit 1
+    fi
+
+    docker exec -i "$DB" psql -U postgres -d postgres \
+      -X -v ON_ERROR_STOP=1 \
+      -v correo_temporal="$correo" \
+      < "$RAIZ/tests/sql/limpiar_usuario_temporal.sql"
     ;;
   status)
     docker ps --filter "name=campus_upiit" \

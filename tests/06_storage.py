@@ -2,24 +2,23 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Pruebas de almacenamiento
 
-import os
 import sys
 import json
 import struct
 import zlib
-from pathlib import Path
-from getpass import getpass
 from uuid import uuid4
 
 import httpx
-from dotenv import load_dotenv
 from supabase import create_client
 from storage3.exceptions import StorageApiError
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from config_local import (
+    obtener_configuracion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+url, key, clave_local = obtener_configuracion()
 
 resultados = []
 archivos = []
@@ -43,12 +42,15 @@ def iniciar_sesion(correo):
     cliente = create_client(url, key)
 
     print("\nCuenta:", correo)
-    password = getpass("Contrasena: ")
+    password = clave_local
 
-    cliente.auth.sign_in_with_password({
+    respuesta = cliente.auth.sign_in_with_password({
         "email": correo,
         "password": password
     })
+
+    if not respuesta.user or not respuesta.session:
+        raise RuntimeError("Sesion no iniciada")
 
     return cliente
 
@@ -146,11 +148,11 @@ print("=" * 55)
 
 try:
     visitante = iniciar_sesion(
-        "visitante@campus.test"
+        CORREO_VISITANTE
     )
 
     admin = iniciar_sesion(
-        "admin@campus.test"
+        CORREO_ADMIN
     )
 
     casos = [

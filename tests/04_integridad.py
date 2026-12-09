@@ -2,22 +2,21 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Integridad de datos y acceso anonimo
 
-import os
 import sys
-from pathlib import Path
-from getpass import getpass
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 
-from dotenv import load_dotenv
 from supabase import create_client
 from postgrest.exceptions import APIError
 
 # Configuracion de Supabase
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from config_local import (
+    obtener_configuracion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+url, key, clave_local = obtener_configuracion()
 
 resultados = []
 
@@ -66,12 +65,15 @@ def iniciar_sesion(correo):
     cliente = create_client(url, key)
 
     print("\nCuenta:", correo)
-    password = getpass("Contrasena: ")
+    password = clave_local
 
     respuesta = cliente.auth.sign_in_with_password({
         "email": correo,
         "password": password
     })
+
+    if not respuesta.user or not respuesta.session:
+        raise RuntimeError("Sesion no iniciada")
 
     return cliente, respuesta.user.id
 
@@ -82,11 +84,11 @@ print("=" * 55)
 
 try:
     visitante, id_visitante = iniciar_sesion(
-        "visitante@campus.test"
+        CORREO_VISITANTE
     )
 
     admin, id_admin = iniciar_sesion(
-        "admin@campus.test"
+        CORREO_ADMIN
     )
 
     anonimo = create_client(url, key)
