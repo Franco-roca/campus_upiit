@@ -58,5 +58,48 @@ class PruebasConfiguracion(unittest.TestCase):
             iniciar_sesion("usuario@example.com")
 
 
+
+    def test_eliminar_proxies(self):
+        from config_local import aislar_conexiones
+
+        variables = {
+            "HTTP_PROXY": "http://proxy.example:8080",
+            "https_proxy": "http://proxy.example:8080",
+            "ALL_PROXY": "http://proxy.example:8080",
+            "wss_proxy": "http://proxy.example:8080"
+        }
+
+        with patch.dict(os.environ, variables, clear=True):
+            aislar_conexiones()
+
+            for nombre in variables:
+                self.assertNotIn(nombre, os.environ)
+
+            self.assertEqual(
+                os.environ["NO_PROXY"],
+                "127.0.0.1,localhost,::1"
+            )
+
+    def test_conservar_configuracion(self):
+        from config_local import aislar_conexiones
+
+        with patch.dict(os.environ, {
+            "CAMPUS_LOCAL_URL": "http://127.0.0.1:55421",
+            "CAMPUS_LOCAL_ANON_KEY": "clave-ficticia",
+            "CAMPUS_DEMO_CLAVE": "contrasena-ficticia-123"
+        }, clear=True):
+            aislar_conexiones()
+
+            self.assertEqual(
+                os.environ["CAMPUS_LOCAL_ANON_KEY"],
+                "clave-ficticia"
+            )
+
+            self.assertEqual(
+                os.environ["CAMPUS_DEMO_CLAVE"],
+                "contrasena-ficticia-123"
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

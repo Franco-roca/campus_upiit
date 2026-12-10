@@ -3,7 +3,7 @@
 # Sprint 1: Recuperacion de contrasena
 
 import sys
-from getpass import getpass
+from correo_local import recuperar_enlace
 from urllib.parse import urlparse, parse_qs
 
 
@@ -31,6 +31,7 @@ print("=" * 55)
 
 try:
     correo = "test-recuperacion-" + uuid4().hex + "@campus.test"
+    print("Cuenta ficticia:", correo, flush=True)
     clave_inicial = token_hex(24)
 
     registro = cliente.auth.sign_up({
@@ -48,7 +49,6 @@ try:
 
     cliente.auth.sign_out({"scope": "local"})
 
-    print("Cuenta ficticia:", correo)
 
     # Solicitar correo de recuperacion
 
@@ -59,12 +59,7 @@ try:
         True
     )
 
-    print("\nAbre el correo local de Supabase:")
-    print("http://127.0.0.1:55424")
-    print("Abre el enlace para restablecer la contrasena.")
-    print("Copia la URL final de la barra del navegador.")
-
-    enlace = getpass("\nPega la URL final aqui: ")
+    enlace = recuperar_enlace(correo)
 
     partes = urlparse(enlace)
 
@@ -74,26 +69,24 @@ try:
     ):
         raise RuntimeError("Enlace de recuperacion no local")
 
-    fragmento = parse_qs(partes.fragment)
-
-    access_token = fragmento.get(
-        "access_token", [None]
-    )[0]
-
-    refresh_token = fragmento.get(
-        "refresh_token", [None]
-    )[0]
-
-    tipo = fragmento.get("type", [None])[0]
-
-    if not access_token or not refresh_token:
-        raise Exception(
-            "La URL no contiene los tokens necesarios"
+    # Validar el destino local de recuperacion
+    if (
+        partes.netloc not in (
+            "127.0.0.1:3000",
+            "localhost:3000"
+        )
+        or partes.path not in ("", "/")
+    ):
+        raise RuntimeError(
+            "Destino de recuperacion no autorizado"
         )
 
-    if tipo != "recovery":
-        raise Exception(
-            "El enlace no corresponde a una recuperacion"
+    parametros = parse_qs(partes.query)
+    codigos = parametros.get("code", [])
+
+    if len(codigos) != 1 or not codigos[0]:
+        raise RuntimeError(
+            "Codigo de autorizacion ausente o invalido"
         )
 
     verificar(
@@ -101,12 +94,10 @@ try:
         True
     )
 
-    # Recuperar la sesion del usuario
-
-    respuesta = cliente.auth.set_session(
-        access_token,
-        refresh_token
-    )
+    # Intercambiar el codigo PKCE por una sesion
+    respuesta = cliente.auth.exchange_code_for_session({
+        "auth_code": codigos[0]
+    })
 
     if (
         not respuesta.user

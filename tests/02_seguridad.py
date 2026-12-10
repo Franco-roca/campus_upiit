@@ -3,7 +3,7 @@ import sys
 # Sprint 1: Pruebas de seguridad y permisos
 
 from uuid import uuid4
-from supabase import create_client
+from config_local import create_client
 from postgrest.exceptions import APIError
 
 # Configuracion de Supabase

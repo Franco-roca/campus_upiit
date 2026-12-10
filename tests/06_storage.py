@@ -9,7 +9,7 @@ import zlib
 from uuid import uuid4
 
 import httpx
-from supabase import create_client
+from config_local import create_client
 from storage3.exceptions import StorageApiError
 
 from config_local import (
@@ -222,9 +222,26 @@ try:
 
         url_publica = storage_admin.get_public_url(ruta)
 
+        partes = httpx.URL(url_publica)
+
+        if (
+            partes.scheme != "http"
+            or partes.host != "127.0.0.1"
+            or partes.port != 55421
+            or partes.userinfo
+            or not partes.path.startswith(
+                "/storage/v1/object/public/"
+            )
+        ):
+            raise RuntimeError(
+                "URL publica fuera del entorno autorizado"
+            )
+
         respuesta = httpx.get(
             url_publica,
-            timeout=30
+            timeout=30,
+            trust_env=False,
+            follow_redirects=False
         )
 
         verificar(

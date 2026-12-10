@@ -110,3 +110,31 @@ hasta acordar su incorporacion definitiva.
 
 No se requiere conectar el entorno de pruebas
 con Supabase remoto.
+
+### Resultados funcionales del Sprint 1 V2
+
+| Componente | Resultado |
+|---|---|
+| Pruebas funcionales Python | 130/130 |
+| Scripts funcionales | 9/9 |
+| Pruebas unitarias de configuracion | 8/8 |
+| Validaciones de enlaces | 7/7 |
+| Pruebas API de RPC candidatas | 18/18 |
+| Privacidad del historial SQL | Correcta |
+
+Se incorporaron la recuperacion automatica mediante
+Mailpit y PKCE, la limpieza de cuentas temporales
+y el refuerzo de las conexiones HTTP.
+
+Para ejecutar las pruebas funcionales:
+
+    bash tests/sql/supabase_local.sh python-test
+    bash tests/sql/supabase_local.sh historial
+
+Consultar la
+[documentacion de pruebas Python](docs/pruebas-python-v2.md)
+para conocer los resultados, instrucciones y limitaciones.
+
+La validacion se realizo exclusivamente en el entorno
+local. La incorporacion definitiva de las migraciones
+candidatas permanece sujeta a los acuerdos de integracion.

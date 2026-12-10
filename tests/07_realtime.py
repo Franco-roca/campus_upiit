@@ -7,7 +7,7 @@ import asyncio
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 
-from supabase import acreate_client
+from config_local import acreate_client
 
 from config_local import (
     obtener_configuracion,
@@ -62,6 +62,15 @@ async def main():
     cambios = asyncio.Queue()
 
     def recibir_cambio(payload):
+        datos = payload.get("data", payload)
+
+        print(
+            "[REALTIME] Cambio recibido:",
+            datos.get("table"),
+            datos.get("type") or datos.get("eventType"),
+            flush=True
+        )
+
         cambios.put_nowait(payload)
 
     def estado_suscripcion(estado, error=None):
@@ -174,6 +183,9 @@ async def main():
             "Visitante conectado al canal Realtime",
             True
         )
+
+        print("Estabilizando suscripcion Realtime...")
+        await asyncio.sleep(2)
 
         print("\n--- REALTIME DE LUGARES ---")
 

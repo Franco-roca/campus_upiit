@@ -6,7 +6,7 @@ import sys
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 
-from supabase import create_client
+from config_local import create_client
 from postgrest.exceptions import APIError
 
 # Configuracion de Supabase

@@ -3,7 +3,7 @@ from uuid import uuid4
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Pruebas de funcionalidades y acceso
 
-from supabase import create_client
+from config_local import create_client
 from postgrest.exceptions import APIError
 
 # Cargar configuracion

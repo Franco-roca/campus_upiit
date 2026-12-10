@@ -310,6 +310,14 @@ case "${1:-}" in
       "")
         "$PYTHON" "$RAIZ/tests/ejecutar_local.py"
         ;;
+      --solo)
+        if [ "$#" -ne 3 ]; then
+          echo "Indica una prueba autorizada." >&2
+          exit 1
+        fi
+
+        "$PYTHON" "$RAIZ/tests/ejecutar_local.py" --solo "$3"
+        ;;
       --incluir-recuperacion)
         "$PYTHON" "$RAIZ/tests/ejecutar_local.py" --incluir-recuperacion
         ;;

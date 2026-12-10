@@ -109,3 +109,26 @@ Supabase remoto.
 
 No se utilizaron las credenciales heredadas ni se ejecutaron
 comandos supabase link o supabase db push.
+
+## Refuerzo de conexiones Python
+
+Se centralizo la creacion de clientes sincronicos y
+asincronicos mediante tests/config_local.py.
+
+Las solicitudes HTTP se restringen a la API local,
+sin proxies externos ni redirecciones automaticas.
+
+Las URL publicas de Storage se validan antes de
+realizar solicitudes de descarga.
+
+La recuperacion de contrasena utiliza Mailpit y PKCE,
+sin exponer contrasenas ni tokens en la salida normal.
+
+Estas medidas fueron validadas funcionalmente mediante
+los nueve scripts Python del Sprint 1 V2.
+
+No representan una garantia de aislamiento absoluto
+de red ni sustituyen las politicas RLS de Supabase.
+
+Las credenciales locales no deben reutilizarse en
+produccion ni incorporarse al repositorio.

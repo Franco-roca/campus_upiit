@@ -209,3 +209,33 @@ No utilizar credenciales heredadas de la migracion 009.
 No publicar secretos, contrasenas ni tokens.
 
 No modificar ramas de otros sprints durante esta etapa.
+
+## Ejecucion de pruebas Python
+
+Crear un entorno virtual e instalar las dependencias.
+
+En macOS o Linux:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r tests/requirements.txt
+
+Con Supabase local iniciado:
+
+    bash tests/sql/supabase_local.sh verificar
+    bash tests/sql/supabase_local.sh datos
+    bash tests/sql/supabase_local.sh python-test
+    bash tests/sql/supabase_local.sh historial
+
+El comando python-test ejecuta los nueve scripts
+funcionales, incluyendo la recuperacion automatica.
+
+Para ejecutar Realtime de forma individual:
+
+    bash tests/sql/supabase_local.sh python-test --solo 07_realtime.py
+
+Las cuentas temporales identificadas por el ejecutor
+se eliminan automaticamente mediante SQL local.
+
+La ejecucion funcional completa fue validada en macOS.
+La reproduccion integral en Windows no fue realizada.

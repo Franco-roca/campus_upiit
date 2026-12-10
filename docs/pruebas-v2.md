@@ -146,9 +146,35 @@ No se realizaron pruebas contra Supabase remoto.
 Las 96 comprobaciones historicas de Sprint 1 no se
 contabilizan como nuevas pruebas de Sprint 1 V2.
 
-Quedan pendientes las pruebas Python adaptadas al
-entorno local, la reproduccion en Windows y las
-validaciones funcionales adicionales de seguridad,
-usuarios, Storage, Realtime y recuperacion de cuenta.
+Las pruebas Python adaptadas al entorno local
+fueron completadas posteriormente por Joel y Juan de Dios.
+
+Se validaron 130 de 130 comprobaciones funcionales,
+incluyendo autenticacion, seguridad, integridad,
+administracion de usuarios, Storage, Realtime y
+recuperacion automatica de cuenta.
+
+Los resultados se detallan en pruebas-python-v2.md.
 
 Joel sera responsable de esta siguiente etapa.
+
+## Validacion funcional Python completada
+
+Se integraron las pruebas adaptadas por Joel y se
+ejecutaron en el entorno local de Juan de Dios.
+
+| Validacion | Resultado |
+|---|---|
+| Pruebas funcionales Python | 130/130 |
+| Scripts funcionales | 9/9 |
+| Pruebas unitarias de configuracion | 8/8 |
+| Validaciones de enlaces | 7/7 |
+| Privacidad del historial SQL | Correcta |
+| Recuperacion automatica PKCE | Correcta |
+| Limpieza de cuentas temporales | Correcta |
+
+Los resultados detallados se encuentran en
+[pruebas-python-v2.md](pruebas-python-v2.md).
+
+Estas comprobaciones son independientes de las pruebas
+SQL y API de las migraciones candidatas 010 y 011.

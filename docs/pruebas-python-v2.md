@@ -1,6 +1,6 @@
 # Sprint 1 V2 - Adaptacion de pruebas funcionales
 
-Responsable: Joel
+Responsables: Joel y Juan de Dios
 
 ## Objetivo
 
@@ -64,7 +64,7 @@ un contenedor local y la comprobacion de aislamiento.
 
 Las pruebas unitarias se ejecutaron sin conectarse a Supabase.
 
-## Comprobaciones funcionales previstas
+## Comprobaciones funcionales
 
 | Prueba | Comprobaciones |
 |---|---:|
@@ -95,12 +95,16 @@ Ejecutar desde la raiz del repositorio:
     bash tests/sql/supabase_local.sh python-test
     bash tests/sql/supabase_local.sh historial
 
-Para incluir la recuperacion de contrasena:
+La recuperacion de contrasena se ejecuta automaticamente
+mediante Mailpit y el flujo PKCE de Supabase Auth.
 
-    bash tests/sql/supabase_local.sh python-test --incluir-recuperacion
+No requiere abrir el navegador ni introducir tokens manualmente.
 
-La recuperacion requiere obtener el enlace desde
-el servicio de correo local de Supabase.
+Para ejecutar una prueba individual:
+
+    bash tests/sql/supabase_local.sh python-test --solo 07_realtime.py
+    bash tests/sql/supabase_local.sh python-test --solo 12_admin_usuarios.py
+    bash tests/sql/supabase_local.sh python-test --solo 08_recuperacion.py
 
 No compartir enlaces de recuperacion, tokens ni contrasenas.
 
@@ -113,18 +117,121 @@ de una cuenta temporal creada por las pruebas.
 
 No utilizar este comando sobre cuentas reales.
 
+## Validacion funcional en macOS
+
+La integracion y ejecucion funcional se realizaron en el
+equipo de Juan de Dios con el entorno local de Supabase.
+
+### Entorno utilizado
+
+- macOS.
+- Python 3.11.7.
+- Supabase Python 2.34.1.
+- HTTPX 0.28.1.
+- Docker Engine 29.10.1.
+- Node.js 24.23.0.
+- npm 11.21.3.
+- Supabase CLI 3.5.0.
+- Mailpit para correo local.
+
+### Resultados definitivos
+
+| Prueba | Aprobadas | Total |
+|---|---:|---:|
+| 01 - Conexion | 12 | 12 |
+| 02 - Seguridad | 9 | 9 |
+| 03 - Funcionalidades | 15 | 15 |
+| 04 - Integridad | 27 | 27 |
+| 05 - Usuarios | 17 | 17 |
+| 06 - Storage | 20 | 20 |
+| 07 - Realtime | 9 | 9 |
+| 08 - Recuperacion | 6 | 6 |
+| 12 - RPC administrativas | 15 | 15 |
+| Total | 130 | 130 |
+
+Los nueve scripts aprobaron en una ejecucion integral.
+La suite se ejecuto nuevamente despues de reforzar
+los clientes HTTP, conservando los mismos resultados.
+
+La prueba SQL 09 tambien fue aprobada por separado.
+
+### Correcciones realizadas
+
+Durante las primeras ejecuciones se identifico un fallo
+en la recepcion del primer evento de Realtime.
+
+Se incorporo una espera de dos segundos despues de
+establecer la suscripcion y se agregaron mensajes de
+diagnostico. Las ejecuciones posteriores aprobaron
+las nueve comprobaciones de Realtime.
+
+En la recuperacion de contrasena se identifico que
+Supabase Auth utiliza el flujo PKCE. Se incorporo el
+intercambio del codigo de autorizacion por una sesion,
+utilizando el mismo cliente que solicito la recuperacion.
+
+Se automatizo la consulta del correo mediante Mailpit,
+sin imprimir codigos de autorizacion ni tokens.
+
+### Seguridad de las conexiones
+
+- URL base restringida al entorno local.
+- Eliminacion de variables de proxy externas.
+- Clientes HTTP sincronicos y asincronicos centralizados.
+- Desactivacion de proxies y redirecciones automaticas.
+- Validacion del destino de las solicitudes HTTP.
+- Validacion de las URL publicas de Storage.
+- Credenciales recibidas mediante variables de entorno.
+- Exclusiones de Git verificadas.
+
+Las ocho pruebas unitarias de configuracion y las siete
+validaciones de enlaces fueron aprobadas.
+
+### Limpieza automatica
+
+El ejecutor identifica las cuentas temporales generadas
+durante las pruebas y solicita su eliminacion mediante
+PostgreSQL local.
+
+Se verifico la limpieza tanto en ejecuciones exitosas
+como en las ejecuciones fallidas observadas.
+
+### Auditoria de datos
+
+La auditoria realizada despues de la primera ejecucion
+integral obtuvo los siguientes resultados:
+
+| Elemento | Cantidad |
+|---|---:|
+| Usuarios | 2 |
+| Perfiles | 2 |
+| Lugares | 21 |
+| Lugares activos | 21 |
+| Eventos | 2 |
+| Favoritos | 0 |
+| Visitas | 0 |
+| Buckets | 2 |
+| Archivos Storage | 1 |
+| Lugares con modelo 3D | 8 |
+
+Los perfiles correspondientes al administrador y al
+visitante ficticios permanecieron activos.
+
+El unico archivo almacenado fue campus/cubo-prueba.glb.
+
 ## Limitaciones y pendientes
 
-- Validar las 130 comprobaciones funcionales en Supabase local.
-- Validar la prueba SQL de privacidad del historial.
-- Confirmar los codigos de error de las RPC.
-- Validar el mecanismo SQL de limpieza.
-- Completar la limpieza automatica ante fallos.
-- Automatizar completamente la recuperacion de contrasena.
-- Verificar que las solicitudes HTTP no utilicen proxies externos.
-- Coordinar la ejecucion funcional con Juan de Dios.
-- Coordinar los contratos de integracion con los otros sprints.
+- La ejecucion funcional se valido en macOS.
+- En Windows se realizaron comprobaciones estaticas
+  y unitarias, sin ejecutar Supabase local.
+- Las protecciones HTTP no constituyen un aislamiento
+  absoluto de todas las conexiones de red.
+- La espera de Realtime reduce el problema observado,
+  pero no garantiza la ausencia de fallos de sincronizacion.
+- Una interrupcion abrupta puede requerir limpieza manual.
+- Los mensajes ficticios de Mailpit pueden permanecer
+  en el servicio de correo local.
+- Continuan pendientes los acuerdos de integracion
+  con los sprints 2, 3 y 4.
 
 No se realizaron operaciones sobre Supabase remoto.
-Las comprobaciones funcionales previstas no se reportan
-como aprobadas hasta obtener evidencia de su ejecucion.
