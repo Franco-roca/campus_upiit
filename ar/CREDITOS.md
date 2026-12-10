@@ -1,4 +1,4 @@
-﻿# Creditos y licencias de los modelos 3D
+# Creditos y licencias de los modelos 3D
 
 Proyecto: Guia interactiva del campus UPIIT.
 
@@ -71,3 +71,28 @@ Supabase, dentro del bucket place-models y la carpeta campus.
 
 El modulo recupera los recursos mediante el campo model_url
 de la tabla places.
+
+## Verificacion de licencias - Sprint 4 V2
+
+Fecha de consulta: 9 de diciembre de 2026.
+
+Se revisaron las paginas originales de los cinco modelos
+tridimensionales utilizados en el proyecto.
+
+| Archivo | Fuente | Licencia publicada |
+|---|---|---|
+| computadora.glb | Vinish.dev | CC BY 4.0 |
+| escritorio.glb | Mint | CC0 1.0 |
+| microscopio-v2.glb | Mint | CC0 1.0 |
+| osciloscopio.glb | Grab3D | CC0 1.0 |
+| pendulo.glb | Mint | CC0 1.0 |
+
+Las licencias publicadas coinciden con las documentadas
+durante la primera entrega.
+
+Se conserva la atribucion correspondiente al modelo
+Desktop Computer Set de Vinish.dev.
+
+La verificacion corresponde a las licencias publicadas
+en las fuentes originales. No incluye una comparacion
+de hashes con nuevas descargas de los proveedores.

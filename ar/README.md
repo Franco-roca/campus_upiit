@@ -998,3 +998,235 @@ y modelos tridimensionales directamente desde Supabase.
 
 El módulo está disponible para continuar con la integración
 general de los componentes del proyecto.
+
+
+---
+
+## Integracion y validacion de modelos 3D - Sprint 4 V2
+
+Responsable: Diego.
+
+### Objetivo
+
+Validar los modelos tridimensionales incorporados durante
+la primera entrega del Sprint 4 con las nuevas correcciones
+del modulo WebAR desarrolladas por Franz.
+
+Adicionalmente, se automatizo la integracion de los modelos
+en Supabase local para facilitar la reproduccion de las
+pruebas por parte de los integrantes del equipo.
+
+### Actividades realizadas
+
+- Actualizacion del repositorio con el commit 185263d.
+- Recuperacion de los cinco modelos GLB originales.
+- Validacion de las cabeceras glTF version 2.0.
+- Generacion de huellas digitales SHA-256.
+- Configuracion de WSL 2 y Docker Desktop.
+- Implementacion del entorno local del Sprint 1 V2.
+- Verificacion del aislamiento de los puertos de Docker.
+- Carga de modelos definitivos en Supabase Storage local.
+- Verificacion de integridad despues de la descarga.
+- Asociacion de los modelos con ocho instalaciones.
+- Pruebas de visualizacion tridimensional.
+- Pruebas fisicas de realidad aumentada en Android.
+- Automatizacion de la integracion local.
+
+### Entorno de pruebas
+
+| Componente | Configuracion |
+|---|---|
+| Sistema operativo | Windows |
+| Node.js | 24.23.0 |
+| npm | 11.21.3 |
+| Docker | 29.10.1 |
+| Docker Compose | 5.8.1 |
+| Supabase CLI | 3.5.0 |
+| Backend local | Sprint 1 V2, commit be461d3 |
+| API local | http://127.0.0.1:55421 |
+| Servidor WebAR | http://127.0.0.1:5173 |
+| Dispositivo movil | Xiaomi Redmi Note 9S |
+| Navegador movil | Google Chrome |
+| Conexion movil | USB mediante ADB reverse |
+
+### Validacion de los modelos
+
+| Archivo | Bytes | Cabecera GLB | SHA-256 |
+|---|---:|---|---|
+| computadora.glb | 1808120 | Correcta | Correcto |
+| escritorio.glb | 1269316 | Correcta | Correcto |
+| microscopio-v2.glb | 1662612 | Correcta | Correcto |
+| osciloscopio.glb | 2537808 | Correcta | Correcto |
+| pendulo.glb | 1509276 | Correcta | Correcto |
+
+La validacion SHA-256 permitio comprobar que los archivos
+recuperados desde Storage eran identicos a los originales.
+
+### Asociacion de instalaciones
+
+| Identificador QR | Modelo |
+|---|---|
+| lab-computo-1 | computadora.glb |
+| lab-computo-2 | computadora.glb |
+| lab-computo-3 | computadora.glb |
+| lab-electronica | osciloscopio.glb |
+| lab-biologia | microscopio-v2.glb |
+| lab-fisica | pendulo.glb |
+| salones | escritorio.glb |
+| salones-fondo | escritorio.glb |
+
+### Automatizacion
+
+Se incorporaron los siguientes archivos:
+
+- integrar-modelos-local.ps1
+- integracion-modelos-local.sql
+
+El script PowerShell valida los archivos GLB, comprueba
+el aislamiento del entorno local, autentica al administrador
+de pruebas, carga los modelos y verifica su integridad.
+
+Posteriormente, el script SQL realiza las asociaciones
+mediante una transaccion y comprueba los ocho resultados.
+
+El procedimiento fue ejecutado correctamente sobre un
+entorno que ya contenia los modelos, sin generar registros
+adicionales de lugares.
+
+### Reproduccion del procedimiento
+
+Requisitos:
+
+- Docker Desktop en funcionamiento.
+- Entorno Supabase local del Sprint 1 V2.
+- Catalogo y usuarios locales de integracion preparados.
+- Los cinco archivos GLB originales.
+- PowerShell y Git Bash.
+
+Desde la carpeta ar, ejecutar:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\integrar-modelos-local.ps1" -ModelsDir "RUTA_DE_MODELOS" -IntegrationDir "RUTA_DE_INTEGRACION"
+```
+
+Las rutas deben corresponder a las carpetas de cada
+integrante del equipo.
+
+Las credenciales se recuperan del entorno local y no
+se encuentran escritas directamente en los scripts.
+
+Los archivos GLB se proporcionan por separado del
+repositorio, junto con sus creditos correspondientes.
+
+### Pruebas fisicas
+
+Las pruebas fueron realizadas por Diego en un Xiaomi
+Redmi Note 9S mediante Google Chrome y conexion USB.
+
+| Modelo | Visualizacion 3D | Realidad aumentada |
+|---|---|---|
+| Computadora | Correcta | Correcta |
+| Escritorio | Correcta | Correcta |
+| Microscopio | Correcta | Correcta |
+| Osciloscopio | Correcta | Correcta |
+| Pendulo de Newton | Correcta | Correcta |
+
+Durante las pruebas se revisaron visualmente los colores,
+materiales, orientacion, escala y colocacion de los modelos
+sobre superficies reales.
+
+Los resultados corresponden a las pruebas fisicas
+reportadas por el responsable.
+
+### Resultados finales del entorno local
+
+| Concepto | Resultado |
+|---|---:|
+| Lugares registrados | 21 |
+| Lugares con modelo | 8 |
+| Modelos definitivos unicos | 5 |
+| Lugares sin modelo | 13 |
+| Archivos definitivos verificados | 5 |
+| Aislamiento de puertos | Correcto |
+
+### Seguridad
+
+Durante esta etapa no se realizaron modificaciones
+en Supabase remoto ni en el despliegue de Vercel.
+
+El primer arranque fue detenido por la comprobacion de seguridad.
+Tras configurar Docker Desktop, se verifico el aislamiento
+de los puertos antes de cargar los datos.
+
+No se incorporaron contrasenas, tokens ni claves
+privadas al repositorio.
+
+### Rendimiento de descarga de los modelos
+
+Se realizaron cinco descargas consecutivas de cada
+modelo desde Supabase Storage local, utilizando
+PowerShell y Measure-Command.
+
+En total se completaron 25 descargas.
+
+| Modelo | Pruebas | Promedio (ms) | Minimo (ms) | Maximo (ms) |
+|---|---:|---:|---:|---:|
+| computadora.glb | 5 | 1464.56 | 1376.40 | 1579.10 |
+| escritorio.glb | 5 | 1063.00 | 1025.88 | 1091.89 |
+| microscopio-v2.glb | 5 | 1686.22 | 1597.41 | 1839.34 |
+| osciloscopio.glb | 5 | 2183.08 | 2092.50 | 2296.19 |
+| pendulo.glb | 5 | 1299.37 | 1210.81 | 1382.10 |
+
+El promedio general fue de 1539.25 milisegundos.
+
+El escritorio escolar registro el menor tiempo
+promedio de descarga, mientras que el osciloscopio
+presento el mayor tiempo promedio.
+
+Todas las descargas finalizaron en menos de
+2.3 segundos.
+
+Los resultados corresponden exclusivamente al entorno
+local e incluyen el procesamiento de las solicitudes
+en PowerShell. No representan el tiempo de renderizado
+en dispositivos moviles ni el rendimiento en produccion.
+
+### Prueba final de reproducibilidad
+
+Se ejecuto nuevamente el procedimiento automatizado
+de integracion de modelos en Supabase local.
+
+La transaccion SQL finalizo correctamente y se
+obtuvieron los siguientes resultados:
+
+| Concepto | Resultado |
+|---|---:|
+| Lugares registrados | 21 |
+| Lugares con modelo | 8 |
+| Modelos unicos | 5 |
+| Lugares sin modelo | 13 |
+| Transaccion SQL | Correcta |
+
+La automatizacion permite establecer las asociaciones
+sin realizar modificaciones manuales en cada lugar.
+
+Esta validacion se realizo sobre una instancia local
+existente. No equivale a una instalacion completamente
+nueva de Supabase.
+
+### Actividades pendientes
+
+- Validacion adicional desde una instancia completamente nueva.
+- Integracion completa con Flutter y el escaner QR.
+- Coordinacion del despliegue definitivo mediante HTTPS.
+- Integracion general y presentacion del proyecto.
+
+### Conclusion
+
+Las pruebas realizadas permitieron comprobar que los cinco
+modelos tridimensionales definitivos son compatibles con
+las correcciones del modulo WebAR del Sprint 4 V2.
+
+La automatizacion facilita la reproduccion de las pruebas
+locales y reduce las operaciones manuales necesarias para
+integrar los modelos en Supabase.
