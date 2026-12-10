@@ -1,0 +1,363 @@
+/* Proyecto: Guia interactiva del campus UPIIT */
+/* Sprint 4: Modulo de realidad aumentada */
+/* Estilos generales */
+
+:root {
+    --primary: #6c1d45;
+    --primary-dark: #501332;
+    --background: #f4f2f3;
+    --surface: #ffffff;
+    --text: #29262a;
+    --secondary: #6b666a;
+    --border: #e0dce0;
+    --success: #218838;
+    --danger: #dc3545;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* Encabezado */
+
+header {
+    background: linear-gradient(
+        135deg,
+        var(--primary-dark),
+        var(--primary)
+    );
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 4px solid #b28b9e;
+}
+
+header h1 {
+    margin: 0 0 6px;
+    font-size: 32px;
+    letter-spacing: 0.5px;
+}
+
+header p {
+    margin: 0;
+    font-size: 16px;
+    color: #f0dce6;
+}
+
+/* Tarjetas */
+
+.card {
+    width: calc(100% - 40px);
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 28px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.card h2 {
+    margin-top: 0;
+    color: var(--primary);
+    font-size: 25px;
+}
+
+/* Formulario de autenticacion */
+
+#login-form {
+    max-width: 420px;
+    margin: 24px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+#login-form label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#login-form input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: #fafafa;
+    color: var(--text);
+    font-size: 16px;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--primary);
+    outline: 2px solid #6c1d4533;
+}
+
+/* Botones */
+
+button {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#login-button,
+#logout-button,
+.ar-button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+}
+
+#login-button:hover,
+#logout-button:hover,
+.ar-button:hover {
+    background-color: var(--primary-dark);
+}
+
+button:focus-visible {
+    outline: 3px solid #b28b9e;
+    outline-offset: 3px;
+}
+
+#login-button {
+    margin-top: 6px;
+}
+
+#login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#logout-button {
+    background-color: white;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+#logout-button:hover {
+    background-color: #f5e9ef;
+}
+
+/* Informacion del usuario */
+
+#auth-status {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+}
+
+#user-info {
+    max-width: 550px;
+    margin: 18px auto 0;
+    background-color: #f8f5f7;
+    border-left: 4px solid var(--primary);
+    padding: 16px;
+    border-radius: 8px;
+    text-align: left;
+}
+
+#user-info p {
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Selector de lugares */
+
+#place-select {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    margin: 15px auto;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: #fafafa;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#place-message {
+    color: var(--secondary);
+    font-size: 14px;
+    margin: 18px 0;
+}
+
+/* Ficha informativa */
+
+#place-details {
+    margin-top: 25px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+#place-name {
+    font-size: 27px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.place-info {
+    background-color: #f8f5f7;
+    border-left: 4px solid var(--primary);
+    padding: 18px;
+    border-radius: 10px;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.place-info p {
+    margin: 10px 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#place-description {
+    font-size: 16px;
+}
+
+#place-qr {
+    font-size: 13px;
+    color: var(--secondary);
+}
+
+/* Fotografia del lugar */
+
+#place-image {
+    display: block;
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    margin: 20px auto;
+}
+
+/* Visualizador tridimensional */
+
+model-viewer {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 420px;
+    background: radial-gradient(
+        circle,
+        #ffffff,
+        #e7e5e7
+    );
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#viewer {
+    margin-top: 20px;
+}
+
+.ar-button {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 24px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+#status {
+    padding: 13px;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+.instructions {
+    font-size: 14px;
+    color: var(--secondary);
+}
+
+/* Elementos ocultos */
+
+[hidden] {
+    display: none !important;
+}
+
+/* Dispositivos moviles */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 22px 15px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    header p {
+        font-size: 14px;
+    }
+
+    .card {
+        width: calc(100% - 24px);
+        margin: 14px auto;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    .card h2 {
+        font-size: 22px;
+    }
+
+    #place-name {
+        font-size: 23px;
+    }
+
+    .place-info {
+        padding: 14px;
+    }
+
+    model-viewer {
+        height: 340px;
+    }
+
+    #place-image {
+        max-height: 250px;
+    }
+
+    #logout-button {
+        width: 100%;
+    }
+
+    .ar-button {
+        font-size: 13px;
+        padding: 12px 16px;
+    }
+}
+
+/* Reducir animaciones de la interfaz */
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
+}
