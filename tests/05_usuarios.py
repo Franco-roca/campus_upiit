@@ -2,22 +2,24 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Registro y estado de usuarios
 
-import os
 import sys
-from pathlib import Path
-from getpass import getpass
 
-from dotenv import load_dotenv
-from supabase import create_client
 from postgrest.exceptions import APIError
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from uuid import uuid4
+from secrets import token_hex
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+from config_local import (
+    crear_cliente,
+    iniciar_sesion,
+    CORREO_ADMIN
+)
+
+admin = None
+id_usuario = None
 
 resultados = []
-cliente = create_client(url, key)
+cliente = crear_cliente()
 
 
 def verificar(nombre, condicion):
@@ -47,8 +49,10 @@ print("=" * 55)
 try:
     print("\n--- REGISTRO DE USUARIO ---")
 
-    correo = input("Correo nuevo de prueba: ").strip()
-    password = getpass("Nueva contrasena: ")
+    correo = "test-usuarios-" + uuid4().hex + "@campus.test"
+    print("Cuenta temporal:", correo)
+    password = token_hex(24)
+    admin, id_admin = iniciar_sesion(CORREO_ADMIN)
 
     respuesta = cliente.auth.sign_up({
         "email": correo,
@@ -76,9 +80,9 @@ try:
     print("ID del usuario:", id_usuario)
 
     if respuesta.session is None:
-        print("\n[AVISO] Se requiere confirmar el correo")
-        print("Revisa tu correo y confirma la cuenta.")
-        input("Presiona Enter despues de confirmarla...")
+        raise RuntimeError(
+            "La instancia local requiere confirmacion de correo."
+        )
 
     # Iniciar sesion con el usuario nuevo
 
@@ -147,14 +151,10 @@ try:
 
     print("\n--- DESACTIVACION DE USUARIO ---")
 
-    print("\nEjecuta este SQL en Supabase:")
-    print(
-        "update public.profiles "
-        "set active = false "
-        f"where id = '{id_usuario}';"
-    )
-
-    input("\nPresiona Enter despues de ejecutar el SQL...")
+    admin.rpc("admin_update_user", {
+        "p_user_id": id_usuario,
+        "p_active": False
+    }).execute()
 
     perfil = consultar_perfil(id_usuario)
 
@@ -205,14 +205,10 @@ try:
 
     print("\n--- REACTIVACION DE USUARIO ---")
 
-    print("\nEjecuta este SQL en Supabase:")
-    print(
-        "update public.profiles "
-        "set active = true "
-        f"where id = '{id_usuario}';"
-    )
-
-    input("\nPresiona Enter despues de ejecutar el SQL...")
+    admin.rpc("admin_update_user", {
+        "p_user_id": id_usuario,
+        "p_active": True
+    }).execute()
 
     perfil = consultar_perfil(id_usuario)
 
@@ -251,6 +247,20 @@ finally:
     except Exception as error:
         resultados.append(False)
         print("[ERROR] Cierre de sesion:", error)
+
+    if admin:
+        try:
+            if id_usuario:
+                admin.rpc("admin_update_user", {
+                    "p_user_id": id_usuario,
+                    "p_active": False
+                }).execute()
+
+            admin.auth.sign_out({"scope": "local"})
+
+        except Exception as error:
+            resultados.append(False)
+            print("[ERROR] Limpieza:", type(error).__name__)
 
     print("\n" + "=" * 55)
     print("RESULTADOS")

@@ -12,6 +12,13 @@ typedef PlaceModelViewerLauncher = Future<void> Function(
   Place place,
 );
 
+/// Firma de la acción "Ver en el mapa" que conecta el módulo del mapa (Sprint 3).
+typedef PlaceMapLauncher = Future<void> Function(
+  BuildContext context,
+  PlacesController controller,
+  Place place,
+);
+
 /// Pantalla de información completa de un lugar del campus.
 ///
 /// Se mantiene sincronizada con [PlacesController]: si el lugar cambia en el
@@ -21,10 +28,25 @@ class PlaceDetailPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.initialPlace,
+    this.showMapAction = true,
   });
 
   final PlacesController controller;
   final Place initialPlace;
+
+  /// `false` cuando la ficha se abre desde el propio mapa, para no encadenar
+  /// mapa -> ficha -> mapa.
+  final bool showMapAction;
+
+  /// PUNTO DE EXTENSIÓN PARA EL MAPA (Sprint 3).
+  ///
+  /// Si se asigna (en `main.dart`), la ficha muestra "Ver en el mapa" para los
+  /// lugares activos que [canShowOnMap] acepte (con coordenadas válidas y un
+  /// plano asociado). Mientras sea `null`, el botón no aparece.
+  static PlaceMapLauncher? mapLauncher;
+
+  /// Indica si un lugar puede ubicarse en el mapa.
+  static bool Function(Place place)? canShowOnMap;
 
   /// PUNTO DE EXTENSIÓN PARA EL MÓDULO AR.
   ///
@@ -37,11 +59,15 @@ class PlaceDetailPage extends StatelessWidget {
     BuildContext context, {
     required PlacesController controller,
     required Place place,
+    bool showMapAction = true,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PlaceDetailPage(controller: controller, initialPlace: place),
+        builder: (_) => PlaceDetailPage(
+          controller: controller,
+          initialPlace: place,
+          showMapAction: showMapAction,
+        ),
       ),
     );
   }
@@ -65,6 +91,15 @@ class PlaceDetailPage extends StatelessWidget {
           ),
         );
     }
+  }
+
+  /// Acción "Ver en el mapa" o null si no corresponde mostrarla.
+  VoidCallback? _mapAction(BuildContext context, Place place) {
+    final launcher = mapLauncher;
+    final canShow = canShowOnMap;
+    if (!showMapAction || launcher == null || canShow == null) return null;
+    if (!place.active || !canShow(place)) return null;
+    return () => launcher(context, controller, place);
   }
 
   @override
@@ -109,6 +144,7 @@ class PlaceDetailPage extends StatelessWidget {
                   place: place,
                   controller: controller,
                   onOpenModel: () => _openModel(context, place),
+                  onOpenMap: _mapAction(context, place),
                 ),
         );
       },
@@ -121,11 +157,13 @@ class _DetailBody extends StatelessWidget {
     required this.place,
     required this.controller,
     required this.onOpenModel,
+    this.onOpenMap,
   });
 
   final Place place;
   final PlacesController controller;
   final VoidCallback onOpenModel;
+  final VoidCallback? onOpenMap;
 
   @override
   Widget build(BuildContext context) {
@@ -256,6 +294,16 @@ class _DetailBody extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+        if (onOpenMap != null) ...<Widget>[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const ValueKey<String>('place-detail-open-map'),
+            onPressed: onOpenMap,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: const Text('Ver en el mapa'),
           ),
         ],
       ],

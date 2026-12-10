@@ -1,113 +1,123 @@
 # Proyecto: Guia interactiva del campus UPIIT
-# Sprint 1: Backend y autenticacion
-# Prueba de conexion externa con Supabase
+# Sprint 1 V2: Conexion y autenticacion local
 
-import os
-from pathlib import Path
-from getpass import getpass
-from dotenv import load_dotenv
-from supabase import create_client
+import sys
 
-# Cargar las variables de entorno
-ruta_env = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(ruta_env)
+from config_local import (
+    iniciar_sesion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+resultados = []
 
-if not url or not key:
-    raise ValueError("Faltan las variables de conexion")
 
-# Crear el cliente de Supabase
-supabase = create_client(url, key)
-
-print("=" * 55)
-print("PRUEBA 01 - CONEXION Y AUTENTICACION")
-print("=" * 55)
-
-sesion_iniciada = False
-
-try:
-    # Solicitar las credenciales
-    email = input("Correo: ")
-    password = getpass("Contrasena: ")
-
-    # Iniciar sesion
-    respuesta = supabase.auth.sign_in_with_password({
-        "email": email,
-        "password": password
-    })
-
-    if not respuesta.user or not respuesta.session:
-        raise Exception("No se pudo iniciar sesion")
-
-    sesion_iniciada = True
-    usuario = respuesta.user
-
-    print("\n[CORRECTO] Conexion con Supabase")
-    print("[CORRECTO] Inicio de sesion")
-    print("Correo:", usuario.email)
-    print("ID:", usuario.id)
-
-    # Consultar el perfil del usuario
-    respuesta_perfil = (
-        supabase.table("profiles")
-        .select("id, name, role, active")
-        .eq("id", usuario.id)
-        .single()
-        .execute()
+def verificar(nombre, condicion):
+    resultados.append(bool(condicion))
+    print(
+        "[CORRECTO]" if condicion else "[FALLO]",
+        nombre
     )
 
-    perfil = respuesta_perfil.data
 
-    print("\n[CORRECTO] Perfil recuperado")
-    print("Nombre:", perfil["name"])
-    print("Rol:", perfil["role"])
-    print("Activo:", perfil["active"])
+def probar_usuario(correo, rol):
+    cliente = None
 
-    if not perfil["active"]:
-        raise Exception("El usuario esta desactivado")
+    try:
+        print("\n--- CUENTA:", correo, "---")
 
-    # Consultar los lugares activos
-    respuesta_lugares = (
-        supabase.table("places")
-        .select("name, zone, floor, qr_code")
-        .eq("active", True)
-        .order("name")
-        .execute()
-    )
+        cliente, id_usuario = iniciar_sesion(correo)
 
-    lugares = respuesta_lugares.data
-
-    print("\n[CORRECTO] Consulta del catalogo")
-    print("Total de lugares:", len(lugares))
-
-    for i, lugar in enumerate(lugares, start=1):
-        print(
-            f"{i}. {lugar['name']} | "
-            f"{lugar['zone']} | "
-            f"{lugar['qr_code']}"
+        verificar(
+            "Conexion e inicio de sesion",
+            bool(id_usuario)
         )
 
-    if len(lugares) == 21:
-        print("\n[CORRECTO] Los 21 lugares estan disponibles")
-    else:
-        print("\n[AVISO] El catalogo no contiene 21 lugares")
+        perfil = (
+            cliente.table("profiles")
+            .select("id, name, role, active")
+            .eq("id", id_usuario)
+            .single()
+            .execute()
+            .data
+        )
 
-    print("\nPruebas de consulta finalizadas.")
+        verificar(
+            "Perfil recuperado correctamente",
+            perfil["id"] == id_usuario
+        )
 
-except Exception as error:
-    print("\n[ERROR]", str(error))
+        verificar(
+            "Rol esperado: " + rol,
+            perfil["role"] == rol
+        )
 
-finally:
-    if sesion_iniciada:
-        try:
-            supabase.auth.sign_out({"scope": "local"})
+        verificar(
+            "Usuario activo",
+            perfil["active"] is True
+        )
 
-            if supabase.auth.get_session() is None:
-                print("[CORRECTO] Cierre de sesion")
-            else:
-                print("[ERROR] La sesion sigue activa")
+        lugares = (
+            cliente.table("places")
+            .select("name, zone, floor, qr_code")
+            .eq("active", True)
+            .order("name")
+            .execute()
+            .data
+        )
 
-        except Exception as error:
-            print("[ERROR] Cierre de sesion:", str(error))
+        verificar(
+            "Catalogo de 21 instalaciones",
+            len(lugares) == 21
+        )
+
+        for i, lugar in enumerate(lugares, start=1):
+            print(
+                f"{i}. {lugar['name']} | "
+                f"{lugar['zone']} | "
+                f"{lugar['qr_code']}"
+            )
+
+    except Exception as error:
+        resultados.append(False)
+        print("[ERROR]", type(error).__name__)
+
+    finally:
+        if cliente:
+            try:
+                cliente.auth.sign_out({
+                    "scope": "local"
+                })
+
+                verificar(
+                    "Cierre de sesion",
+                    cliente.auth.get_session() is None
+                )
+
+            except Exception as error:
+                resultados.append(False)
+                print(
+                    "[ERROR] Cierre de sesion:",
+                    type(error).__name__
+                )
+
+
+print("=" * 55)
+print("PRUEBA 01 - CONEXION Y AUTENTICACION LOCAL")
+print("=" * 55)
+
+probar_usuario(CORREO_VISITANTE, "visitor")
+probar_usuario(CORREO_ADMIN, "admin")
+
+print("\n" + "=" * 55)
+print("RESULTADOS")
+print("Pruebas exitosas:", sum(resultados))
+print("Pruebas ejecutadas:", len(resultados))
+print("Pruebas fallidas:", len(resultados) - sum(resultados))
+print("Pruebas esperadas: 12")
+print("=" * 55)
+
+sys.exit(
+    0 if len(resultados) == 12 and all(resultados)
+    else 1
+)

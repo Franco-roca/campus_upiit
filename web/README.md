@@ -41,9 +41,12 @@ Aplicación web administrativa desarrollada en Flutter para gestionar en tiempo 
    - Nunca agregues llaves `service_role` ni credenciales privadas en el cliente web.
 
 2. **Administrador inicial en Supabase:**
-   Ejecuta la migración `supabase/migrations/009_initial_admin.sql` en el **SQL Editor** de Supabase para crear el usuario administrador inicial de pruebas:
-   - **Correo:** `admin.pruebas@upiit.ipn.mx`
-   - **Contraseña:** `AdminUpiit2026!`
+   Crea la cuenta administrativa con el procedimiento seguro de Sprint 1 descrito en
+   [docs/seguridad-v2.md](../docs/seguridad-v2.md#3-administrador-inicial): registro mediante
+   Supabase Auth con una contraseña segura y exclusiva, y asignación del rol `admin` mediante
+   una operación administrativa autorizada. No guardes contraseñas en migraciones SQL,
+   archivos versionados ni en la aplicación. Para pruebas locales usa el entorno aislado
+   de Sprint 1 (`bash tests/sql/supabase_local.sh datos`), que genera usuarios ficticios.
 
 ## Cómo ejecutar en desarrollo
 

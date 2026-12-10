@@ -1,19 +1,19 @@
+import sys
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Pruebas de seguridad y permisos
 
-import os
-from pathlib import Path
-from getpass import getpass
 from uuid import uuid4
-from dotenv import load_dotenv
-from supabase import create_client
+from config_local import create_client
 from postgrest.exceptions import APIError
 
 # Configuracion de Supabase
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from config_local import (
+    obtener_configuracion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+url, key, clave_local = obtener_configuracion()
 
 resultados = []
 
@@ -41,12 +41,15 @@ def iniciar_sesion(correo):
     cliente = create_client(url, key)
 
     print("\nCuenta:", correo)
-    password = getpass("Contrasena: ")
+    password = clave_local
 
     respuesta = cliente.auth.sign_in_with_password({
         "email": correo,
         "password": password
     })
+
+    if not respuesta.user or not respuesta.session:
+        raise RuntimeError("Sesion no iniciada")
 
     return cliente, respuesta.user.id
 
@@ -64,11 +67,11 @@ admin = None
 try:
     # Iniciar las dos sesiones independientes
     visitante, id_visitante = iniciar_sesion(
-        "visitante@campus.test"
+        CORREO_VISITANTE
     )
 
     admin, id_admin = iniciar_sesion(
-        "admin@campus.test"
+        CORREO_ADMIN
     )
 
     # Obtener una categoria valida del catalogo
@@ -198,6 +201,7 @@ try:
     )
 
 except Exception as error:
+    resultados.append(False)
     print("\n[ERROR]", str(error))
 
 finally:
@@ -223,6 +227,7 @@ finally:
             )
 
         except Exception as error:
+            resultados.append(False)
             print("[ERROR] Limpieza:", error)
             print("QR temporal:", qr_prueba)
 
@@ -232,6 +237,7 @@ finally:
                 cliente.auth.sign_out({"scope": "local"})
 
             except Exception as error:
+                resultados.append(False)
                 print("[ERROR] Cierre de sesion:", error)
 
     print("\n" + "=" * 55)
@@ -240,3 +246,5 @@ finally:
     print("Pruebas ejecutadas:", len(resultados))
     print("Pruebas fallidas:", len(resultados) - sum(resultados))
     print("=" * 55)
+print("Pruebas esperadas: 9")
+sys.exit(0 if len(resultados) == 9 and all(resultados) else 1)
