@@ -13,6 +13,31 @@ void main() {
     expect(usable('http://abc.supabase.co'), isFalse);
     expect(usable('https://TU_PROYECTO.supabase.co'), isFalse);
     expect(EnvConfig.isUsableBackend('http://127.0.0.1:55421', ''), isFalse);
-    expect(EnvConfig.isUsableBackend('https://abc.supabase.co', 'TU_CLAVE_PUBLICA'), isFalse);
+    expect(
+      EnvConfig.isUsableBackend('https://abc.supabase.co', 'TU_CLAVE_PUBLICA'),
+      isFalse,
+    );
+  });
+
+  test('URL base de WebAR: producción HTTPS y desarrollo local loopback', () {
+    expect(
+      EnvConfig.isUsableWebArUrl('https://campus-upiit-ar.vercel.app'),
+      isTrue,
+    );
+    expect(EnvConfig.isUsableWebArUrl('http://localhost:5173'), isTrue);
+    expect(EnvConfig.isUsableWebArUrl('http://127.0.0.1:5173'), isTrue);
+    expect(EnvConfig.isUsableWebArUrl('http://[::1]:5173'), isTrue);
+
+    expect(EnvConfig.isUsableWebArUrl(''), isFalse);
+    expect(EnvConfig.isUsableWebArUrl('https://TU_WEBAR.example.com'), isFalse);
+    expect(EnvConfig.isUsableWebArUrl('http://192.168.1.20:5173'), isFalse);
+    expect(
+      EnvConfig.isUsableWebArUrl('http://campus-upiit-ar.vercel.app'),
+      isFalse,
+    );
+    expect(
+      EnvConfig.isUsableWebArUrl('https://user:pass@campus-upiit-ar.vercel.app'),
+      isFalse,
+    );
   });
 }

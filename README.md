@@ -146,7 +146,7 @@ Responsables: Zahir, Cris y Edna.
 | Directorio | Descripción |
 |---|---|
 | [web/](web/README.md) | Panel web administrativo en Flutter Web (CRUD de lugares y eventos, carga de fotografías y modelos `.glb`, gestión de usuarios vía RPC y estadísticas). |
-| [mobile/](mobile/README.md) | Aplicación móvil en Flutter (autenticación, navegación principal, perfil, eventos en tiempo real, notificaciones locales y puntos de integración para catálogo, mapa y AR). |
+| [mobile/](mobile/README.md) | Aplicación móvil en Flutter (autenticación, navegación principal, catálogo en tiempo real, favoritos, eventos, notificaciones locales, integración del botón **Ver en 3D** hacia WebAR mediante `WEBAR_BASE_URL/?qr=<qr_code>` y puntos de integración para mapa y visitas). |
 | [008_user_administration.sql](supabase/migrations/008_user_administration.sql) | Funciones RPC seguras (`admin_list_users` y `admin_update_user`) para administración de perfiles desde el panel web. |
 | Administrador inicial | Se crea con el procedimiento seguro de Sprint 1 descrito en [seguridad-v2.md](docs/seguridad-v2.md#3-administrador-inicial). La antigua migración `009_initial_admin.sql` se retiró por contener credenciales fijas. |
 

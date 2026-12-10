@@ -15,9 +15,19 @@ class EnvConfig {
   static const String _defineRedirect = String.fromEnvironment(
     'SUPABASE_AUTH_REDIRECT_URL',
   );
+  static const String _defineWebArBaseUrl = String.fromEnvironment(
+    'WEBAR_BASE_URL',
+  );
 
   static const String _placeholderUrl = 'https://TU_PROYECTO.supabase.co';
   static const String _placeholderKey = 'TU_CLAVE_PUBLICA';
+  static const String _placeholderWebArUrl = 'https://TU_WEBAR.example.com';
+
+  static const Set<String> _loopbackHosts = <String>{
+    '127.0.0.1',
+    'localhost',
+    '::1',
+  };
 
   static bool _loaded = false;
 
@@ -54,6 +64,33 @@ class EnvConfig {
     return '${Uri.base.origin}/';
   }
 
+  /// URL base del módulo WebAR (Sprint 4), sin valores de desarrollo fijos.
+  static String get webArBaseUrl {
+    if (_defineWebArBaseUrl.trim().isNotEmpty) {
+      return _defineWebArBaseUrl.trim();
+    }
+    if (!dotenv.isInitialized) return '';
+    return (dotenv.env['WEBAR_BASE_URL'] ?? '').trim();
+  }
+
+  /// Indica si el host corresponde exclusivamente a direcciones loopback.
+  static bool isLoopbackHost(String host) {
+    return _loopbackHosts.contains(host.toLowerCase());
+  }
+
+  /// Acepta únicamente `https://` o `http://` en direcciones loopback
+  /// (`localhost`, `127.0.0.1`, `::1`), sin credenciales embebidas.
+  static bool isAllowedEndpointUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return false;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
+      return false;
+    }
+    return uri.scheme == 'https' ||
+        (uri.scheme == 'http' && isLoopbackHost(uri.host));
+  }
+
   /// Devuelve `true` únicamente cuando existen credenciales reales distintas
   /// a la plantilla inicial.
   static bool get isBackendConfigured =>
@@ -62,13 +99,33 @@ class EnvConfig {
   /// `https://`, o `http://` solo en la propia máquina (Supabase local de
   /// desarrollo, `tests/sql/supabase_local.sh`); nunca http hacia la red.
   static bool isUsableBackend(String url, String key) {
-    if (url.isEmpty || key.isEmpty) return false;
-    if (url == _placeholderUrl || key == _placeholderKey) return false;
-    if (url.contains('TU_PROYECTO') || key.contains('TU_CLAVE')) return false;
-    final uri = Uri.tryParse(url);
-    if (uri == null || uri.host.isEmpty) return false;
-    return uri.scheme == 'https' ||
-        (uri.scheme == 'http' &&
-            const {'127.0.0.1', 'localhost', '::1'}.contains(uri.host));
+    final cleanUrl = url.trim();
+    final cleanKey = key.trim();
+    if (cleanUrl.isEmpty || cleanKey.isEmpty) return false;
+    if (cleanUrl == _placeholderUrl || cleanKey == _placeholderKey) {
+      return false;
+    }
+    if (cleanUrl.contains('TU_PROYECTO') || cleanKey.contains('TU_CLAVE')) {
+      return false;
+    }
+    return isAllowedEndpointUrl(cleanUrl);
+  }
+
+  /// Devuelve `true` cuando existe una URL base válida para el módulo WebAR.
+  static bool get isWebArConfigured => isUsableWebArUrl(webArBaseUrl);
+
+  /// Valida la URL base del módulo WebAR con la misma política segura:
+  /// `https://` en cualquier host o `http://` únicamente en loopback, sin
+  /// placeholders, credenciales embebidas, parámetros de consulta ni fragmentos.
+  static bool isUsableWebArUrl(String url) {
+    final cleanUrl = url.trim();
+    if (cleanUrl.isEmpty || cleanUrl == _placeholderWebArUrl) return false;
+    if (cleanUrl.contains('TU_WEBAR') || cleanUrl.contains('TU_PROYECTO')) {
+      return false;
+    }
+    if (!isAllowedEndpointUrl(cleanUrl)) return false;
+    final uri = Uri.tryParse(cleanUrl);
+    if (uri == null || uri.hasQuery || uri.hasFragment) return false;
+    return true;
   }
 }

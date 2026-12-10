@@ -21,13 +21,17 @@ Aplicación móvil multiplataforma desarrollada en **Flutter** para la guía int
    ```bash
    cp .env.example .env
    ```
-3. Coloca en `.env` las credenciales públicas proporcionadas por el equipo del **Sprint 1**:
+3. Coloca en `.env` las credenciales públicas proporcionadas por el equipo del **Sprint 1** y la URL base del módulo WebAR del **Sprint 4**:
    ```env
    SUPABASE_URL=https://TU_PROYECTO.supabase.co
    SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICA
    SUPABASE_AUTH_REDIRECT_URL=mx.ipn.upiit.campus://login-callback
+   WEBAR_BASE_URL=https://TU_WEBAR.example.com
    ```
-   > **Nota:** El archivo `.env` está excluido de Git mediante `.gitignore`. Nunca agregues llaves `service_role` ni contraseñas en el cliente móvil.
+   > **Política de `EnvConfig` (local vs. producción):**
+   > - Prioriza `--dart-define` en compilaciones de producción y usa `.env` como respaldo local.
+   > - Exige **`https://`** en cualquier host externo; únicamente permite **`http://`** en direcciones loopback (`localhost`, `127.0.0.1`, `::1`), alineado con **Sprint 3** y el Panel Web (`web/`).
+   > - El archivo `.env` está excluido de Git mediante `.gitignore`. Nunca agregues llaves `service_role`, contraseñas ni tokens en `.env` o en el código.
    >
    > Mientras `.env` conserve los valores de plantilla, la aplicación opera automáticamente con un almacén local en memoria (`visitante@campus.test` / `password123` o registro nuevo) para que puedas diseñar y probar pantallas con *Hot Reload* sin depender de conexión externa. En cuanto coloques las llaves reales, se conecta directamente a Supabase.
 
@@ -35,6 +39,10 @@ Aplicación móvil multiplataforma desarrollada en **Flutter** para la guía int
    ```bash
    flutter pub get
    flutter run
+   ```
+   Para probar en navegador mediante servidor web local:
+   ```bash
+   flutter run -d web-server --web-hostname localhost --web-port 8081
    ```
 
 ---
@@ -48,7 +56,7 @@ mobile/lib/
 ├── main.dart                                   # Inicialización de Supabase, preferencias y temas
 ├── core/
 │   ├── config/
-│   │   ├── env_config.dart                     # Lectura segura de .env
+│   │   ├── env_config.dart                     # Lectura segura de --dart-define / .env (HTTPS y loopback)
 │   │   └── supabase_initializer.dart           # Cliente compartido Supabase (PKCE)
 │   ├── navigation/
 │   │   └── app_shell.dart                      # AppBar (QR + Campana) y barra inferior anclada
@@ -72,10 +80,11 @@ mobile/lib/
     │   ├── models/place_filter.dart            # Búsqueda y filtros combinables
     │   ├── data/local_seed_places.dart         # 21 lugares de `seed.sql` para modo sin llaves
     │   ├── services/places_controller.dart     # `places` + `favorites` + canal `campus-places-changes`
+    │   ├── services/webar_launcher.dart        # Construcción segura y apertura de enlaces WebAR (`?qr=`)
     │   ├── widgets/place_widgets.dart          # Tarjeta, miniatura y botón de guardar
     │   └── pages/
     │       ├── places_catalog_slot.dart        # Explorar -> Instalaciones
-    │       ├── place_detail_page.dart          # Ficha del lugar (+ `modelViewerLauncher` para AR)
+    │       ├── place_detail_page.dart          # Ficha del lugar (botón "Ver en 3D" -> WebAR + hook `modelViewerLauncher`)
     │       └── saved_places_page.dart          # Tú -> Lugares guardados
     ├── map/                                    # [PUNTO DE INTEGRACIÓN — Sprint 3 y Sprint 4]
     │   └── pages/
@@ -104,9 +113,24 @@ mobile/lib/
 
 ---
 
+## 4. Integración con WebAR (Sprint 4) y compatibilidad con Sprint 3
+
+- **Contrato de enlace:** El botón **Ver en 3D** en `PlaceDetailPage` reutiliza `Place` y `PlacesController` y abre el módulo WebAR (`ar/`) mediante `WebArLauncher` con el formato:
+  ```text
+  <WEBAR_BASE_URL>/?qr=<place.qrCode>
+  ```
+- **Instalaciones sin modelo y manejo de errores:** Si `place.hasModel` es `false`, el botón **Ver en 3D** se oculta y la ficha informa explícitamente que la instalación aún no dispone de modelo 3D. Si `WEBAR_BASE_URL` no está configurada, no es válida o falla la apertura del navegador, se muestra un aviso claro (`SnackBar`).
+- **Continuidad de autenticación:** Flutter y WebAR mantienen **sesiones independientes** en sus respectivos orígenes. Nunca se envían contraseñas, `access_token` ni `refresh_token` por parámetros de URL. En Flutter Web el visor se abre en una nueva pestaña (`_blank`) y en Android/iOS en el navegador externo (`LaunchMode.externalApplication`), conservando intacta la sesión de Flutter.
+- **Compatibilidad con Sprint 3:** Abrir una ficha de instalación o lanzar WebAR **no** registra visitas automáticamente; el registro de visitas corresponde exclusivamente al flujo QR de Sprint 3. Se preservan las interfaces compartidas (`AppShell`, `AuthGate`, `PlacesController`, `PlaceDetailPage`, `ProfilePage`).
+- **Abrir el módulo vs. activar experiencia AR:**
+  - *Abrir el módulo WebAR:* valida la navegación hacia `<WEBAR_BASE_URL>/?qr=<qr_code>`, el inicio de sesión en WebAR y la carga del visor `<model-viewer>` en navegador.
+  - *Activar AR física:* requiere un dispositivo móvil compatible (Android con ARCore/Scene Viewer o iOS con Quick Look) y entrega mediante **HTTPS** tanto del sitio WebAR como del archivo `.glb` (`model_url`).
+
+---
+
 > Detalle de la Parte 3 y lo que necesita el Panel Web: ver `PARTE_3_CATALOGO_HECHO.md`.
 
-## 4. Verificación y pruebas
+## 5. Verificación y pruebas
 
 ```bash
 flutter analyze
