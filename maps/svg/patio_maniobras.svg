@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UPIIT · Patio de maniobras y salones
+  Esquema preliminar de orientación (NO es plano arquitectónico ni plano oficial de evacuación).
+
+  - viewBox 0 0 1000 320 CONGELADO: sistema de coordenadas versión 1 del patio de maniobras
+    (aprobado visualmente, revisión v2 con el bloque Salones en U). No modificar viewBox,
+    origen ni escala sin crear una versión 2.
+  - Grupo #zona desplazado (40,50). Escala esquemática: 9 unidades = 1 m.
+  - Referencia común con el edificio: su esquina noroeste está en (73.4, 18) m de la zona;
+    las salidas de planta baja y la escalera exterior de planta alta conservan sus coordenadas.
+  - Arriba = lado opuesto al edificio (coherente con planta baja, cuyas salidas al patio están
+    en su muro superior). Sin flecha de norte.
+  - Fuentes: croquis patio_frames y patio_correccion (prioritaria para mesas y punto de reunión),
+    recorrido de MAP_SPEC.md; satelital patio_aerea solo como referencia cualitativa.
+  - Salones de fondo: dos filas sin subdividir. Salones: bloque continuo en forma de U. La cantidad de aulas no está verificada.
+  - Compatibilidad flutter_svg: atributos en línea, sin <style>, <pattern>, máscaras ni filtros.
+  - Sin marcadores. data-qr solo en los 5 lugares oficiales del patio de maniobras.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" width="1000" height="320"
+     id="patio-maniobras" data-vista="patio_maniobras" data-zone="patio_maniobras"
+     data-escala="9 unidades = 1 m (esquemática)" data-origen-zona="40 50"
+     data-esquina-edificio-m="73.4 18" data-estado="aprobado" data-coordenadas-version="1">
+  <title>UPIIT · Patio de maniobras y salones (esquema aprobado, coordenadas v1)</title>
+  <rect id="fondo" x="0" y="0" width="1000" height="320" fill="#ffffff"/>
+
+  <g id="zona" transform="translate(40 50)">
+
+    <!-- ============ CAPA: referencia (edificio principal) ============ -->
+    <g id="capa-referencias">
+      <path id="edificio-referencia" d="M660.6,162 L912.6,162 L912.6,207 L660.6,207 Z" fill="#f4f1ee" stroke="#9a8f93" stroke-width="1.2" stroke-dasharray="5 3">
+        <title>Edificio principal (referencia; 28 m de largo, como en planta baja)</title>
+      </path>
+    </g>
+
+    <!-- ============ CAPA: espacios ============ -->
+    <g id="capa-espacios">
+      <!-- Patio de maniobras: espacio abierto del largo del edificio -->
+      <path id="esp-patio-maniobras" data-qr="patio-maniobras" data-categoria="espacio_abierto" d="M660.6,0 L912.6,0 L912.6,117 L858.6,117 L858.6,162 L660.6,162 Z" fill="#eef2e6" stroke="none">
+        <title>Patio de maniobras (espacio abierto del largo del edificio; profundidad esquemática)</title>
+      </path>
+      <!-- Contorno del patio con abertura hacia el pasillo principal (y 15–18) -->
+      <path id="contorno-patio" d="M660.6,135 L660.6,0 L912.6,0 L912.6,117 L858.6,117 L858.6,162 L660.6,162" fill="none" stroke="#6C1D45" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+      <!-- Pasillo principal ≈27 m desde la salida del Pasillo 3 de PB hacia los salones -->
+      <path id="esp-pasillo" data-qr="pasillo" data-categoria="circulacion" d="M365.4,135 L660.6,135 L660.6,162 L404.1,162 Q370.8,158.4 365.4,135 Z" fill="#f2efea" stroke="#9a8f93" stroke-width="1">
+        <title>Pasillo principal (≈27 m desde la salida del Pasillo 3 de planta baja hasta la zona de mesas)</title>
+      </path>
+      <!-- Pasillo central entre filas y pasillo de ≈6 m -->
+      <rect id="esp-pasillo-central" data-categoria="circulacion" x="0" y="54" width="446.4" height="27" fill="#f2efea"><title>Pasillo central entre las filas de salones de fondo (llega a la abertura de la U de Salones)</title></rect>
+      <rect id="esp-pasillo-6m" data-categoria="circulacion" x="419.4" y="81" width="27" height="54" fill="#f2efea"><title>Pasillo de ≈6 m</title></rect>
+
+      <!-- Salones de fondo: dos filas a ambos lados del pasillo central (≈ doble de largo que Salones) -->
+      <g id="bloque-salones-fondo" data-categoria="academico">
+        <rect id="esp-salones-fondo" data-qr="salones-fondo" x="0" y="0" width="446.4" height="135" fill="none" stroke="none">
+          <title>Salones de fondo (dos filas de aulas y su pasillo central; cantidad de aulas sin verificar)</title>
+        </rect>
+        <rect id="fondo-fila-superior" x="0" y="0" width="390.6" height="54" fill="#e2efd9" stroke="#5d5558" stroke-width="1.4"><title>Salones de fondo · fila superior (aulas)</title></rect>
+        <rect id="fondo-fila-inferior" x="0" y="81" width="365.4" height="54" fill="#e2efd9" stroke="#5d5558" stroke-width="1.4"><title>Salones de fondo · fila inferior (aulas)</title></rect>
+      </g>
+
+      <!-- Salones (primer bloque): estructura continua en forma de U. Brazo superior, brazo inferior
+           y tramo de unión en el extremo derecho; abertura hacia el oeste, frente al pasillo de ≈6 m. -->
+      <g id="bloque-salones" data-categoria="academico">
+        <rect id="salones-circulacion-interior" data-categoria="circulacion" x="446.4" y="54" width="160.2" height="27" fill="#f2efea"><title>Circulación interior del bloque Salones</title></rect>
+        <path id="esp-salones" data-qr="salones" d="M446.4,0 L660.6,0 L660.6,135 L446.4,135 L446.4,81 L606.6,81 L606.6,54 L446.4,54 Z" fill="#e2efd9" stroke="#5d5558" stroke-width="1.4" stroke-linejoin="miter">
+          <title>Salones (primer bloque en forma de U, abierto hacia el pasillo de ≈6 m; cantidad de aulas sin verificar)</title>
+        </path>
+      </g>
+
+      <!-- Baños del patio de maniobras -->
+      <rect id="esp-banos-patio-maniobras" data-qr="banos-patio-maniobras" data-categoria="sanitarios" x="858.6" y="117" width="54" height="45" fill="#e7e1f2" stroke="#5d5558" stroke-width="1.4">
+        <title>Baños del patio de maniobras (a la derecha de la escalera exterior; tamaño esquemático)</title>
+      </rect>
+    </g>
+
+    <!-- ============ CAPA: corrección (patio_correccion): mesas y punto de reunión, solo visuales ============ -->
+    <g id="capa-correccion">
+      <rect id="zona-mesas" data-categoria="mesas" x="365.4" y="81" width="54" height="54" fill="#fbe5d6" stroke="#5d5558" stroke-width="1.4"><title>Zona de mesas (extremo de la fila inferior de salones de fondo; solo visual)</title></rect>
+      <g id="punto-reunion" data-categoria="punto_reunion">
+        <title>Punto de reunión (extremo de la fila superior de salones de fondo; solo visual, no es plano oficial de evacuación)</title>
+        <rect x="390.6" y="0" width="55.8" height="54" fill="#e3f3e6" stroke="#2e8b57" stroke-width="1.4" stroke-dasharray="4 2"/>
+        <circle cx="418.5" cy="18" r="5" fill="none" stroke="#2e8b57" stroke-width="1.6"/>
+        <line x1="418.5" y1="4.1" x2="418.5" y2="10.8" stroke="#2e8b57" stroke-width="1.6"/><path d="M421.7,10.8 L418.5,10.8 L415.4,10.8" fill="none" stroke="#2e8b57" stroke-width="1.6"/><line x1="418.5" y1="32" x2="418.5" y2="25.2" stroke="#2e8b57" stroke-width="1.6"/><path d="M415.4,25.2 L418.5,25.2 L421.7,25.2" fill="none" stroke="#2e8b57" stroke-width="1.6"/><line x1="404.6" y1="18" x2="411.3" y2="18" stroke="#2e8b57" stroke-width="1.6"/><path d="M411.3,14.9 L411.3,18 L411.3,21.2" fill="none" stroke="#2e8b57" stroke-width="1.6"/><line x1="432.5" y1="18" x2="425.7" y2="18" stroke="#2e8b57" stroke-width="1.6"/><path d="M425.7,21.2 L425.7,18 L425.7,14.9" fill="none" stroke="#2e8b57" stroke-width="1.6"/>
+      </g>
+    </g>
+
+    <!-- ============ CAPA: escaleras ============ -->
+    <g id="capa-escaleras">
+      <g id="esc-exterior" data-categoria="escalera">
+        <title>Escalera exterior hacia planta alta (misma posición que en planta alta; forma y desarrollo sin verificar)</title>
+        <rect x="818.1" y="133.2" width="19.8" height="17.1" fill="#efe3e7" stroke="#6C1D45" stroke-width="1.4"/>
+        <line x1="818.1" y1="136.6" x2="837.9" y2="136.6" stroke="#8a3b5c" stroke-width="0.9"/>
+        <line x1="818.1" y1="140" x2="837.9" y2="140" stroke="#8a3b5c" stroke-width="0.9"/>
+        <line x1="818.1" y1="143.5" x2="837.9" y2="143.5" stroke="#8a3b5c" stroke-width="0.9"/>
+        <line x1="818.1" y1="146.9" x2="837.9" y2="146.9" stroke="#8a3b5c" stroke-width="0.9"/>
+      </g>
+    </g>
+
+    <!-- ============ CAPA: accesos desde planta baja (muro norte del edificio) ============ -->
+    <g id="capa-accesos">
+      <g id="salida-p3-pb" data-categoria="salida"><title>Salida del Pasillo 3 de planta baja</title>
+        <line x1="671.4" y1="162" x2="680.4" y2="162" stroke="#ffffff" stroke-width="6"/>
+        <line x1="671.4" y1="162" x2="671.4" y2="153" stroke="#6C1D45" stroke-width="1.4"/>
+      </g>
+      <g id="salida-p1-pb" data-categoria="salida"><title>Salida del Pasillo 1 de planta baja (posición exacta por comprobar)</title>
+        <line x1="819" y1="162" x2="828" y2="162" stroke="#ffffff" stroke-width="6"/>
+        <line x1="819" y1="162" x2="819" y2="153" stroke="#6C1D45" stroke-width="1.4"/>
+      </g>
+    </g>
+
+    <!-- ============ CAPA: etiquetas ============ -->
+    <g id="capa-etiquetas" pointer-events="none">
+      <text x="223.2" y="-12.6" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2f2a2c" text-anchor="middle">Salones de fondo</text>
+      <text x="553.5" y="-12.6" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2f2a2c" text-anchor="middle">Salones</text>
+      <text x="195.3" y="30.6" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Aulas · fila superior (cantidad por verificar)</text>
+      <text x="182.7" y="111.6" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Aulas · fila inferior (cantidad por verificar)</text>
+      <text x="526.5" y="71.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#7a7174" text-anchor="middle">circulación interior</text>
+      <text x="216" y="71.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="normal" fill="#7a7174" text-anchor="middle">Pasillo central</text>
+      <text x="435.6" y="108" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#7a7174" text-anchor="middle" transform="rotate(-90 435.6 108)">≈6 m</text>
+      <text x="540" y="152.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="normal" fill="#7a7174" text-anchor="middle">Pasillo · ≈27 m desde la salida P3</text>
+      <text x="392.4" y="107.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="normal" fill="#5d5558" text-anchor="middle">Zona de</text>
+      <text x="392.4" y="116.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="normal" fill="#5d5558" text-anchor="middle">mesas</text>
+      <text x="418.5" y="40.5" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="600" fill="#2e8b57" text-anchor="middle">Punto de</text>
+      <text x="418.5" y="48.6" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="600" fill="#2e8b57" text-anchor="middle">reunión</text>
+      <text x="759.6" y="68.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#6C1D45" text-anchor="middle">Patio de maniobras</text>
+      <text x="759.6" y="82.8" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">espacio abierto · largo ≈ edificio (28 m)</text>
+      <text x="885.6" y="143.1" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#2f2a2c" text-anchor="middle">Baños</text>
+      <text x="813.6" y="144" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#5d5558" text-anchor="end">Escalera exterior (PA)</text>
+      <text x="668.7" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="start">↑ Salida P3 · PB</text>
+      <text x="823.5" y="176.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#6C1D45" text-anchor="middle">↑ Salida P1 · PB (posición por verificar)</text>
+      <text x="786.6" y="194.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#5d5558" text-anchor="middle">Edificio principal (referencia)</text>
+      <text x="912.6" y="-32.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#7a7174" text-anchor="end">Patio de maniobras · esquema de orientación · coord. v1</text>
+    </g>
+
+    <!-- Barra de escala aproximada -->
+    <g id="escala" pointer-events="none">
+      <line x1="0" y1="189" x2="90" y2="189" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="0" y1="185" x2="0" y2="193" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="90" y1="185" x2="90" y2="193" stroke="#5d5558" stroke-width="1.2"/>
+      <text x="45" y="203.4" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#7a7174" text-anchor="middle">10 m (aprox.)</text>
+    </g>
+  </g>
+</svg>

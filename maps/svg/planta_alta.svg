@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UPIIT · Edificio principal · Planta alta
+  Esquema preliminar de orientación (NO es plano arquitectónico certificado).
+
+  Convenciones (mismas que planta_baja.svg, prefijo de clases pb- = "plano base"):
+  - viewBox 0 0 640 780 CONGELADO: sistema de coordenadas versión 1 de planta alta
+    (aprobado visualmente). No modificar viewBox, origen ni escala sin crear una versión 2.
+  - Referencia geométrica común con planta baja: el grupo #edificio usa el mismo
+    marco de 28 × 33 m y la misma escala (20 unidades = 1 m); solo cambia el
+    traslado, (40,80), para dejar 4 m de margen superior a la escalera exterior.
+    Coordenadas dentro de #edificio comparables 1:1 con las de planta baja.
+  - Escalera principal y escalera ↕ con la misma posición que en planta baja.
+  - Arriba del dibujo = lado del patio de maniobras. Sin flecha de norte.
+  - Fuente: croquis original planta_alta + medidas de MAP_SPEC.md.
+    Dimensiones aproximadas; ver maps/README.md.
+  - Sin marcadores. data-qr solo en los 6 lugares oficiales de planta alta.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 780" width="640" height="780"
+     id="planta-alta" data-vista="planta_alta" data-zone="edificio_principal" data-floor="1"
+     data-escala="20 unidades = 1 m (esquemática)" data-origen-edificio="40 80"
+     data-estado="aprobado" data-coordenadas-version="1">
+  <title>UPIIT · Edificio principal · Planta alta (esquema aprobado, coordenadas v1)</title>
+  <defs>
+    <style>
+      .pb-esp { stroke: #5d5558; stroke-width: 1.4; stroke-linejoin: miter; }
+      .pb-laboratorio { fill: #d9e7f5; }
+      .pb-aula { fill: #e2efd9; }
+      .pb-oficina { fill: #f5ead3; }
+      .pb-bano { fill: #e7e1f2; }
+      .pb-circulacion { fill: #f2efea; stroke: none; }
+      .pb-vacio { fill: url(#pb-trama-vacio); stroke: none; }
+      .pb-barandal { fill: none; stroke: #6C1D45; stroke-width: 1.6; stroke-dasharray: 8 3; }
+      .pb-escalera { fill: url(#pb-trama-escalera); stroke: #6C1D45; stroke-width: 1.4; }
+      .pb-contorno { fill: none; stroke: #6C1D45; stroke-width: 3; }
+      .pb-vano { stroke: #fbfaf8; stroke-width: 6; }
+      .pb-hoja { stroke: #6C1D45; stroke-width: 1.4; fill: none; }
+      .pb-giro { stroke: #6C1D45; stroke-width: 0.8; fill: none; stroke-dasharray: 2 2; }
+      .pb-ventanilla { fill: #ffffff; stroke: #6C1D45; stroke-width: 1.2; }
+      .pb-mural { stroke: #6C1D45; stroke-width: 4; stroke-linecap: round; }
+      .pb-txt { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #2f2a2c; text-anchor: middle; }
+      .pb-nombre { font-size: 10.5px; font-weight: 600; }
+      .pb-sub { font-size: 8.5px; fill: #5d5558; }
+      .pb-chico { font-size: 8px; }
+      .pb-pasillo { font-size: 10px; fill: #7a7174; font-style: italic; letter-spacing: 0.5px; }
+      .pb-acento { fill: #6C1D45; font-weight: 700; }
+      .pb-nota { font-size: 8.5px; fill: #7a7174; }
+    </style>
+    <pattern id="pb-trama-escalera" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#efe3e7"/>
+      <line x1="0" y1="0.5" x2="6" y2="0.5" stroke="#8a3b5c" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="pb-trama-vacio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#ffffff"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#cfc6ca" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect id="fondo" x="0" y="0" width="640" height="780" fill="#ffffff"/>
+
+  <g id="edificio" transform="translate(40 80)">
+
+    <!-- ============ CAPA: espacios ============ -->
+    <g id="capa-espacios">
+      <!-- Circulación -->
+      <rect id="esp-pasillo-1" class="pb-circulacion" x="0" y="80" width="60" height="440" data-categoria="circulacion"><title>Pasillo 1</title></rect>
+      <rect id="esp-pasillo-2" class="pb-circulacion" x="0" y="520" width="560" height="60" data-categoria="circulacion"><title>Pasillo 2</title></rect>
+      <rect id="esp-pasillo-3" class="pb-circulacion" x="340" y="0" width="60" height="520" data-categoria="circulacion"><title>Pasillo 3</title></rect>
+      <path id="esp-vestibulo-escalera" class="pb-circulacion" d="M296,580 L560,580 L560,606 L490,606 L490,660 L420,660 L420,654 Q420,648 412,642 L312,587 Q306,580 296,580 Z"
+               data-categoria="circulacion"><title>Final del Pasillo 2 hacia la escalera ↕</title></path>
+      <rect id="esp-descanso-escalera" class="pb-circulacion" x="60" y="344" width="10" height="48" data-categoria="circulacion" data-transitable="si"><title>Llegada de la escalera principal al Pasillo 1 (transitable)</title></rect>
+
+      <!-- Vacío sobre la zona de mesas de planta baja (NO transitable) -->
+      <rect id="esp-vacio-mesas" data-transitable="no" class="pb-vacio" x="70" y="280" width="158" height="240" data-categoria="vacio"><title>Vacío: vista a la zona de mesas de planta baja (no transitable)</title></rect>
+      <rect id="esp-vacio-mesas-borde" class="pb-vacio" x="60" y="280" width="10" height="64" data-categoria="vacio"/>
+      <rect id="esp-vacio-mesas-borde-2" class="pb-vacio" x="60" y="392" width="10" height="128" data-categoria="vacio"/>
+
+      <!-- Laboratorios de cómputo -->
+      <rect id="esp-lab-computo-3" class="pb-esp pb-laboratorio" x="60" y="0" width="140" height="140" data-qr="lab-computo-3" data-categoria="laboratorio"><title>113 — Laboratorio de Cómputo 3</title></rect>
+      <rect id="esp-lab-computo-2" class="pb-esp pb-laboratorio" x="200" y="0" width="140" height="140" data-qr="lab-computo-2" data-categoria="laboratorio"><title>Laboratorio de Cómputo 2</title></rect>
+      <rect id="esp-lab-computo-1" class="pb-esp pb-laboratorio" x="200" y="140" width="140" height="140" data-qr="lab-computo-1" data-categoria="laboratorio"><title>Laboratorio de Cómputo 1</title></rect>
+
+      <!-- Aula -->
+      <rect id="esp-salon-111" class="pb-esp pb-aula" x="400" y="0" width="160" height="98" data-categoria="aula"><title>Salón 111</title></rect>
+
+      <!-- Oficinas y servicios -->
+      <rect id="esp-consultorio-psicologico" class="pb-esp pb-oficina" x="0" y="0" width="60" height="80" data-categoria="servicio"><title>Consultorio psicológico</title></rect>
+      <rect id="esp-sala-maestros" class="pb-esp pb-oficina" x="60" y="140" width="140" height="140" data-qr="sala-maestros" data-categoria="administrativo"><title>112 — Sala de maestros</title></rect>
+      <rect id="esp-ventanillas" class="pb-esp pb-oficina" x="228" y="280" width="112" height="240" data-qr="ventanillas" data-categoria="administrativo"><title>Ventanillas</title></rect>
+      <!-- Muro superior curvo: transición entre Pasillo 1 y Pasillo 2 (croquis); curvatura esquemática -->
+      <path id="esp-recursos-materiales" class="pb-esp pb-oficina" d="M0,536 C24,548 50,578 90,580 L180,580 L180,660 L0,660 Z" data-categoria="oficina"><title>Recursos Materiales y Servicios</title></path>
+      <!-- Recto hasta la puerta, tramo curvo corto, diagonal y tramo final casi vertical (croquis) -->
+      <path id="esp-direccion" class="pb-esp pb-oficina" d="M180,580 L296,580 Q306,580 312,587 L412,642 Q420,648 420,654 L420,660 L180,660 Z" data-categoria="oficina"><title>Dirección</title></path>
+      <rect id="esp-capital-humano" class="pb-esp pb-oficina" x="400" y="98" width="160" height="38" data-categoria="oficina"><title>Departamento de Capital Humano</title></rect>
+      <rect id="esp-subd-servicios-educativos" class="pb-esp pb-oficina" x="400" y="224" width="160" height="59.2" data-categoria="oficina"><title>Subdirección de Servicios Educativos e Integración Social</title></rect>
+      <rect id="esp-upis" class="pb-esp pb-oficina" x="400" y="283.2" width="160" height="59.2" data-categoria="oficina"><title>Unidad Politécnica de Integración Social</title></rect>
+      <rect id="esp-unidad-informatica" class="pb-esp pb-oficina" x="400" y="342.4" width="160" height="59.2" data-categoria="oficina"><title>Unidad de Informática</title></rect>
+      <rect id="esp-subd-administrativa" class="pb-esp pb-oficina" x="400" y="401.6" width="160" height="59.2" data-categoria="oficina"><title>Subdirección Administrativa</title></rect>
+      <rect id="esp-subd-academica" class="pb-esp pb-oficina" x="400" y="460.8" width="160" height="59.2" data-categoria="oficina"><title>Subdirección Académica</title></rect>
+
+      <!-- Baños -->
+      <rect id="esp-banos-pa" class="pb-esp pb-bano" x="400" y="136" width="160" height="88" data-qr="banos-pa" data-categoria="sanitarios"><title>Baños de planta alta</title></rect>
+    </g>
+
+    <!-- ============ CAPA: escaleras ============ -->
+    <g id="capa-escaleras">
+      <!-- Escalera principal: misma posición que en planta baja (llega al Pasillo 1) -->
+      <g id="esc-principales" data-categoria="escalera">
+        <title>Escaleras principales (alineadas con planta baja)</title>
+        <rect class="pb-escalera" x="70" y="344" width="40" height="48"/>
+      </g>
+      <!-- Escalera secundaria ↕: misma posición que en planta baja -->
+      <g id="esc-secundaria" data-categoria="escalera">
+        <title>Escalera secundaria ↕ (alineada con planta baja)</title>
+        <rect class="pb-escalera" x="490" y="606" width="70" height="54"/>
+        <rect x="500" y="640" width="50" height="14" rx="2" fill="#ffffff" opacity="0.9"/>
+        <text class="pb-txt pb-sub" x="525" y="650.5">Escalera ↕</text>
+      </g>
+      <!-- Escalera exterior hacia el patio de maniobras (fuera del muro superior; forma sin verificar) -->
+      <g id="esc-exterior" data-categoria="escalera">
+        <title>Escalera exterior hacia el patio de maniobras (forma y desarrollo sin verificar)</title>
+        <rect class="pb-escalera" x="350" y="-64" width="44" height="38"/>
+      </g>
+    </g>
+
+    <!-- Barandal del vacío (abierto solo donde llega la escalera principal) -->
+    <g id="capa-barandales">
+      <line class="pb-barandal" x1="60" y1="280" x2="60" y2="344"/>
+      <line class="pb-barandal" x1="60" y1="392" x2="60" y2="520"/>
+      <line class="pb-barandal" x1="60" y1="520" x2="228" y2="520"/>
+      <line class="pb-barandal" x1="60" y1="280" x2="228" y2="280"/>
+      <!-- Barandal a ambos lados de la escalera: separa la llegada transitable del vacío -->
+      <line class="pb-barandal" x1="60" y1="344" x2="110" y2="344"/>
+      <line class="pb-barandal" x1="60" y1="392" x2="110" y2="392"/>
+      <line class="pb-barandal" x1="110" y1="344" x2="110" y2="392"/>
+    </g>
+
+    <!-- Mural Huélum al final del Pasillo 1 -->
+    <g id="mural-huelum" data-categoria="mural">
+      <title>Mural Huélum (al final del Pasillo 1)</title>
+      <path class="pb-mural" fill="none" d="M7,537.5 Q24,546 48,564.5"/>
+    </g>
+
+    <!-- Ventanillas de atención (3) en el muro de Ventanillas hacia el Pasillo 3 -->
+    <g id="ventanillas-atencion" data-categoria="ventanilla">
+      <title>Ventanillas de atención hacia el Pasillo 3 (posición aproximada)</title>
+      <rect class="pb-ventanilla" x="335" y="386" width="9" height="24"/>
+      <rect class="pb-ventanilla" x="335" y="340" width="9" height="24"/>
+      <rect class="pb-ventanilla" x="335" y="300" width="9" height="24"/>
+    </g>
+
+    <!-- Contorno exterior del edificio -->
+    <rect id="contorno" class="pb-contorno" x="0" y="0" width="560" height="660"/>
+
+    <!-- ============ CAPA: puertas (ubicación según croquis y levantamiento, ancho esquemático 1 m) ============ -->
+    <g id="capa-puertas">
+      <g id="puerta-escalera-exterior" data-categoria="salida"><title>Salida a la escalera exterior (final del Pasillo 3)</title>
+        <line class="pb-vano" x1="360" y1="0" x2="380" y2="0"/>
+        <line class="pb-hoja" x1="360" y1="0" x2="360" y2="-20"/>
+        <path class="pb-giro" d="M360,-20 A20,20 0 0 1 380,0"/>
+      </g>
+      <g id="puerta-consultorio"><title>Puerta Consultorio psicológico</title>
+        <line class="pb-vano" x1="10" y1="80" x2="30" y2="80"/>
+        <line class="pb-hoja" x1="10" y1="80" x2="10" y2="60"/>
+        <path class="pb-giro" d="M10,60 A20,20 0 0 1 30,80"/>
+      </g>
+      <!-- Pasillo 1 -->
+      <g id="puerta-lab-computo-3"><title>Puerta 113 — Laboratorio de Cómputo 3</title>
+        <line class="pb-vano" x1="60" y1="88" x2="60" y2="108"/>
+        <line class="pb-hoja" x1="60" y1="88" x2="80" y2="88"/>
+        <path class="pb-giro" d="M80,88 A20,20 0 0 1 60,108"/>
+      </g>
+      <g id="puerta-sala-maestros"><title>Puerta 112 — Sala de maestros</title>
+        <line class="pb-vano" x1="60" y1="220" x2="60" y2="240"/>
+        <line class="pb-hoja" x1="60" y1="220" x2="80" y2="220"/>
+        <path class="pb-giro" d="M80,220 A20,20 0 0 1 60,240"/>
+      </g>
+      <!-- Pasillo 2 -->
+      <g id="puerta-recursos-materiales"><title>Puerta Recursos Materiales y Servicios</title>
+        <line class="pb-vano" x1="112" y1="580" x2="132" y2="580"/>
+        <line class="pb-hoja" x1="112" y1="580" x2="112" y2="600"/>
+        <path class="pb-giro" d="M112,600 A20,20 0 0 0 132,580"/>
+      </g>
+      <g id="puerta-direccion"><title>Puerta Dirección</title>
+        <line class="pb-vano" x1="272" y1="580" x2="292" y2="580"/>
+        <line class="pb-hoja" x1="272" y1="580" x2="272" y2="600"/>
+        <path class="pb-giro" d="M272,600 A20,20 0 0 0 292,580"/>
+      </g>
+      <g id="puerta-ventanillas"><title>Acceso a Ventanillas (desde el Pasillo 2)</title>
+        <line class="pb-vano" x1="312" y1="520" x2="332" y2="520"/>
+        <line class="pb-hoja" x1="332" y1="520" x2="332" y2="500"/>
+        <path class="pb-giro" d="M332,500 A20,20 0 0 0 312,520"/>
+      </g>
+      <!-- Pasillo 3, lado izquierdo -->
+      <g id="puerta-lab-computo-2"><title>Puerta Laboratorio de Cómputo 2</title>
+        <line class="pb-vano" x1="340" y1="106" x2="340" y2="126"/>
+        <line class="pb-hoja" x1="340" y1="106" x2="320" y2="106"/>
+        <path class="pb-giro" d="M320,106 A20,20 0 0 0 340,126"/>
+      </g>
+      <g id="puerta-lab-computo-1"><title>Puerta Laboratorio de Cómputo 1</title>
+        <line class="pb-vano" x1="340" y1="196" x2="340" y2="216"/>
+        <line class="pb-hoja" x1="340" y1="196" x2="320" y2="196"/>
+        <path class="pb-giro" d="M320,196 A20,20 0 0 0 340,216"/>
+      </g>
+      <!-- Pasillo 3, lado derecho -->
+      <g id="puerta-salon-111"><title>Puerta Salón 111 (desde el Pasillo 3)</title>
+        <line class="pb-vano" x1="400" y1="44" x2="400" y2="64"/>
+        <line class="pb-hoja" x1="400" y1="44" x2="420" y2="44"/>
+        <path class="pb-giro" d="M420,44 A20,20 0 0 1 400,64"/>
+      </g>
+      <g id="puerta-capital-humano"><title>Puerta Capital Humano</title>
+        <line class="pb-vano" x1="400" y1="106" x2="400" y2="126"/>
+        <line class="pb-hoja" x1="400" y1="106" x2="420" y2="106"/>
+        <path class="pb-giro" d="M420,106 A20,20 0 0 1 400,126"/>
+      </g>
+      <g id="puerta-banos-pa"><title>Puerta Baños de planta alta</title>
+        <line class="pb-vano" x1="400" y1="196" x2="400" y2="216"/>
+        <line class="pb-hoja" x1="400" y1="196" x2="420" y2="196"/>
+        <path class="pb-giro" d="M420,196 A20,20 0 0 1 400,216"/>
+      </g>
+      <g id="puerta-subd-servicios-educativos"><title>Puerta Subdirección de Servicios Educativos e Integración Social</title>
+        <line class="pb-vano" x1="400" y1="244" x2="400" y2="264"/>
+        <line class="pb-hoja" x1="400" y1="244" x2="420" y2="244"/>
+        <path class="pb-giro" d="M420,244 A20,20 0 0 1 400,264"/>
+      </g>
+      <g id="puerta-upis"><title>Puerta Unidad Politécnica de Integración Social</title>
+        <line class="pb-vano" x1="400" y1="302" x2="400" y2="322"/>
+        <line class="pb-hoja" x1="400" y1="302" x2="420" y2="302"/>
+        <path class="pb-giro" d="M420,302 A20,20 0 0 1 400,322"/>
+      </g>
+      <g id="puerta-unidad-informatica"><title>Puerta Unidad de Informática</title>
+        <line class="pb-vano" x1="400" y1="344" x2="400" y2="364"/>
+        <line class="pb-hoja" x1="400" y1="344" x2="420" y2="344"/>
+        <path class="pb-giro" d="M420,344 A20,20 0 0 1 400,364"/>
+      </g>
+      <g id="puerta-subd-administrativa"><title>Puerta Subdirección Administrativa</title>
+        <line class="pb-vano" x1="400" y1="404" x2="400" y2="424"/>
+        <line class="pb-hoja" x1="400" y1="404" x2="420" y2="404"/>
+        <path class="pb-giro" d="M420,404 A20,20 0 0 1 400,424"/>
+      </g>
+      <g id="puerta-subd-academica"><title>Puerta Subdirección Académica</title>
+        <line class="pb-vano" x1="400" y1="480" x2="400" y2="500"/>
+        <line class="pb-hoja" x1="400" y1="480" x2="420" y2="480"/>
+        <path class="pb-giro" d="M420,480 A20,20 0 0 1 400,500"/>
+      </g>
+    </g>
+
+    <!-- ============ CAPA: etiquetas ============ -->
+    <g id="capa-etiquetas" class="pb-txt" pointer-events="none">
+      <text class="pb-txt pb-sub pb-chico" x="30" y="36">Consultorio<tspan x="30" dy="10">psicológico</tspan></text>
+
+      <text class="pb-txt pb-nombre" x="130" y="60">113 —<tspan class="pb-sub" x="130" dy="14">Laboratorio de</tspan><tspan class="pb-nombre" x="130" dy="13">Cómputo 3</tspan></text>
+      <text class="pb-txt pb-nombre" x="130" y="206">112 —<tspan class="pb-nombre" x="130" dy="14">Sala de maestros</tspan></text>
+      <text class="pb-txt pb-sub" x="270" y="66">Laboratorio de<tspan class="pb-nombre" x="270" dy="13">Cómputo 2</tspan></text>
+      <text class="pb-txt pb-sub" x="270" y="206">Laboratorio de<tspan class="pb-nombre" x="270" dy="13">Cómputo 1</tspan></text>
+
+      <text class="pb-txt pb-nombre" x="155" y="440">Vacío<tspan class="pb-sub" x="155" dy="12">vista a la zona de mesas</tspan><tspan class="pb-sub" x="155" dy="10">de planta baja · no transitable</tspan></text>
+      <text class="pb-txt pb-sub" x="160" y="364">Escaleras<tspan x="160" dy="10">principales</tspan></text>
+
+      <text class="pb-txt pb-nombre" x="282" y="398">Ventanillas</text>
+      <text class="pb-txt pb-sub pb-chico" x="282" y="412">3 ventanas hacia P3</text>
+
+      <text class="pb-txt pb-nombre" x="90" y="618">Recursos Materiales<tspan class="pb-sub" x="90" dy="12">y Servicios</tspan></text>
+      <text class="pb-txt pb-nombre" x="245" y="626">Dirección</text>
+
+      <text class="pb-txt pb-nombre" x="485" y="53">Salón 111</text>
+      <text class="pb-txt pb-sub" x="485" y="114">Depto. de<tspan class="pb-nombre" x="485" dy="12">Capital Humano</tspan></text>
+      <text class="pb-txt pb-nombre" x="485" y="177">Baños<tspan class="pb-sub" x="485" dy="12">planta alta</tspan></text>
+      <text class="pb-txt pb-sub pb-chico" x="485" y="250">Subd. de Servicios Educativos<tspan x="485" dy="10">e Integración Social</tspan></text>
+      <text class="pb-txt pb-sub pb-chico" x="485" y="309">Unidad Politécnica de<tspan x="485" dy="10">Integración Social</tspan></text>
+      <text class="pb-txt pb-sub" x="485" y="375">Unidad de Informática</text>
+      <text class="pb-txt pb-sub" x="485" y="427">Subdirección<tspan class="pb-nombre" x="485" dy="12">Administrativa</tspan></text>
+      <text class="pb-txt pb-sub" x="485" y="486">Subdirección<tspan class="pb-nombre" x="485" dy="12">Académica</tspan></text>
+
+      <text class="pb-txt pb-pasillo" x="250" y="554">Pasillo 2</text>
+      <text class="pb-txt pb-pasillo" x="30" y="250" transform="rotate(-90 30 250)">Pasillo 1</text>
+      <text class="pb-txt pb-pasillo" x="370" y="200" transform="rotate(-90 370 200)">Pasillo 3</text>
+      <text class="pb-txt pb-sub pb-chico" x="34" y="532">Mural Huélum</text>
+
+      <!-- Rótulos exteriores (en el margen) -->
+      <text class="pb-txt pb-sub" x="344" y="-50" style="text-anchor:end">Escalera exterior</text>
+      <text class="pb-txt pb-sub" x="344" y="-39" style="text-anchor:end">↓ patio de maniobras</text>
+      <text class="pb-txt pb-nota" x="560" y="-66" style="text-anchor:end">Planta alta · esquema de orientación · coord. v1</text>
+    </g>
+
+    <!-- Barra de escala aproximada -->
+    <g id="escala" pointer-events="none">
+      <line x1="0" y1="680" x2="100" y2="680" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="0" y1="676" x2="0" y2="684" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="100" y1="676" x2="100" y2="684" stroke="#5d5558" stroke-width="1.2"/>
+      <text class="pb-txt pb-nota" x="50" y="694">5 m (aprox.)</text>
+    </g>
+  </g>
+</svg>

@@ -3,13 +3,15 @@
 # Supabase LOCAL y aislado para probar register_visit. Nunca se vincula a un
 # proyecto remoto (sin `supabase link` ni `db push`).
 #
-# Uso: tests/sql/supabase_local.sh prepare|start|verificar|test|api|datos|limpiar-datos|python-test|historial|limpiar-usuario|status|stop|reset
+# Uso: tests/sql/supabase_local.sh prepare|start|verificar|test|api|datos|limpiar-datos|python-test|historial|limpiar-usuario|flutter|renovacion|status|stop|reset
 #   start   prepara el directorio de trabajo y levanta los servicios minimos
 #   test    ejecuta tests/10_register_visit.sh y tests/11_admin_visit_stats.sql en el contenedor
 #   api     register_visit y admin_visit_stats por PostgREST (tests/sql/api_*.mjs)
 #   prepare genera la configuracion local sin iniciar contenedores
 #   verificar comprueba el aislamiento de los puertos publicados
 #   datos   datos ficticios de la prueba integral (tests/sql/datos_integracion.mjs); limpiar-datos los borra
+#   flutter SupabaseVisitRepository y StatsController reales (mobile y web, *_local_integration_test.dart)
+#   renovacion  renovacion real del token con jwt_expiry de 40 s (se restaura 3600 al salir)
 #   stop    detiene los contenedores y conserva el volumen
 #   reset   detiene y BORRA el volumen de este proyecto (solo campus_upiit)
 #
@@ -249,9 +251,46 @@ case "${1:-}" in
     API_URL=$API_URL ANON_KEY=$ANON_KEY DB_CONTAINER=$DB node "$RAIZ/tests/sql/api_register_visit.mjs"
     API_URL=$API_URL ANON_KEY=$ANON_KEY DB_CONTAINER=$DB node "$RAIZ/tests/sql/api_admin_visit_stats.mjs"
     ;;
-  flutter|renovacion)
-    echo "Pruebas Flutter reservadas para la integracion con Sprint 3."
-    exit 2
+  flutter)
+    # Sprint 3: SupabaseVisitRepository y StatsController reales (mobile y web).
+    contenedor_local
+    verificar_aislamiento
+    # Claves LOCALES de esta instancia; no se imprimen ni se guardan.
+    obtener_variables_locales
+    (cd "$RAIZ/mobile" && CAMPUS_SB_API_URL=$API_URL CAMPUS_SB_ANON_KEY=$ANON_KEY \
+      flutter test test/visits/supabase_local_integration_test.dart)
+    (cd "$RAIZ/web" && CAMPUS_SB_API_URL=$API_URL CAMPUS_SB_ANON_KEY=$ANON_KEY \
+      flutter test test/stats_local_integration_test.dart)
+    ;;
+  renovacion)
+    # Sprint 3: renovacion real del token. jwt_expiry de 40 s SOLO durante la
+    # prueba; al salir (con o sin error) se restaura 3600 y se reinicia aislado.
+    contenedor_local
+    verificar_aislamiento
+    c="$WD/supabase/config.jsonc"
+    reiniciar_aislado() {
+      validar_rutas
+      "${CLI[@]}" stop --workdir "$WD" >/dev/null
+      preparar_red
+      "${CLI[@]}" start --workdir "$WD" -x "$EXCLUIR" --network-id "$RED" >/dev/null
+      contenedor_local
+      if ! verificar_aislamiento; then
+        echo "Deteniendo Supabase por seguridad." >&2
+        "${CLI[@]}" stop --workdir "$WD"
+        exit 1
+      fi
+    }
+    restaurar_jwt() {
+      trap - EXIT
+      editar_config "$c" -e 's/"jwt_expiry": [0-9]+/"jwt_expiry": 3600/'
+      reiniciar_aislado
+    }
+    trap restaurar_jwt EXIT
+    editar_config "$c" -e 's/"jwt_expiry": [0-9]+/"jwt_expiry": 40/'
+    reiniciar_aislado
+    obtener_variables_locales
+    (cd "$RAIZ/mobile" && CAMPUS_SB_API_URL=$API_URL CAMPUS_SB_ANON_KEY=$ANON_KEY CAMPUS_SB_JWT_CORTO=1 \
+      flutter test test/visits/supabase_token_renewal_test.dart)
     ;;
   datos|limpiar-datos)
     # Datos ficticios para la prueba integral (catalogo, usuarios, eventos y modelo 3D).
@@ -355,5 +394,5 @@ case "${1:-}" in
     ;;
   stop)   "${CLI[@]}" stop --workdir "$WD" ;;
   reset)  "${CLI[@]}" stop --workdir "$WD" --no-backup ;;
-  *) sed -n 5,12p "$0"; exit 2 ;;
+  *) sed -n 5,16p "$0"; exit 2 ;;
 esac

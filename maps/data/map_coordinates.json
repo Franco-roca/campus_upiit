@@ -1,0 +1,219 @@
+{
+  "formato": "upiit-map-coordinates",
+  "version": 1,
+  "generado": "2026-12-07T15:24:23.350Z",
+  "fuente_catalogo": "maps/data/places.json (copia de supabase/seed.sql)",
+  "convencion": "map_x = (x − viewBox.x) / viewBox.ancho; map_y = (y − viewBox.y) / viewBox.alto; viewBox completo y congelado de cada plano; origen arriba-izquierda; rango [0, 1]; 6 decimales.",
+  "progreso": {
+    "asignados": 21,
+    "total": 21
+  },
+  "vistas": {
+    "planta_baja": {
+      "titulo": "Planta baja",
+      "svg": "svg/planta_baja.svg",
+      "zone": "edificio_principal",
+      "floor": 0,
+      "viewBox": "0 0 640 740",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1
+    },
+    "planta_alta": {
+      "titulo": "Planta alta",
+      "svg": "svg/planta_alta.svg",
+      "zone": "edificio_principal",
+      "floor": 1,
+      "viewBox": "0 0 640 780",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1
+    },
+    "exterior": {
+      "titulo": "Zona exterior",
+      "svg": "svg/exterior.svg",
+      "zone": "exterior",
+      "floor": null,
+      "viewBox": "0 0 1000 560",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1
+    },
+    "patio_maniobras": {
+      "titulo": "Patio de maniobras",
+      "svg": "svg/patio_maniobras.svg",
+      "zone": "patio_maniobras",
+      "floor": null,
+      "viewBox": "0 0 1000 320",
+      "viewBox_congelado": true,
+      "coordenadas_version": 1
+    }
+  },
+  "places": [
+    {
+      "qr_code": "estacionamiento",
+      "zone": "exterior",
+      "building": null,
+      "floor": null,
+      "map_x": 0.716505,
+      "map_y": 0.700821
+    },
+    {
+      "qr_code": "entrada-principal",
+      "zone": "exterior",
+      "building": null,
+      "floor": null,
+      "map_x": 0.4,
+      "map_y": 0.594487
+    },
+    {
+      "qr_code": "patio-principal",
+      "zone": "exterior",
+      "building": null,
+      "floor": null,
+      "map_x": 0.484142,
+      "map_y": 0.410714
+    },
+    {
+      "qr_code": "entrada-edificio",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.635478,
+      "map_y": 0.926296
+    },
+    {
+      "qr_code": "lobby",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.429451,
+      "map_y": 0.853942
+    },
+    {
+      "qr_code": "lab-electronica",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.574295,
+      "map_y": 0.661717
+    },
+    {
+      "qr_code": "lab-fisica",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.574295,
+      "map_y": 0.526728
+    },
+    {
+      "qr_code": "lab-quimica",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.700408,
+      "map_y": 0.470572
+    },
+    {
+      "qr_code": "lab-biologia",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.704154,
+      "map_y": 0.640119
+    },
+    {
+      "qr_code": "banos-pb",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 0,
+      "map_x": 0.701657,
+      "map_y": 0.293466
+    },
+    {
+      "qr_code": "ventanillas",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.498026,
+      "map_y": 0.579644
+    },
+    {
+      "qr_code": "lab-computo-1",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.576994,
+      "map_y": 0.336663
+    },
+    {
+      "qr_code": "lab-computo-2",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.573046,
+      "map_y": 0.223272
+    },
+    {
+      "qr_code": "lab-computo-3",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.174254,
+      "map_y": 0.195194
+    },
+    {
+      "qr_code": "sala-maestros",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.174254,
+      "map_y": 0.37122
+    },
+    {
+      "qr_code": "banos-pa",
+      "zone": "edificio_principal",
+      "building": "principal",
+      "floor": 1,
+      "map_x": 0.700712,
+      "map_y": 0.342063
+    },
+    {
+      "qr_code": "banos-patio-maniobras",
+      "zone": "patio_maniobras",
+      "building": null,
+      "floor": null,
+      "map_x": 0.923625,
+      "map_y": 0.495449
+    },
+    {
+      "qr_code": "patio-maniobras",
+      "zone": "patio_maniobras",
+      "building": null,
+      "floor": null,
+      "map_x": 0.801942,
+      "map_y": 0.30532
+    },
+    {
+      "qr_code": "pasillo",
+      "zone": "patio_maniobras",
+      "building": null,
+      "floor": null,
+      "map_x": 0.660194,
+      "map_y": 0.612763
+    },
+    {
+      "qr_code": "salones",
+      "zone": "patio_maniobras",
+      "building": null,
+      "floor": null,
+      "map_x": 0.566343,
+      "map_y": 0.337682
+    },
+    {
+      "qr_code": "salones-fondo",
+      "zone": "patio_maniobras",
+      "building": null,
+      "floor": null,
+      "map_x": 0.256958,
+      "map_y": 0.329591
+    }
+  ]
+}
