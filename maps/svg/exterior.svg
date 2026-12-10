@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UPIIT · Zona exterior (patio principal) — versión 5
+  Esquema preliminar de orientación (NO es plano topográfico ni arquitectónico).
+
+  Convenciones (mismo estilo que las plantas; prefijo de clases pb- = "plano base"):
+  - viewBox 0 0 1000 560 CONGELADO: sistema de coordenadas versión 1 de la zona exterior
+    (aprobado visualmente, geometría v5). No modificar viewBox, origen ni escala sin crear una versión 2.
+  - Grupo #zona desplazado (40,80). Escala esquemática: 8 unidades = 1 m.
+  - Silueta del patio: la de la versión 1 (croquis exterior_1, ≈107 × 35 m como guía).
+    Correcciones de detalle de versiones posteriores: rampa fuera del patio con muros
+    rectos (exterior_4_rampa_detalle), carretera de referencia ABAJO y horizontal,
+    foro y edificio en las posiciones corregidas (satelital rotada +10°).
+  - Arriba = lado del edificio principal (coherente con planta baja). Sin flecha de norte.
+  - Sin cajones, sin distribución subterránea, sin sentido de circulación.
+  - Sin marcadores. data-qr solo en los 3 lugares oficiales exteriores.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560"
+     id="zona-exterior" data-vista="exterior" data-zone="exterior"
+     data-escala="8 unidades = 1 m (esquemática)" data-origen-zona="40 80"
+     data-estado="aprobado" data-coordenadas-version="1" data-version-geometria="5">
+  <title>UPIIT · Zona exterior (esquema aprobado, coordenadas v1)</title>
+  <defs>
+    <style>
+      .pb-abierto { fill: #eef2e6; stroke: #6C1D45; stroke-width: 2.5; stroke-linejoin: round; }
+      .pb-verde { fill: #d6e6c6; stroke: #94b07c; stroke-width: 1; }
+      .pb-arbol { fill: #bcd6a6; stroke: #7f9a6a; stroke-width: 1; }
+      .pb-foro { fill: #e4ecdc; stroke: #5d5558; stroke-width: 1.4; }
+      .pb-escenario { fill: #f2efea; stroke: #5d5558; stroke-width: 1; }
+      .pb-gradas { fill: #efe3e7; stroke: none; }
+      .pb-grada { fill: none; stroke: #8a3b5c; stroke-width: 0.9; }
+      .pb-concreto { fill: #d4d4d1; stroke: none; }
+      .pb-muro { fill: none; stroke: #4f4a4c; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; }
+      .pb-calle { fill: #e6e3e0; stroke: #b9b3b5; stroke-width: 1; }
+      .pb-calle-eje { fill: none; stroke: #ffffff; stroke-width: 1.4; stroke-dasharray: 8 6; }
+      .pb-edificio-ref { fill: #f4f1ee; stroke: #9a8f93; stroke-width: 1.2; stroke-dasharray: 5 3; }
+      .pb-escalinata { fill: #efe3e7; stroke: #6C1D45; stroke-width: 1.2; }
+      .pb-peldano-curvo { fill: none; stroke: #8a3b5c; stroke-width: 0.9; }
+      .pb-vano { stroke: #ffffff; stroke-width: 7; }
+      .pb-vano-edificio { stroke: #efe3e7; stroke-width: 4; }
+      .pb-poste { fill: #6C1D45; }
+      .pb-guia { stroke: #6C1D45; stroke-width: 0.8; }
+      .pb-txt { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #2f2a2c; text-anchor: middle; }
+      .pb-nombre { font-size: 10.5px; font-weight: 600; }
+      .pb-sub { font-size: 8.5px; fill: #5d5558; }
+      .pb-acento { fill: #6C1D45; font-weight: 700; }
+      .pb-nota { font-size: 8.5px; fill: #7a7174; }
+    </style>
+  </defs>
+
+  <rect id="fondo" x="0" y="0" width="1000" height="560" fill="#ffffff"/>
+
+  <g id="zona" transform="translate(40 80)">
+
+    <!-- ============ CAPA: referencias externas (carretera y edificio, solo visuales) ============ -->
+    <g id="capa-referencias">
+      <g id="calle-referencia" data-categoria="referencia">
+        <title>Carretera (referencia esquemática; geometría no medida)</title>
+        <path class="pb-calle" d="M192,384 L912,384 L912,436 L192,436 Z"/>
+        <path class="pb-calle-eje" d="M192,410 L912,410"/>
+      </g>
+      <path id="edificio-referencia" class="pb-edificio-ref" data-categoria="referencia"
+            d="M164.8,-64 L388.8,-64 L388.8,14.4 L164.8,14.4 Z">
+        <title>Edificio principal (solo referencia visual; alineado con el patio)</title>
+      </path>
+    </g>
+
+    <!-- ============ CAPA: espacios ============ -->
+    <g id="capa-espacios">
+      <!-- Patio principal: silueta de la versión 1 (extremo izquierdo curvo, lado derecho recto) -->
+      <path id="esp-patio-principal" class="pb-abierto" data-qr="patio-principal" data-categoria="espacio_abierto"
+            d="M164.8,14.4 L388.8,14.4 Q496,13.6 600,8 Q716,3.2 832,0 L848,272 Q848,296 816,296 L480,276.8 L381.6,268.8 L332,268.8 Q260,264.8 224,259.2 L128,240 C48,216 0,168 2.4,120 C6.4,56 80,17.6 164.8,14.4 Z">
+        <title>Patio principal (explanada abierta; ≈107 × 35 m como guía)</title>
+      </path>
+    </g>
+
+    <!-- ============ CAPA: áreas verdes (esquemáticas) ============ -->
+    <g id="capa-areas-verdes">
+      <path id="verde-explanada" class="pb-verde" data-categoria="area_verde" d="M92.8,152 L184,144.8 L207.2,186.4 L104,220.8 L67.2,202.4 Z"><title>Área verde (esquemática)</title></path>
+      <path id="verde-foro" class="pb-verde" data-categoria="area_verde" d="M775.2,72.4 L820,106.4 L831.2,150.8 L811.2,180 L750.4,176 L749.6,122.4 Z"><title>Área verde con árboles junto al foro (esquemática)</title></path>
+      <circle class="pb-arbol" cx="788.8" cy="100.8" r="9.6"/>
+      <circle class="pb-arbol" cx="804.8" cy="140.8" r="8"/>
+      <circle class="pb-arbol" cx="768" cy="156.8" r="7.2"/>
+    </g>
+
+    <!-- ============ CAPA: acceso al edificio (escalinatas unidas a la puerta de PB) ============ -->
+    <g id="acceso-edificio" data-categoria="acceso">
+      <title>Acceso al edificio principal: escalinatas curvas hasta la puerta de planta baja (visual)</title>
+      <path class="pb-escalinata" d="M236.8,14.4 L388.8,14.4 L388.8,32.8 Q312.8,69.6 236.8,32.8 Z"/>
+        <path class="pb-peldano-curvo" d="M236.8,19 Q312.8,28.2 388.8,19"/>
+        <path class="pb-peldano-curvo" d="M236.8,23.6 Q312.8,42 388.8,23.6"/>
+        <path class="pb-peldano-curvo" d="M236.8,28.2 Q312.8,55.8 388.8,28.2"/>
+      <line class="pb-vano-edificio" x1="306.8" y1="14.4" x2="318.8" y2="14.4"/>
+      <rect class="pb-poste" x="304.8" y="10.4" width="3" height="5"/>
+      <rect class="pb-poste" x="317.8" y="10.4" width="3" height="5"/>
+    </g>
+
+    <!-- ============ CAPA: foro ============ -->
+    <g id="foro" data-categoria="foro">
+      <title>Foro al aire libre (solo visual; gradas orientadas según la satelital corregida)</title>
+      <circle class="pb-foro" cx="652.8" cy="88" r="68"/>
+      <path class="pb-gradas" d="M613.8,143.7 A68,68 0 0 1 676.1,24.1 L664.6,55.7 A34.4,34.4 0 0 0 633.1,116.2 Z"/>
+      <path class="pb-grada" d="M628.9,122.1 A41.6,41.6 0 0 1 667,48.9"/>
+      <path class="pb-grada" d="M624.8,128 A48.8,48.8 0 0 1 669.5,42.1"/>
+      <path class="pb-grada" d="M620.7,133.9 A56,56 0 0 1 672,35.4"/>
+      <path class="pb-grada" d="M617,139.1 A62.4,62.4 0 0 1 674.1,29.4"/>
+      <circle class="pb-escenario" cx="652.8" cy="88" r="34.4"/>
+    </g>
+
+    <!-- ============ CAPA: rampa del estacionamiento subterráneo (fuera del patio) ============ -->
+    <g id="acceso-estacionamiento" data-qr="estacionamiento" data-categoria="estacionamiento">
+      <title>Rampa de acceso al estacionamiento subterráneo (pegada al borde inferior derecho del patio, sin invadirlo; conecta con la carretera inferior; dimensiones y sentido sin confirmar)</title>
+      <path id="rampa-estacionamiento" class="pb-concreto" d="M496,278.9 L672,289 L900,384 L764.8,384 L660.2,340.4 L493,330.8 Z"/>
+      <path id="rampa-muro-superior" class="pb-muro" d="M496,278.9 L672,289 L900,384"/>
+      <path id="rampa-muro-inferior" class="pb-muro" d="M493,330.8 L660.2,340.4 L764.8,384"/>
+    </g>
+
+    <!-- ============ CAPA: accesos ============ -->
+    <g id="capa-accesos">
+      <g id="acceso-entrada-principal" data-qr="entrada-principal" data-categoria="acceso">
+        <title>Entrada principal del campus (ancho según proporción del croquis)</title>
+        <line class="pb-vano" x1="381.6" y1="268.8" x2="332" y2="268.8"/>
+        <circle class="pb-poste" cx="381.6" cy="268.8" r="3.5"/>
+        <circle class="pb-poste" cx="332" cy="268.8" r="3.5"/>
+      </g>
+    </g>
+
+    <!-- ============ CAPA: etiquetas ============ -->
+    <g id="capa-etiquetas" class="pb-txt" pointer-events="none">
+      <text class="pb-txt pb-sub" x="276.8" y="-36.8">Edificio principal</text>
+      <text class="pb-txt pb-sub" x="276.8" y="-24.8">(referencia visual)</text>
+      <text class="pb-txt pb-sub" x="312.8" y="83.2">Acceso al edificio · escalinatas</text>
+
+      <text class="pb-txt pb-acento" x="360" y="168" style="font-size:15px">Patio principal</text>
+      <text class="pb-txt pb-sub" x="360" y="181.6">explanada · espacio abierto</text>
+
+      <text class="pb-txt pb-nombre" x="652.8" y="168.8" style="font-size:9.5px">Foro al aire libre <tspan class="pb-sub">· solo visual</tspan></text>
+
+      <text class="pb-txt pb-nombre" x="584" y="315.2" transform="rotate(3.3 584 315.2)" style="font-size:9.5px">Rampa · estacionamiento</text>
+      <text class="pb-txt pb-sub" x="416" y="412.8">Carretera (referencia esquemática)</text>
+
+      <line class="pb-guia" x1="356.8" y1="268.8" x2="356.8" y2="298.4"/>
+      <text class="pb-txt pb-nombre pb-acento" x="356.8" y="311.2">Entrada principal del campus</text>
+      <text class="pb-txt pb-nota" x="848" y="-52" style="text-anchor:end">Zona exterior · esquema de orientación · coord. v1</text>
+    </g>
+
+    <!-- Barra de escala aproximada -->
+    <g id="escala" pointer-events="none">
+      <line x1="0" y1="336" x2="80" y2="336" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="0" y1="332" x2="0" y2="340" stroke="#5d5558" stroke-width="1.2"/>
+      <line x1="80" y1="332" x2="80" y2="340" stroke="#5d5558" stroke-width="1.2"/>
+      <text class="pb-txt pb-nota" x="40" y="350">10 m (aprox.)</text>
+    </g>
+  </g>
+</svg>

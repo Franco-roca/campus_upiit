@@ -138,3 +138,34 @@ para conocer los resultados, instrucciones y limitaciones.
 La validacion se realizo exclusivamente en el entorno
 local. La incorporacion definitiva de las migraciones
 candidatas permanece sujeta a los acuerdos de integracion.
+
+## Sprint 2: Panel web administrativo y aplicación móvil
+
+Responsables: Zahir, Cris y Edna.
+
+| Directorio | Descripción |
+|---|---|
+| [web/](web/README.md) | Panel web administrativo en Flutter Web (CRUD de lugares y eventos, carga de fotografías y modelos `.glb`, gestión de usuarios vía RPC y estadísticas). |
+| [mobile/](mobile/README.md) | Aplicación móvil en Flutter (autenticación, navegación principal, perfil, eventos en tiempo real, notificaciones locales y puntos de integración para catálogo, mapa y AR). |
+| [008_user_administration.sql](supabase/migrations/008_user_administration.sql) | Funciones RPC seguras (`admin_list_users` y `admin_update_user`) para administración de perfiles desde el panel web. |
+| [009_initial_admin.sql](supabase/migrations/009_initial_admin.sql) | Script opcional de creación/promoción de cuenta administrativa inicial de pruebas. |
+
+## Sprint 3: Mapas interactivos, QR, visitas y estadísticas
+
+Responsables: Samuel y Franco.
+
+| Recurso | Descripción |
+|---|---|
+| [maps/](maps/README.md) | Cinco planos SVG esquemáticos (planta baja, planta alta, exterior, patio de maniobras y general), visor y editor de puntos. Especificación en [MAP_SPEC.md](MAP_SPEC.md). |
+| [map_coordinates.json](maps/data/map_coordinates.json) | Coordenadas definitivas v1 de los 21 lugares; [update_map_coordinates.sql](maps/exports/update_map_coordinates.sql) queda para revisión de Sprint 1 (no ejecutado). |
+| [mobile/lib/features/map/](mobile/lib/features/map) | Mapa interactivo en Flutter con vistas por planta y zona, marcadores y ficha compartida con el catálogo. |
+| [mobile/lib/features/qr/](mobile/lib/features/qr/README.md) | Escáner QR con validación estricta de `qr_code`; hoja imprimible con [generar-qr-impresion.mjs](scripts/generar-qr-impresion.mjs). |
+| [mobile/lib/features/visits/](mobile/lib/features/visits/README.md) | Registro de visitas mediante la RPC `register_visit` e historial del usuario. |
+| [web/lib/features/stats/](web/lib/features/stats) | Estadísticas administrativas mediante `admin_visit_stats`. |
+| [supabase/candidates/](supabase/candidates) | Migraciones candidatas 010 (`register_visit`) y 011 (`admin_visit_stats`), pendientes de incorporación definitiva. |
+
+Las pruebas Flutter con Supabase local se ejecutan con
+`bash tests/sql/supabase_local.sh flutter` y
+`bash tests/sql/supabase_local.sh renovacion`.
+Detalle de integración, contratos y pendientes en
+[docs/SPRINT_3_INTEGRACION.md](docs/SPRINT_3_INTEGRACION.md).
