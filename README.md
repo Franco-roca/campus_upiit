@@ -74,3 +74,67 @@ Los resultados detallados, las instrucciones de ejecución y las actividades com
 - Joel: desarrollo de scripts de pruebas, validación funcional desde clientes externos y documentación de resultados.
 
 La infraestructura del backend está disponible para continuar con el desarrollo de los siguientes sprints.
+## Sprint 1 V2 - Backend y autenticacion
+
+La segunda etapa del Sprint 1 incorpora un entorno local
+reproducible, la revision de las migraciones candidatas
+de visitas y estadisticas, y mejoras en la gestion
+de credenciales y Storage.
+
+### Documentacion
+
+- [Entorno local](docs/entorno-local-v2.md)
+- [Seguridad y credenciales](docs/seguridad-v2.md)
+- [Revision de migraciones](docs/migraciones-v2.md)
+- [Resultados de pruebas](docs/pruebas-v2.md)
+
+### Ejecucion local
+
+Desde la raiz del repositorio, utilizando Bash:
+
+    bash tests/sql/supabase_local.sh start
+    bash tests/sql/supabase_local.sh verificar
+    bash tests/sql/supabase_local.sh datos
+    bash tests/sql/supabase_local.sh test
+    bash tests/sql/supabase_local.sh api
+
+Para detener los servicios conservando los datos:
+
+    bash tests/sql/supabase_local.sh stop
+
+La configuracion de Docker debe restringir los puertos
+publicados a localhost.
+
+Las migraciones 010 y 011 permanecen como candidatas
+hasta acordar su incorporacion definitiva.
+
+No se requiere conectar el entorno de pruebas
+con Supabase remoto.
+
+### Resultados funcionales del Sprint 1 V2
+
+| Componente | Resultado |
+|---|---|
+| Pruebas funcionales Python | 130/130 |
+| Scripts funcionales | 9/9 |
+| Pruebas unitarias de configuracion | 8/8 |
+| Validaciones de enlaces | 7/7 |
+| Pruebas API de RPC candidatas | 18/18 |
+| Privacidad del historial SQL | Correcta |
+
+Se incorporaron la recuperacion automatica mediante
+Mailpit y PKCE, la limpieza de cuentas temporales
+y el refuerzo de las conexiones HTTP.
+
+Para ejecutar las pruebas funcionales:
+
+    bash tests/sql/supabase_local.sh python-test
+    bash tests/sql/supabase_local.sh historial
+
+Consultar la
+[documentacion de pruebas Python](docs/pruebas-python-v2.md)
+para conocer los resultados, instrucciones y limitaciones.
+
+La validacion se realizo exclusivamente en el entorno
+local. La incorporacion definitiva de las migraciones
+candidatas permanece sujeta a los acuerdos de integracion.

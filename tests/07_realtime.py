@@ -2,21 +2,20 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Pruebas de Realtime
 
-import os
 import sys
 import asyncio
-from pathlib import Path
-from getpass import getpass
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 
-from dotenv import load_dotenv
-from supabase import acreate_client
+from config_local import acreate_client
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from config_local import (
+    obtener_configuracion,
+    CORREO_ADMIN,
+    CORREO_VISITANTE
+)
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+url, key, clave_local = obtener_configuracion()
 
 resultados = []
 
@@ -40,12 +39,15 @@ async def iniciar_sesion(correo):
     cliente = await acreate_client(url, key)
 
     print("\nCuenta:", correo)
-    password = getpass("Contrasena: ")
+    password = clave_local
 
     respuesta = await cliente.auth.sign_in_with_password({
         "email": correo,
         "password": password
     })
+
+    if not respuesta.user or not respuesta.session:
+        raise RuntimeError("Sesion no iniciada")
 
     return cliente, respuesta
 
@@ -60,6 +62,15 @@ async def main():
     cambios = asyncio.Queue()
 
     def recibir_cambio(payload):
+        datos = payload.get("data", payload)
+
+        print(
+            "[REALTIME] Cambio recibido:",
+            datos.get("table"),
+            datos.get("type") or datos.get("eventType"),
+            flush=True
+        )
+
         cambios.put_nowait(payload)
 
     def estado_suscripcion(estado, error=None):
@@ -126,11 +137,11 @@ async def main():
     try:
 
         visitante, sesion_visitante = await iniciar_sesion(
-            "visitante@campus.test"
+            CORREO_VISITANTE
         )
 
         admin, sesion_admin = await iniciar_sesion(
-            "admin@campus.test"
+            CORREO_ADMIN
         )
 
         # Autenticar la conexion Realtime
@@ -172,6 +183,9 @@ async def main():
             "Visitante conectado al canal Realtime",
             True
         )
+
+        print("Estabilizando suscripcion Realtime...")
+        await asyncio.sleep(2)
 
         print("\n--- REALTIME DE LUGARES ---")
 

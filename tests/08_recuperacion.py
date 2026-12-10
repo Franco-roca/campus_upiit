@@ -2,21 +2,17 @@
 # Proyecto: Guia interactiva del campus UPIIT
 # Sprint 1: Recuperacion de contrasena
 
-import os
 import sys
-from pathlib import Path
-from getpass import getpass
+from correo_local import recuperar_enlace
 from urllib.parse import urlparse, parse_qs
 
-from dotenv import load_dotenv
-from supabase import create_client
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from uuid import uuid4
+from secrets import token_hex
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+from config_local import crear_cliente
 
-cliente = create_client(url, key)
+cliente = crear_cliente()
 resultados = []
 
 
@@ -34,7 +30,25 @@ print("PRUEBA 08 - RECUPERACION DE CONTRASENA")
 print("=" * 55)
 
 try:
-    correo = input("Correo de prueba: ").strip()
+    correo = "test-recuperacion-" + uuid4().hex + "@campus.test"
+    print("Cuenta ficticia:", correo, flush=True)
+    clave_inicial = token_hex(24)
+
+    registro = cliente.auth.sign_up({
+        "email": correo,
+        "password": clave_inicial,
+        "options": {
+            "data": {
+                "name": "Usuario temporal recuperacion"
+            }
+        }
+    })
+
+    if not registro.user or not registro.session:
+        raise RuntimeError("Registro local incompleto")
+
+    cliente.auth.sign_out({"scope": "local"})
+
 
     # Solicitar correo de recuperacion
 
@@ -45,32 +59,34 @@ try:
         True
     )
 
-    print("\nRevisa tu bandeja de correo.")
-    print("Abre el enlace para restablecer la contrasena.")
-    print("Copia la URL final de la barra del navegador.")
+    enlace = recuperar_enlace(correo)
 
-    enlace = getpass("\nPega la URL final aqui: ")
+    partes = urlparse(enlace)
 
-    fragmento = parse_qs(urlparse(enlace).fragment)
+    if (
+        partes.scheme != "http"
+        or partes.hostname not in ("localhost", "127.0.0.1")
+    ):
+        raise RuntimeError("Enlace de recuperacion no local")
 
-    access_token = fragmento.get(
-        "access_token", [None]
-    )[0]
-
-    refresh_token = fragmento.get(
-        "refresh_token", [None]
-    )[0]
-
-    tipo = fragmento.get("type", [None])[0]
-
-    if not access_token or not refresh_token:
-        raise Exception(
-            "La URL no contiene los tokens necesarios"
+    # Validar el destino local de recuperacion
+    if (
+        partes.netloc not in (
+            "127.0.0.1:3000",
+            "localhost:3000"
+        )
+        or partes.path not in ("", "/")
+    ):
+        raise RuntimeError(
+            "Destino de recuperacion no autorizado"
         )
 
-    if tipo != "recovery":
-        raise Exception(
-            "El enlace no corresponde a una recuperacion"
+    parametros = parse_qs(partes.query)
+    codigos = parametros.get("code", [])
+
+    if len(codigos) != 1 or not codigos[0]:
+        raise RuntimeError(
+            "Codigo de autorizacion ausente o invalido"
         )
 
     verificar(
@@ -78,12 +94,10 @@ try:
         True
     )
 
-    # Recuperar la sesion del usuario
-
-    respuesta = cliente.auth.set_session(
-        access_token,
-        refresh_token
-    )
+    # Intercambiar el codigo PKCE por una sesion
+    respuesta = cliente.auth.exchange_code_for_session({
+        "auth_code": codigos[0]
+    })
 
     if (
         not respuesta.user
@@ -99,14 +113,7 @@ try:
 
     # Solicitar nueva contrasena
 
-    nueva = getpass("\nNueva contrasena: ")
-    confirmacion = getpass("Confirmar contrasena: ")
-
-    if nueva != confirmacion:
-        raise Exception("Las contrasenas no coinciden")
-
-    if len(nueva) < 12:
-        raise Exception("Utiliza al menos 12 caracteres")
+    nueva = token_hex(24)
 
     cliente.auth.update_user({
         "password": nueva
